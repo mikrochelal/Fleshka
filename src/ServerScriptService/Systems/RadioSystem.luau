@@ -4,6 +4,7 @@
 -- timed silences, flickering lights and screen interference.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Players = game:GetService("Players")
 
 local Logger = require(ReplicatedStorage.Shared.Logger)
 local Signal = require(ReplicatedStorage.Shared.Signal)
@@ -15,6 +16,8 @@ local WorldService = require(script.Parent.Parent.Services.WorldService)
 local FacilityLights = require(script.Parent.FacilityLights)
 local InteractionSystem = require(script.Parent.InteractionSystem)
 local WorldProps = require(script.Parent.WorldProps)
+local AudioService = require(script.Parent.AudioService)
+local LocalizationManager = require(ReplicatedStorage.Shared.LocalizationManager)
 
 type RadioState = "Dead" | "Receiving" | "Playing" | "Finished"
 
@@ -25,6 +28,48 @@ local NOISE_RADIUS = 50
 local log = Logger.new("Radio")
 
 local RadioSystem = {}
+
+-- Helper function for localized notifications to all players
+local function notifyAll(key: string, kind: string, params: { [string]: string }?)
+	for _, player in Players:GetPlayers() do
+		NetService.fire("Notify", player, LocalizationManager.translate(key, params, player), kind)
+	end
+end
+
+-- Helper function for localized subtitles to all players
+local function subtitleAll(
+	speaker: string,
+	key: string,
+	hold: number,
+	params: { [string]: string }?
+)
+	for _, player in Players:GetPlayers() do
+		NetService.fire(
+			"Subtitle",
+			player,
+			speaker,
+			LocalizationManager.translate(key, params, player),
+			hold
+		)
+	end
+end
+
+-- Helper function for localized subtitle to specific player
+local function subtitlePlayer(
+	player: Player,
+	speaker: string,
+	key: string,
+	hold: number,
+	params: { [string]: string }?
+)
+	NetService.fire(
+		"Subtitle",
+		player,
+		speaker,
+		LocalizationManager.translate(key, params, player),
+		hold
+	)
+end
 
 -- Fired once when the first transmission has played to the end.
 RadioSystem.finished = Signal.new()
@@ -37,10 +82,16 @@ local radio: Instance? = nil
 function RadioSystem.play(steps: { Transmissions.Step }, origin: Vector3?, room: string?)
 	for _, step in steps do
 		if step.text then
-			NetService.fireAll("Subtitle", step.speaker or "", step.text, step.hold)
+			subtitleAll(step.speaker or "", step.text, step.hold)
 		end
 		if step.cue then
-			NetService.fireAll("Sound", step.cue, origin)
+			if step.cue == "RadioStatic" then
+				AudioService.onRadioStatic(origin or Vector3.zero)
+			elseif step.cue == "RadioVoice" then
+				AudioService.onRadioVoice(origin or Vector3.zero)
+			else
+				NetService.fireAll("Sound", step.cue, origin)
+			end
 		end
 		if step.interference then
 			NetService.fireAll("Effect", "Interference", step.hold)
@@ -70,11 +121,7 @@ function RadioSystem.wake()
 	radio:SetAttribute("InteractEnabled", true)
 	setAppearance("RECEIVER\nINCOMING SIGNAL", COLOR_RECEIVING, true)
 	task.delay(4, function()
-		NetService.fireAll(
-			"Notify",
-			"A receiver has come back to life somewhere in the research corridors.",
-			"info"
-		)
+		notifyAll("notify.radio.receiver_online", "info")
 	end)
 end
 
@@ -84,7 +131,7 @@ local function onListen(player: Player, _target: Instance, _id: string)
 		return
 	end
 	if state == "Finished" then
-		NetService.fire("Subtitle", player, "RADIO", "[static]", 2)
+		subtitlePlayer(player, "RADIO", "radio.static", 2)
 		return
 	elseif state ~= "Receiving" then
 		return
@@ -104,7 +151,11 @@ local function onListen(player: Player, _target: Instance, _id: string)
 end
 
 function RadioSystem.Start(_self: any)
-	InteractionSystem.registerKind("Radio", onListen)
+	-- Idempotent registration: RadioSystem.Start may be called in edge cases (e.g. dev hot-reload).
+	-- InteractionSystem.registerKind asserts on duplicate, so guard here.
+	if not InteractionSystem.isKindRegistered("Radio") then
+		InteractionSystem.registerKind("Radio", onListen)
+	end
 
 	WorldService.onReady(function()
 		WorldProps.ensure()

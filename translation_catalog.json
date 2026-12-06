@@ -1,0 +1,3573 @@
+[
+  {
+    "key": "interact.activate",
+    "sourceText": "Activate",
+    "context": "basic_interactions",
+    "type": "interaction",
+    "isDynamic": false,
+    "placeholders": [],
+    "notes": ""
+  },
+  {
+    "key": "interact.calibrate",
+    "sourceText": "Calibrate",
+    "context": "basic_interactions",
+    "type": "interaction",
+    "isDynamic": false,
+    "placeholders": [],
+    "notes": ""
+  },
+  {
+    "key": "interact.close",
+    "sourceText": "Close",
+    "context": "basic_interactions",
+    "type": "interaction",
+    "isDynamic": false,
+    "placeholders": [],
+    "notes": ""
+  },
+  {
+    "key": "interact.deactivate",
+    "sourceText": "Deactivate",
+    "context": "basic_interactions",
+    "type": "interaction",
+    "isDynamic": false,
+    "placeholders": [],
+    "notes": ""
+  },
+  {
+    "key": "interact.disengage",
+    "sourceText": "Disengage",
+    "context": "basic_interactions",
+    "type": "interaction",
+    "isDynamic": false,
+    "placeholders": [],
+    "notes": ""
+  },
+  {
+    "key": "interact.engage",
+    "sourceText": "Engage",
+    "context": "basic_interactions",
+    "type": "interaction",
+    "isDynamic": false,
+    "placeholders": [],
+    "notes": ""
+  },
+  {
+    "key": "interact.flip",
+    "sourceText": "Flip",
+    "context": "basic_interactions",
+    "type": "interaction",
+    "isDynamic": false,
+    "placeholders": [],
+    "notes": ""
+  },
+  {
+    "key": "interact.insert",
+    "sourceText": "Insert",
+    "context": "basic_interactions",
+    "type": "interaction",
+    "isDynamic": false,
+    "placeholders": [],
+    "notes": ""
+  },
+  {
+    "key": "interact.open",
+    "sourceText": "Open",
+    "context": "basic_interactions",
+    "type": "interaction",
+    "isDynamic": false,
+    "placeholders": [],
+    "notes": ""
+  },
+  {
+    "key": "interact.press",
+    "sourceText": "Press",
+    "context": "basic_interactions",
+    "type": "interaction",
+    "isDynamic": false,
+    "placeholders": [],
+    "notes": ""
+  },
+  {
+    "key": "interact.pull",
+    "sourceText": "Pull",
+    "context": "basic_interactions",
+    "type": "interaction",
+    "isDynamic": false,
+    "placeholders": [],
+    "notes": ""
+  },
+  {
+    "key": "interact.push",
+    "sourceText": "Push",
+    "context": "basic_interactions",
+    "type": "interaction",
+    "isDynamic": false,
+    "placeholders": [],
+    "notes": ""
+  },
+  {
+    "key": "interact.read",
+    "sourceText": "Read",
+    "context": "basic_interactions",
+    "type": "interaction",
+    "isDynamic": false,
+    "placeholders": [],
+    "notes": ""
+  },
+  {
+    "key": "interact.remove",
+    "sourceText": "Remove",
+    "context": "basic_interactions",
+    "type": "interaction",
+    "isDynamic": false,
+    "placeholders": [],
+    "notes": ""
+  },
+  {
+    "key": "interact.scan",
+    "sourceText": "Scan",
+    "context": "basic_interactions",
+    "type": "interaction",
+    "isDynamic": false,
+    "placeholders": [],
+    "notes": ""
+  },
+  {
+    "key": "interact.throw",
+    "sourceText": "Throw",
+    "context": "basic_interactions",
+    "type": "interaction",
+    "isDynamic": false,
+    "placeholders": [],
+    "notes": ""
+  },
+  {
+    "key": "interact.turn",
+    "sourceText": "Turn",
+    "context": "basic_interactions",
+    "type": "interaction",
+    "isDynamic": false,
+    "placeholders": [],
+    "notes": ""
+  },
+  {
+    "key": "interact.use",
+    "sourceText": "Use",
+    "context": "basic_interactions",
+    "type": "interaction",
+    "isDynamic": false,
+    "placeholders": [],
+    "notes": ""
+  },
+  {
+    "key": "interact.breaker.disengage",
+    "sourceText": "Disengage Breaker",
+    "context": "breaker_interactions",
+    "type": "interaction",
+    "isDynamic": false,
+    "placeholders": [],
+    "notes": ""
+  },
+  {
+    "key": "interact.breaker.engage",
+    "sourceText": "Engage Breaker",
+    "context": "breaker_interactions",
+    "type": "interaction",
+    "isDynamic": false,
+    "placeholders": [],
+    "notes": ""
+  },
+  {
+    "key": "interact.breaker.order",
+    "sourceText": "Order: {order}",
+    "context": "breaker_interactions",
+    "type": "interaction",
+    "isDynamic": true,
+    "placeholders": [
+      "order"
+    ],
+    "notes": "Built at runtime with parameter substitution; Placeholders: order"
+  },
+  {
+    "key": "notify.breaker_engaged",
+    "sourceText": "Breaker {breakerName} engaged.",
+    "context": "breaker_notifications",
+    "type": "notification",
+    "isDynamic": true,
+    "placeholders": [
+      "breakerName"
+    ],
+    "notes": "Built at runtime with parameter substitution; Placeholders: breakerName"
+  },
+  {
+    "key": "notify.breaker_engaged",
+    "sourceText": "Breaker {breakerName} engaged.",
+    "context": "breaker_notifications",
+    "type": "notification",
+    "isDynamic": true,
+    "placeholders": [
+      "breakerName"
+    ],
+    "notes": "Built at runtime with parameter substitution; Placeholders: breakerName"
+  },
+  {
+    "key": "notify.breaker_failed",
+    "sourceText": "Breaker {breakerName} tripped. Wrong order.",
+    "context": "breaker_notifications",
+    "type": "notification",
+    "isDynamic": true,
+    "placeholders": [
+      "breakerName"
+    ],
+    "notes": "Built at runtime with parameter substitution; Placeholders: breakerName"
+  },
+  {
+    "key": "notify.breaker_failed",
+    "sourceText": "Breaker {breakerName} tripped. Wrong breaker.",
+    "context": "breaker_notifications",
+    "type": "notification",
+    "isDynamic": true,
+    "placeholders": [
+      "breakerName"
+    ],
+    "notes": "Built at runtime with parameter substitution; Placeholders: breakerName"
+  },
+  {
+    "key": "interact.container.locked",
+    "sourceText": "Locked",
+    "context": "container_interactions",
+    "type": "interaction",
+    "isDynamic": false,
+    "placeholders": [],
+    "notes": ""
+  },
+  {
+    "key": "interact.container.open",
+    "sourceText": "Open",
+    "context": "container_interactions",
+    "type": "interaction",
+    "isDynamic": false,
+    "placeholders": [],
+    "notes": ""
+  },
+  {
+    "key": "interact.container.search",
+    "sourceText": "Search",
+    "context": "container_interactions",
+    "type": "interaction",
+    "isDynamic": false,
+    "placeholders": [],
+    "notes": ""
+  },
+  {
+    "key": "document.date.admin_document",
+    "sourceText": "15 OCT 1998",
+    "context": "document_dates",
+    "type": "document",
+    "isDynamic": false,
+    "placeholders": [],
+    "notes": ""
+  },
+  {
+    "key": "document.date.autopsy_report",
+    "sourceText": "13 OCT 1998",
+    "context": "document_dates",
+    "type": "document",
+    "isDynamic": false,
+    "placeholders": [],
+    "notes": ""
+  },
+  {
+    "key": "document.date.backup_tape",
+    "sourceText": "16 OCT 1998",
+    "context": "document_dates",
+    "type": "document",
+    "isDynamic": false,
+    "placeholders": [],
+    "notes": ""
+  },
+  {
+    "key": "document.date.classified_doc",
+    "sourceText": "01 SEP 1998",
+    "context": "document_dates",
+    "type": "document",
+    "isDynamic": false,
+    "placeholders": [],
+    "notes": ""
+  },
+  {
+    "key": "document.date.examination_log",
+    "sourceText": "14 OCT 1998",
+    "context": "document_dates",
+    "type": "document",
+    "isDynamic": false,
+    "placeholders": [],
+    "notes": ""
+  },
+  {
+    "key": "document.date.feeder_note",
+    "sourceText": "16 OCT 1998",
+    "context": "document_dates",
+    "type": "document",
+    "isDynamic": false,
+    "placeholders": [],
+    "notes": ""
+  },
+  {
+    "key": "document.date.final_log",
+    "sourceText": "17 OCT 1998",
+    "context": "document_dates",
+    "type": "document",
+    "isDynamic": false,
+    "placeholders": [],
+    "notes": ""
+  },
+  {
+    "key": "document.date.incident_log",
+    "sourceText": "17 OCT 1998",
+    "context": "document_dates",
+    "type": "document",
+    "isDynamic": false,
+    "placeholders": [],
+    "notes": ""
+  },
+  {
+    "key": "document.date.operator_log",
+    "sourceText": "15 OCT 1998",
+    "context": "document_dates",
+    "type": "document",
+    "isDynamic": false,
+    "placeholders": [],
+    "notes": ""
+  },
+  {
+    "key": "document.date.prisoner_log",
+    "sourceText": "16 OCT 1998",
+    "context": "document_dates",
+    "type": "document",
+    "isDynamic": false,
+    "placeholders": [],
+    "notes": ""
+  },
+  {
+    "key": "document.date.research_note",
+    "sourceText": "11 OCT 1998",
+    "context": "document_dates",
+    "type": "document",
+    "isDynamic": false,
+    "placeholders": [],
+    "notes": ""
+  },
+  {
+    "key": "document.date.startup_memo",
+    "sourceText": "02 SEP 1998",
+    "context": "document_dates",
+    "type": "document",
+    "isDynamic": false,
+    "placeholders": [],
+    "notes": ""
+  },
+  {
+    "key": "document.date.surgical_log",
+    "sourceText": "14 OCT 1998",
+    "context": "document_dates",
+    "type": "document",
+    "isDynamic": false,
+    "placeholders": [],
+    "notes": ""
+  },
+  {
+    "key": "document.date.tape_transcript",
+    "sourceText": "12 OCT 1998",
+    "context": "document_dates",
+    "type": "document",
+    "isDynamic": false,
+    "placeholders": [],
+    "notes": ""
+  },
+  {
+    "key": "interact.document.close",
+    "sourceText": "Close",
+    "context": "document_interactions",
+    "type": "interaction",
+    "isDynamic": false,
+    "placeholders": [],
+    "notes": ""
+  },
+  {
+    "key": "interact.document.read",
+    "sourceText": "Read Document",
+    "context": "document_interactions",
+    "type": "interaction",
+    "isDynamic": false,
+    "placeholders": [],
+    "notes": ""
+  },
+  {
+    "key": "notify.document_found",
+    "sourceText": "Document found: {title}",
+    "context": "document_notifications",
+    "type": "notification",
+    "isDynamic": true,
+    "placeholders": [
+      "title"
+    ],
+    "notes": "Built at runtime with parameter substitution; Placeholders: title"
+  },
+  {
+    "key": "notify.document_read",
+    "sourceText": "Read: {title}",
+    "context": "document_notifications",
+    "type": "notification",
+    "isDynamic": true,
+    "placeholders": [
+      "title"
+    ],
+    "notes": "Built at runtime with parameter substitution; Placeholders: title"
+  },
+  {
+    "key": "document.title.admin_document",
+    "sourceText": "ADMIN OFFICE - PERSONNEL RECORDS",
+    "context": "document_titles",
+    "type": "document",
+    "isDynamic": false,
+    "placeholders": [],
+    "notes": ""
+  },
+  {
+    "key": "document.title.autopsy_report",
+    "sourceText": "AUTOPSY REPORT - CASE 98-0441",
+    "context": "document_titles",
+    "type": "document",
+    "isDynamic": false,
+    "placeholders": [],
+    "notes": ""
+  },
+  {
+    "key": "document.title.backup_tape",
+    "sourceText": "BACKUP TAPE - SERVER ROOM ARCHIVE",
+    "context": "document_titles",
+    "type": "document",
+    "isDynamic": false,
+    "placeholders": [],
+    "notes": ""
+  },
+  {
+    "key": "document.title.classified_doc",
+    "sourceText": "CLASSIFIED - PROJECT: LISTENER",
+    "context": "document_titles",
+    "type": "document",
+    "isDynamic": false,
+    "placeholders": [],
+    "notes": ""
+  },
+  {
+    "key": "document.title.examination_log",
+    "sourceText": "MEDICAL - STAFF EXAMINATION LOG",
+    "context": "document_titles",
+    "type": "document",
+    "isDynamic": false,
+    "placeholders": [],
+    "notes": ""
+  },
+  {
+    "key": "document.title.feeder_note",
+    "sourceText": "SHIFT HANDOVER - ELECTRICAL CONTROL",
+    "context": "document_titles",
+    "type": "document",
+    "isDynamic": false,
+    "placeholders": [],
+    "notes": ""
+  },
+  {
+    "key": "document.title.final_log",
+    "sourceText": "FINAL LOG - SIGNAL RESEARCH LAB",
+    "context": "document_titles",
+    "type": "document",
+    "isDynamic": false,
+    "placeholders": [],
+    "notes": ""
+  },
+  {
+    "key": "document.title.incident_log",
+    "sourceText": "INCIDENT LOG - SECURITY DESK",
+    "context": "document_titles",
+    "type": "document",
+    "isDynamic": false,
+    "placeholders": [],
+    "notes": ""
+  },
+  {
+    "key": "document.title.operator_log",
+    "sourceText": "RADIO OPERATOR'S LOG - STATION 09",
+    "context": "document_titles",
+    "type": "document",
+    "isDynamic": false,
+    "placeholders": [],
+    "notes": ""
+  },
+  {
+    "key": "document.title.prisoner_log",
+    "sourceText": "CONTAINMENT LOG - CELL BLOCK H",
+    "context": "document_titles",
+    "type": "document",
+    "isDynamic": false,
+    "placeholders": [],
+    "notes": ""
+  },
+  {
+    "key": "document.title.research_note",
+    "sourceText": "RESEARCH NOTE - SIGNAL 9",
+    "context": "document_titles",
+    "type": "document",
+    "isDynamic": false,
+    "placeholders": [],
+    "notes": ""
+  },
+  {
+    "key": "document.title.startup_memo",
+    "sourceText": "MAINTENANCE MEMO 14 - EMERGENCY START-UP",
+    "context": "document_titles",
+    "type": "document",
+    "isDynamic": false,
+    "placeholders": [],
+    "notes": ""
+  },
+  {
+    "key": "document.title.surgical_log",
+    "sourceText": "SURGICAL LOG - OPERATING THEATER",
+    "context": "document_titles",
+    "type": "document",
+    "isDynamic": false,
+    "placeholders": [],
+    "notes": ""
+  },
+  {
+    "key": "document.title.tape_transcript",
+    "sourceText": "TRANSCRIPT - TAPE 9-114",
+    "context": "document_titles",
+    "type": "document",
+    "isDynamic": false,
+    "placeholders": [],
+    "notes": ""
+  },
+  {
+    "key": "interact.door.close",
+    "sourceText": "Close Door",
+    "context": "door_interactions",
+    "type": "interaction",
+    "isDynamic": false,
+    "placeholders": [],
+    "notes": ""
+  },
+  {
+    "key": "interact.door.code_required",
+    "sourceText": "Code Required",
+    "context": "door_interactions",
+    "type": "interaction",
+    "isDynamic": false,
+    "placeholders": [],
+    "notes": ""
+  },
+  {
+    "key": "interact.door.keycard_required",
+    "sourceText": "Keycard Required",
+    "context": "door_interactions",
+    "type": "interaction",
+    "isDynamic": false,
+    "placeholders": [],
+    "notes": ""
+  },
+  {
+    "key": "interact.door.locked",
+    "sourceText": "Locked",
+    "context": "door_interactions",
+    "type": "interaction",
+    "isDynamic": false,
+    "placeholders": [],
+    "notes": ""
+  },
+  {
+    "key": "interact.door.open",
+    "sourceText": "Open Door",
+    "context": "door_interactions",
+    "type": "interaction",
+    "isDynamic": false,
+    "placeholders": [],
+    "notes": ""
+  },
+  {
+    "key": "interact.door.power_required",
+    "sourceText": "Power Required",
+    "context": "door_interactions",
+    "type": "interaction",
+    "isDynamic": false,
+    "placeholders": [],
+    "notes": ""
+  },
+  {
+    "key": "interact.door.unlock",
+    "sourceText": "Unlock",
+    "context": "door_interactions",
+    "type": "interaction",
+    "isDynamic": false,
+    "placeholders": [],
+    "notes": ""
+  },
+  {
+    "key": "notify.door_unlocked",
+    "sourceText": "Door unlocked.",
+    "context": "door_notifications",
+    "type": "notification",
+    "isDynamic": false,
+    "placeholders": [],
+    "notes": ""
+  },
+  {
+    "key": "door.close",
+    "sourceText": "Close",
+    "context": "door_ui",
+    "type": "door",
+    "isDynamic": false,
+    "placeholders": [],
+    "notes": ""
+  },
+  {
+    "key": "door.code_required",
+    "sourceText": "Code Required",
+    "context": "door_ui",
+    "type": "door",
+    "isDynamic": false,
+    "placeholders": [],
+    "notes": ""
+  },
+  {
+    "key": "door.keycard_required",
+    "sourceText": "Keycard Required",
+    "context": "door_ui",
+    "type": "door",
+    "isDynamic": false,
+    "placeholders": [],
+    "notes": ""
+  },
+  {
+    "key": "door.locked",
+    "sourceText": "Locked",
+    "context": "door_ui",
+    "type": "door",
+    "isDynamic": false,
+    "placeholders": [],
+    "notes": ""
+  },
+  {
+    "key": "door.open",
+    "sourceText": "Open",
+    "context": "door_ui",
+    "type": "door",
+    "isDynamic": false,
+    "placeholders": [],
+    "notes": ""
+  },
+  {
+    "key": "door.power_required",
+    "sourceText": "Power Required",
+    "context": "door_ui",
+    "type": "door",
+    "isDynamic": false,
+    "placeholders": [],
+    "notes": ""
+  },
+  {
+    "key": "door.to_room",
+    "sourceText": "To {roomName}",
+    "context": "door_ui",
+    "type": "door",
+    "isDynamic": true,
+    "placeholders": [
+      "roomName"
+    ],
+    "notes": "Built at runtime with parameter substitution; Placeholders: roomName"
+  },
+  {
+    "key": "interact.elevator.call",
+    "sourceText": "Call Elevator",
+    "context": "elevator_interactions",
+    "type": "interaction",
+    "isDynamic": false,
+    "placeholders": [],
+    "notes": ""
+  },
+  {
+    "key": "interact.elevator.recall",
+    "sourceText": "Recall Elevator",
+    "context": "elevator_interactions",
+    "type": "interaction",
+    "isDynamic": false,
+    "placeholders": [],
+    "notes": ""
+  },
+  {
+    "key": "interact.elevator.use",
+    "sourceText": "Use Elevator",
+    "context": "elevator_interactions",
+    "type": "interaction",
+    "isDynamic": false,
+    "placeholders": [],
+    "notes": ""
+  },
+  {
+    "key": "notify.elevator_doors_close",
+    "sourceText": "The elevator doors close.",
+    "context": "elevator_notifications",
+    "type": "notification",
+    "isDynamic": false,
+    "placeholders": [],
+    "notes": ""
+  },
+  {
+    "key": "notify.elevator_recalled",
+    "sourceText": "Recall signal sent. The elevator is on its way down. Something heard it.",
+    "context": "elevator_notifications",
+    "type": "notification",
+    "isDynamic": false,
+    "placeholders": [],
+    "notes": ""
+  },
+  {
+    "key": "subtitle.copy.intruder_detected",
+    "sourceText": "INTRUDER DETECTED.",
+    "context": "enemy_copy",
+    "type": "subtitle",
+    "isDynamic": false,
+    "placeholders": [],
+    "notes": "Static narrative dialogue"
+  },
+  {
+    "key": "subtitle.copy.player_taken",
+    "sourceText": "{player} was taken by the Copy.",
+    "context": "enemy_copy",
+    "type": "subtitle",
+    "isDynamic": true,
+    "placeholders": [
+      "player"
+    ],
+    "notes": "Built at runtime with parameter substitution; Placeholders: player"
+  },
+  {
+    "key": "subtitle.copy.seen_you",
+    "sourceText": "IT HAS SEEN YOU.",
+    "context": "enemy_copy",
+    "type": "subtitle",
+    "isDynamic": false,
+    "placeholders": [],
+    "notes": "Static narrative dialogue"
+  },
+  {
+    "key": "warning.copy_detected",
+    "sourceText": "IT HAS SEEN YOU.",
+    "context": "enemy_copy_warnings",
+    "type": "warning",
+    "isDynamic": false,
+    "placeholders": [],
+    "notes": ""
+  },
+  {
+    "key": "warning.copy_player_taken",
+    "sourceText": "{player} was taken by the Copy.",
+    "context": "enemy_copy_warnings",
+    "type": "warning",
+    "isDynamic": true,
+    "placeholders": [
+      "player"
+    ],
+    "notes": "Built at runtime with parameter substitution; Placeholders: player"
+  },
+  {
+    "key": "warning.copy_pursuing",
+    "sourceText": "INTRUDER DETECTED.",
+    "context": "enemy_copy_warnings",
+    "type": "warning",
+    "isDynamic": false,
+    "placeholders": [],
+    "notes": ""
+  },
+  {
+    "key": "subtitle.crawler.player_taken",
+    "sourceText": "{player} was taken by the Crawler.",
+    "context": "enemy_crawler",
+    "type": "subtitle",
+    "isDynamic": true,
+    "placeholders": [
+      "player"
+    ],
+    "notes": "Built at runtime with parameter substitution; Placeholders: player"
+  },
+  {
+    "key": "subtitle.crawler.senses_you",
+    "sourceText": "IT SENSES YOU.",
+    "context": "enemy_crawler",
+    "type": "subtitle",
+    "isDynamic": false,
+    "placeholders": [],
+    "notes": "Static narrative dialogue"
+  },
+  {
+    "key": "warning.crawler_player_taken",
+    "sourceText": "{player} was taken by the Crawler.",
+    "context": "enemy_crawler_warnings",
+    "type": "warning",
+    "isDynamic": true,
+    "placeholders": [
+      "player"
+    ],
+    "notes": "Built at runtime with parameter substitution; Placeholders: player"
+  },
+  {
+    "key": "warning.crawler_pursuing",
+    "sourceText": "IT SENSES YOU.",
+    "context": "enemy_crawler_warnings",
+    "type": "warning",
+    "isDynamic": false,
+    "placeholders": [],
+    "notes": ""
+  },
+  {
+    "key": "warning.crawler_senses",
+    "sourceText": "IT SENSES YOU.",
+    "context": "enemy_crawler_warnings",
+    "type": "warning",
+    "isDynamic": false,
+    "placeholders": [],
+    "notes": ""
+  },
+  {
+    "key": "subtitle.listener.player_taken",
+    "sourceText": "{player} was taken by the Listener.",
+    "context": "enemy_listener",
+    "type": "subtitle",
+    "isDynamic": true,
+    "placeholders": [
+      "player"
+    ],
+    "notes": "Built at runtime with parameter substitution; Placeholders: player"
+  },
+  {
+    "key": "warning.listener_hears_something",
+    "sourceText": "IT HEARS SOMETHING...",
+    "context": "enemy_listener_warnings",
+    "type": "warning",
+    "isDynamic": false,
+    "placeholders": [],
+    "notes": ""
+  },
+  {
+    "key": "warning.listener_hears_you",
+    "sourceText": "IT HEARS YOU.",
+    "context": "enemy_listener_warnings",
+    "type": "warning",
+    "isDynamic": false,
+    "placeholders": [],
+    "notes": ""
+  },
+  {
+    "key": "warning.listener_player_taken",
+    "sourceText": "{player} was taken by the Listener.",
+    "context": "enemy_listener_warnings",
+    "type": "warning",
+    "isDynamic": true,
+    "placeholders": [
+      "player"
+    ],
+    "notes": "Built at runtime with parameter substitution; Placeholders: player"
+  },
+  {
+    "key": "subtitle.warden.intruder_detected",
+    "sourceText": "INTRUDER DETECTED.",
+    "context": "enemy_warden",
+    "type": "subtitle",
+    "isDynamic": false,
+    "placeholders": [],
+    "notes": "Static narrative dialogue"
+  },
+  {
+    "key": "subtitle.warden.player_taken",
+    "sourceText": "{player} was taken by the Warden.",
+    "context": "enemy_warden",
+    "type": "subtitle",
+    "isDynamic": true,
+    "placeholders": [
+      "player"
+    ],
+    "notes": "Built at runtime with parameter substitution; Placeholders: player"
+  },
+  {
+    "key": "warning.warden_detected",
+    "sourceText": "INTRUDER DETECTED.",
+    "context": "enemy_warden_warnings",
+    "type": "warning",
+    "isDynamic": false,
+    "placeholders": [],
+    "notes": ""
+  },
+  {
+    "key": "warning.warden_player_taken",
+    "sourceText": "{player} was taken by the Warden.",
+    "context": "enemy_warden_warnings",
+    "type": "warning",
+    "isDynamic": true,
+    "placeholders": [
+      "player"
+    ],
+    "notes": "Built at runtime with parameter substitution; Placeholders: player"
+  },
+  {
+    "key": "warning.warden_pursuing",
+    "sourceText": "INTRUDER DETECTED.",
+    "context": "enemy_warden_warnings",
+    "type": "warning",
+    "isDynamic": false,
+    "placeholders": [],
+    "notes": ""
+  },
+  {
+    "key": "notify.flashlight_empty",
+    "sourceText": "Flashlight battery depleted.",
+    "context": "flashlight_notifications",
+    "type": "notification",
+    "isDynamic": false,
+    "placeholders": [],
+    "notes": ""
+  },
+  {
+    "key": "notify.flashlight_low",
+    "sourceText": "Flashlight battery low: {percent}%.",
+    "context": "flashlight_notifications",
+    "type": "notification",
+    "isDynamic": true,
+    "placeholders": [
+      "percent"
+    ],
+    "notes": "Built at runtime with parameter substitution; Placeholders: percent"
+  },
+  {
+    "key": "notify.flashlight_recharging",
+    "sourceText": "Flashlight recharging...",
+    "context": "flashlight_notifications",
+    "type": "notification",
+    "isDynamic": false,
+    "placeholders": [],
+    "notes": ""
+  },
+  {
+    "key": "flashlight.empty",
+    "sourceText": "Flashlight battery depleted.",
+    "context": "flashlight_ui",
+    "type": "flashlight",
+    "isDynamic": false,
+    "placeholders": [],
+    "notes": ""
+  },
+  {
+    "key": "flashlight.full",
+    "sourceText": "Flashlight fully charged.",
+    "context": "flashlight_ui",
+    "type": "flashlight",
+    "isDynamic": false,
+    "placeholders": [],
+    "notes": ""
+  },
+  {
+    "key": "flashlight.low_battery",
+    "sourceText": "Flashlight battery low: {percent}%.",
+    "context": "flashlight_ui",
+    "type": "flashlight",
+    "isDynamic": true,
+    "placeholders": [
+      "percent"
+    ],
+    "notes": "Built at runtime with parameter substitution; Placeholders: percent"
+  },
+  {
+    "key": "flashlight.recharging",
+    "sourceText": "Flashlight recharging...",
+    "context": "flashlight_ui",
+    "type": "flashlight",
+    "isDynamic": false,
+    "placeholders": [],
+    "notes": ""
+  },
+  {
+    "key": "phase.ending",
+    "sourceText": "ENDING",
+    "context": "game_phases",
+    "type": "phase",
+    "isDynamic": false,
+    "placeholders": [],
+    "notes": ""
+  },
+  {
+    "key": "phase.finale",
+    "sourceText": "FINALE",
+    "context": "game_phases",
+    "type": "phase",
+    "isDynamic": false,
+    "placeholders": [],
+    "notes": ""
+  },
+  {
+    "key": "phase.intro",
+    "sourceText": "INTRO",
+    "context": "game_phases",
+    "type": "phase",
+    "isDynamic": false,
+    "placeholders": [],
+    "notes": ""
+  },
+  {
+    "key": "phase.loading",
+    "sourceText": "LOADING",
+    "context": "game_phases",
+    "type": "phase",
+    "isDynamic": false,
+    "placeholders": [],
+    "notes": ""
+  },
+  {
+    "key": "phase.lobby",
+    "sourceText": "LOBBY",
+    "context": "game_phases",
+    "type": "phase",
+    "isDynamic": false,
+    "placeholders": [],
+    "notes": ""
+  },
+  {
+    "key": "phase.playing",
+    "sourceText": "PLAYING",
+    "context": "game_phases",
+    "type": "phase",
+    "isDynamic": false,
+    "placeholders": [],
+    "notes": ""
+  },
+  {
+    "key": "notify.archive_unlocked",
+    "sourceText": "Restricted archive unlocked.",
+    "context": "gameplay_notifications",
+    "type": "notification",
+    "isDynamic": false,
+    "placeholders": [],
+    "notes": ""
+  },
+  {
+    "key": "notify.backup_recovered",
+    "sourceText": "Server backup data recovered.",
+    "context": "gameplay_notifications",
+    "type": "notification",
+    "isDynamic": false,
+    "placeholders": [],
+    "notes": ""
+  },
+  {
+    "key": "notify.cell_logs_accessed",
+    "sourceText": "Containment cell logs accessed.",
+    "context": "gameplay_notifications",
+    "type": "notification",
+    "isDynamic": false,
+    "placeholders": [],
+    "notes": ""
+  },
+  {
+    "key": "notify.containment_override",
+    "sourceText": "CONTAINMENT OVERRIDE ACTIVATED. All cells unlocked.",
+    "context": "gameplay_notifications",
+    "type": "notification",
+    "isDynamic": false,
+    "placeholders": [],
+    "notes": ""
+  },
+  {
+    "key": "notify.deep_archive_cleared",
+    "sourceText": "Deep archive security clearance granted.",
+    "context": "gameplay_notifications",
+    "type": "notification",
+    "isDynamic": false,
+    "placeholders": [],
+    "notes": ""
+  },
+  {
+    "key": "notify.pharmacy_authorized",
+    "sourceText": "Pharmacy dispensing authorized.",
+    "context": "gameplay_notifications",
+    "type": "notification",
+    "isDynamic": false,
+    "placeholders": [],
+    "notes": ""
+  },
+  {
+    "key": "notify.signal_analysis_complete",
+    "sourceText": "Signal analysis complete. Final frequency locked.",
+    "context": "gameplay_notifications",
+    "type": "notification",
+    "isDynamic": false,
+    "placeholders": [],
+    "notes": ""
+  },
+  {
+    "key": "notify.generic_info",
+    "sourceText": "{message}",
+    "context": "generic_notifications",
+    "type": "notification",
+    "isDynamic": true,
+    "placeholders": [
+      "message"
+    ],
+    "notes": "Built at runtime with parameter substitution; Placeholders: message"
+  },
+  {
+    "key": "notify.generic_objective",
+    "sourceText": "{message}",
+    "context": "generic_notifications",
+    "type": "notification",
+    "isDynamic": true,
+    "placeholders": [
+      "message"
+    ],
+    "notes": "Built at runtime with parameter substitution; Placeholders: message"
+  },
+  {
+    "key": "notify.generic_warning",
+    "sourceText": "{message}",
+    "context": "generic_notifications",
+    "type": "notification",
+    "isDynamic": true,
+    "placeholders": [
+      "message"
+    ],
+    "notes": "Built at runtime with parameter substitution; Placeholders: message"
+  },
+  {
+    "key": "hud.battery",
+    "sourceText": "BATTERY",
+    "context": "hud",
+    "type": "hud",
+    "isDynamic": false,
+    "placeholders": [],
+    "notes": ""
+  },
+  {
+    "key": "hud.breakers",
+    "sourceText": "BREAKERS: {current}/{total}",
+    "context": "hud",
+    "type": "hud",
+    "isDynamic": true,
+    "placeholders": [
+      "current",
+      "total"
+    ],
+    "notes": "Built at runtime with parameter substitution; Placeholders: current, total"
+  },
+  {
+    "key": "hud.dread",
+    "sourceText": "DREAD",
+    "context": "hud",
+    "type": "hud",
+    "isDynamic": false,
+    "placeholders": [],
+    "notes": ""
+  },
+  {
+    "key": "hud.exhausted",
+    "sourceText": "EXHAUSTED",
+    "context": "hud",
+    "type": "hud",
+    "isDynamic": false,
+    "placeholders": [],
+    "notes": ""
+  },
+  {
+    "key": "hud.objective",
+    "sourceText": "OBJECTIVE",
+    "context": "hud",
+    "type": "hud",
+    "isDynamic": false,
+    "placeholders": [],
+    "notes": ""
+  },
+  {
+    "key": "hud.power",
+    "sourceText": "POWER",
+    "context": "hud",
+    "type": "hud",
+    "isDynamic": false,
+    "placeholders": [],
+    "notes": ""
+  },
+  {
+    "key": "hud.power_off",
+    "sourceText": "OFFLINE",
+    "context": "hud",
+    "type": "hud",
+    "isDynamic": false,
+    "placeholders": [],
+    "notes": ""
+  },
+  {
+    "key": "hud.power_on",
+    "sourceText": "ONLINE",
+    "context": "hud",
+    "type": "hud",
+    "isDynamic": false,
+    "placeholders": [],
+    "notes": ""
+  },
+  {
+    "key": "hud.stamina",
+    "sourceText": "STAMINA",
+    "context": "hud",
+    "type": "hud",
+    "isDynamic": false,
+    "placeholders": [],
+    "notes": ""
+  },
+  {
+    "key": "notify.interaction_blocked",
+    "sourceText": "Cannot interact now.",
+    "context": "interaction_notifications",
+    "type": "notification",
+    "isDynamic": false,
+    "placeholders": [],
+    "notes": ""
+  },
+  {
+    "key": "notify.interaction_requires_item",
+    "sourceText": "Requires: {item}",
+    "context": "interaction_notifications",
+    "type": "notification",
+    "isDynamic": true,
+    "placeholders": [
+      "item"
+    ],
+    "notes": "Built at runtime with parameter substitution; Placeholders: item"
+  },
+  {
+    "key": "notify.interaction_requires_power",
+    "sourceText": "Requires power.",
+    "context": "interaction_notifications",
+    "type": "notification",
+    "isDynamic": false,
+    "placeholders": [],
+    "notes": ""
+  },
+  {
+    "key": "ui.language.automatic",
+    "sourceText": "Automatic (Roblox Locale)",
+    "context": "language_selection",
+    "type": "ui",
+    "isDynamic": false,
+    "placeholders": [],
+    "notes": ""
+  },
+  {
+    "key": "ui.language.changed",
+    "sourceText": "Language changed to {locale}",
+    "context": "language_selection",
+    "type": "ui",
+    "isDynamic": true,
+    "placeholders": [
+      "locale"
+    ],
+    "notes": "Built at runtime with parameter substitution; Placeholders: locale"
+  },
+  {
+    "key": "ui.language.current",
+    "sourceText": "Current: {locale}",
+    "context": "language_selection",
+    "type": "ui",
+    "isDynamic": true,
+    "placeholders": [
+      "locale"
+    ],
+    "notes": "Built at runtime with parameter substitution; Placeholders: locale"
+  },
+  {
+    "key": "ui.language.select",
+    "sourceText": "Select Language",
+    "context": "language_selection",
+    "type": "ui",
+    "isDynamic": false,
+    "placeholders": [],
+    "notes": ""
+  },
+  {
+    "key": "interact.lever.pull",
+    "sourceText": "Pull Main Lever",
+    "context": "lever_interactions",
+    "type": "interaction",
+    "isDynamic": false,
+    "placeholders": [],
+    "notes": ""
+  },
+  {
+    "key": "notify.main_lever_failed",
+    "sourceText": "Main lever failed. All breakers must be engaged first.",
+    "context": "lever_notifications",
+    "type": "notification",
+    "isDynamic": false,
+    "placeholders": [],
+    "notes": ""
+  },
+  {
+    "key": "notify.main_lever_pulled",
+    "sourceText": "Main lever engaged. Power restored.",
+    "context": "lever_notifications",
+    "type": "notification",
+    "isDynamic": false,
+    "placeholders": [],
+    "notes": ""
+  },
+  {
+    "key": "loading.generating_map",
+    "sourceText": "Generating facility layout...",
+    "context": "loading_screen",
+    "type": "loading",
+    "isDynamic": false,
+    "placeholders": [],
+    "notes": ""
+  },
+  {
+    "key": "loading.preparing",
+    "sourceText": "Preparing session...",
+    "context": "loading_screen",
+    "type": "loading",
+    "isDynamic": false,
+    "placeholders": [],
+    "notes": ""
+  },
+  {
+    "key": "loading.ready",
+    "sourceText": "Ready. Press any key to begin.",
+    "context": "loading_screen",
+    "type": "loading",
+    "isDynamic": false,
+    "placeholders": [],
+    "notes": ""
+  },
+  {
+    "key": "loading.spawning_entities",
+    "sourceText": "Initializing systems...",
+    "context": "loading_screen",
+    "type": "loading",
+    "isDynamic": false,
+    "placeholders": [],
+    "notes": ""
+  },
+  {
+    "key": "loading.syncing",
+    "sourceText": "Synchronizing...",
+    "context": "loading_screen",
+    "type": "loading",
+    "isDynamic": false,
+    "placeholders": [],
+    "notes": ""
+  },
+  {
+    "key": "misc.back",
+    "sourceText": "Back",
+    "context": "misc_ui",
+    "type": "misc",
+    "isDynamic": false,
+    "placeholders": [],
+    "notes": ""
+  },
+  {
+    "key": "misc.cancel",
+    "sourceText": "Cancel",
+    "context": "misc_ui",
+    "type": "misc",
+    "isDynamic": false,
+    "placeholders": [],
+    "notes": ""
+  },
+  {
+    "key": "misc.continue",
+    "sourceText": "Continue",
+    "context": "misc_ui",
+    "type": "misc",
+    "isDynamic": false,
+    "placeholders": [],
+    "notes": ""
+  },
+  {
+    "key": "misc.disabled",
+    "sourceText": "Disabled",
+    "context": "misc_ui",
+    "type": "misc",
+    "isDynamic": false,
+    "placeholders": [],
+    "notes": ""
+  },
+  {
+    "key": "misc.done",
+    "sourceText": "Done",
+    "context": "misc_ui",
+    "type": "misc",
+    "isDynamic": false,
+    "placeholders": [],
+    "notes": ""
+  },
+  {
+    "key": "misc.enabled",
+    "sourceText": "Enabled",
+    "context": "misc_ui",
+    "type": "misc",
+    "isDynamic": false,
+    "placeholders": [],
+    "notes": ""
+  },
+  {
+    "key": "misc.loading",
+    "sourceText": "Loading...",
+    "context": "misc_ui",
+    "type": "misc",
+    "isDynamic": false,
+    "placeholders": [],
+    "notes": ""
+  },
+  {
+    "key": "misc.next",
+    "sourceText": "Next",
+    "context": "misc_ui",
+    "type": "misc",
+    "isDynamic": false,
+    "placeholders": [],
+    "notes": ""
+  },
+  {
+    "key": "misc.no",
+    "sourceText": "No",
+    "context": "misc_ui",
+    "type": "misc",
+    "isDynamic": false,
+    "placeholders": [],
+    "notes": ""
+  },
+  {
+    "key": "misc.none",
+    "sourceText": "None",
+    "context": "misc_ui",
+    "type": "misc",
+    "isDynamic": false,
+    "placeholders": [],
+    "notes": ""
+  },
+  {
+    "key": "misc.off",
+    "sourceText": "Off",
+    "context": "misc_ui",
+    "type": "misc",
+    "isDynamic": false,
+    "placeholders": [],
+    "notes": ""
+  },
+  {
+    "key": "misc.ok",
+    "sourceText": "OK",
+    "context": "misc_ui",
+    "type": "misc",
+    "isDynamic": false,
+    "placeholders": [],
+    "notes": ""
+  },
+  {
+    "key": "misc.on",
+    "sourceText": "On",
+    "context": "misc_ui",
+    "type": "misc",
+    "isDynamic": false,
+    "placeholders": [],
+    "notes": ""
+  },
+  {
+    "key": "misc.please_wait",
+    "sourceText": "Please wait...",
+    "context": "misc_ui",
+    "type": "misc",
+    "isDynamic": false,
+    "placeholders": [],
+    "notes": ""
+  },
+  {
+    "key": "misc.previous",
+    "sourceText": "Previous",
+    "context": "misc_ui",
+    "type": "misc",
+    "isDynamic": false,
+    "placeholders": [],
+    "notes": ""
+  },
+  {
+    "key": "misc.unknown",
+    "sourceText": "Unknown",
+    "context": "misc_ui",
+    "type": "misc",
+    "isDynamic": false,
+    "placeholders": [],
+    "notes": ""
+  },
+  {
+    "key": "misc.yes",
+    "sourceText": "Yes",
+    "context": "misc_ui",
+    "type": "misc",
+    "isDynamic": false,
+    "placeholders": [],
+    "notes": ""
+  },
+  {
+    "key": "objective.category.communication",
+    "sourceText": "Communication",
+    "context": "objective_categories",
+    "type": "objective",
+    "isDynamic": false,
+    "placeholders": [],
+    "notes": ""
+  },
+  {
+    "key": "objective.category.cooperative",
+    "sourceText": "Cooperative",
+    "context": "objective_categories",
+    "type": "objective",
+    "isDynamic": false,
+    "placeholders": [],
+    "notes": ""
+  },
+  {
+    "key": "objective.category.exploration",
+    "sourceText": "Exploration",
+    "context": "objective_categories",
+    "type": "objective",
+    "isDynamic": false,
+    "placeholders": [],
+    "notes": ""
+  },
+  {
+    "key": "objective.category.power",
+    "sourceText": "Power",
+    "context": "objective_categories",
+    "type": "objective",
+    "isDynamic": false,
+    "placeholders": [],
+    "notes": ""
+  },
+  {
+    "key": "objective.category.research",
+    "sourceText": "Research",
+    "context": "objective_categories",
+    "type": "objective",
+    "isDynamic": false,
+    "placeholders": [],
+    "notes": ""
+  },
+  {
+    "key": "objective.category.security",
+    "sourceText": "Security",
+    "context": "objective_categories",
+    "type": "objective",
+    "isDynamic": false,
+    "placeholders": [],
+    "notes": ""
+  },
+  {
+    "key": "objective.access_containment.hint",
+    "sourceText": "Requires power and the keypad code from Observation.",
+    "context": "objective_hints",
+    "type": "objective",
+    "isDynamic": false,
+    "placeholders": [],
+    "notes": "Objective hint text"
+  },
+  {
+    "key": "objective.access_deep_archive.hint",
+    "sourceText": "The Deep Archive is north of Tape Storage. Requires security clearance.",
+    "context": "objective_hints",
+    "type": "objective",
+    "isDynamic": false,
+    "placeholders": [],
+    "notes": "Objective hint text"
+  },
+  {
+    "key": "objective.access_pharmacy.hint",
+    "sourceText": "The Pharmacy is north of the Morgue. Use the dispensing terminal.",
+    "context": "objective_hints",
+    "type": "objective",
+    "isDynamic": false,
+    "placeholders": [],
+    "notes": "Objective hint text"
+  },
+  {
+    "key": "objective.access_research_lab.hint",
+    "sourceText": "The Research Lab is east of the Signal Source.",
+    "context": "objective_hints",
+    "type": "objective",
+    "isDynamic": false,
+    "placeholders": [],
+    "notes": "Objective hint text"
+  },
+  {
+    "key": "objective.access_restricted_archive.hint",
+    "sourceText": "The Restricted Archive is north of Document Archive. Needs a code.",
+    "context": "objective_hints",
+    "type": "objective",
+    "isDynamic": false,
+    "placeholders": [],
+    "notes": "Objective hint text"
+  },
+  {
+    "key": "objective.align_antenna.hint",
+    "sourceText": "The Radio Mast is above the Comm Center. Climb the ladder.",
+    "context": "objective_hints",
+    "type": "objective",
+    "isDynamic": false,
+    "placeholders": [],
+    "notes": "Objective hint text"
+  },
+  {
+    "key": "objective.check_break_room.hint",
+    "sourceText": "The Break Room is on the south side of the main corridor.",
+    "context": "objective_hints",
+    "type": "objective",
+    "isDynamic": false,
+    "placeholders": [],
+    "notes": "Objective hint text"
+  },
+  {
+    "key": "objective.check_checkpoint.hint",
+    "sourceText": "The Checkpoint is at the north end of the Cargo Corridor. Requires power.",
+    "context": "objective_hints",
+    "type": "objective",
+    "isDynamic": false,
+    "placeholders": [],
+    "notes": "Objective hint text"
+  },
+  {
+    "key": "objective.check_cold_storage.hint",
+    "sourceText": "Cold Storage is in the laboratory wing, off the Main Lab.",
+    "context": "objective_hints",
+    "type": "objective",
+    "isDynamic": false,
+    "placeholders": [],
+    "notes": "Objective hint text"
+  },
+  {
+    "key": "objective.check_containment_cells.hint",
+    "sourceText": "The Containment Cells are north of the Checkpoint.",
+    "context": "objective_hints",
+    "type": "objective",
+    "isDynamic": false,
+    "placeholders": [],
+    "notes": "Objective hint text"
+  },
+  {
+    "key": "objective.check_document_archive.hint",
+    "sourceText": "The Document Archive is west in the Archive Corridor.",
+    "context": "objective_hints",
+    "type": "objective",
+    "isDynamic": false,
+    "placeholders": [],
+    "notes": "Objective hint text"
+  },
+  {
+    "key": "objective.check_electrical_control.hint",
+    "sourceText": "Electrical Control is east of the Generator Hall.",
+    "context": "objective_hints",
+    "type": "objective",
+    "isDynamic": false,
+    "placeholders": [],
+    "notes": "Objective hint text"
+  },
+  {
+    "key": "objective.check_examination.hint",
+    "sourceText": "The Examination Room is across from Medical Reception.",
+    "context": "objective_hints",
+    "type": "objective",
+    "isDynamic": false,
+    "placeholders": [],
+    "notes": "Objective hint text"
+  },
+  {
+    "key": "objective.check_freight_elevator.hint",
+    "sourceText": "The Freight Elevator is at the south end of the Cargo Corridor.",
+    "context": "objective_hints",
+    "type": "objective",
+    "isDynamic": false,
+    "placeholders": [],
+    "notes": "Objective hint text"
+  },
+  {
+    "key": "objective.check_fuel_storage.hint",
+    "sourceText": "Fuel Storage is south of Ventilation. Check the gauge and valve.",
+    "context": "objective_hints",
+    "type": "objective",
+    "isDynamic": false,
+    "placeholders": [],
+    "notes": "Objective hint text"
+  },
+  {
+    "key": "objective.check_generator_hall.hint",
+    "sourceText": "The Generator Hall is south of the Service Corridor.",
+    "context": "objective_hints",
+    "type": "objective",
+    "isDynamic": false,
+    "placeholders": [],
+    "notes": "Objective hint text"
+  },
+  {
+    "key": "objective.check_infirmary.hint",
+    "sourceText": "The Infirmary is at the east end of the main corridor.",
+    "context": "objective_hints",
+    "type": "objective",
+    "isDynamic": false,
+    "placeholders": [],
+    "notes": "Objective hint text"
+  },
+  {
+    "key": "objective.check_isolation_chamber.hint",
+    "sourceText": "The Isolation Chamber is at the end of the Quarantine Corridor.",
+    "context": "objective_hints",
+    "type": "objective",
+    "isDynamic": false,
+    "placeholders": [],
+    "notes": "Objective hint text"
+  },
+  {
+    "key": "objective.check_med_reception.hint",
+    "sourceText": "Medical Reception is the first room in the Medical Corridor.",
+    "context": "objective_hints",
+    "type": "objective",
+    "isDynamic": false,
+    "placeholders": [],
+    "notes": "Objective hint text"
+  },
+  {
+    "key": "objective.check_monitor_room.hint",
+    "sourceText": "The Monitor Room is on the north side, past Records 104.",
+    "context": "objective_hints",
+    "type": "objective",
+    "isDynamic": false,
+    "placeholders": [],
+    "notes": "Objective hint text"
+  },
+  {
+    "key": "objective.check_morgue.hint",
+    "sourceText": "The Morgue is east of the Isolation Chamber.",
+    "context": "objective_hints",
+    "type": "objective",
+    "isDynamic": false,
+    "placeholders": [],
+    "notes": "Objective hint text"
+  },
+  {
+    "key": "objective.check_observation.hint",
+    "sourceText": "The Observation Room overlooks the Main Lab.",
+    "context": "objective_hints",
+    "type": "objective",
+    "isDynamic": false,
+    "placeholders": [],
+    "notes": "Objective hint text"
+  },
+  {
+    "key": "objective.check_observation_chapter.hint",
+    "sourceText": "The Observation Chamber is east of the Checkpoint.",
+    "context": "objective_hints",
+    "type": "objective",
+    "isDynamic": false,
+    "placeholders": [],
+    "notes": "Objective hint text"
+  },
+  {
+    "key": "objective.check_operator_office.hint",
+    "sourceText": "The Operator Office is south of the South Corridor.",
+    "context": "objective_hints",
+    "type": "objective",
+    "isDynamic": false,
+    "placeholders": [],
+    "notes": "Objective hint text"
+  },
+  {
+    "key": "objective.check_patient_room.hint",
+    "sourceText": "The Patient Room is in the Quarantine Corridor.",
+    "context": "objective_hints",
+    "type": "objective",
+    "isDynamic": false,
+    "placeholders": [],
+    "notes": "Objective hint text"
+  },
+  {
+    "key": "objective.check_personnel_records.hint",
+    "sourceText": "Personnel Records is north of the Archive Corridor entrance.",
+    "context": "objective_hints",
+    "type": "objective",
+    "isDynamic": false,
+    "placeholders": [],
+    "notes": "Objective hint text"
+  },
+  {
+    "key": "objective.check_pipe_tunnel.hint",
+    "sourceText": "The Pipe Tunnel is west of the Generator Hall. Requires power.",
+    "context": "objective_hints",
+    "type": "objective",
+    "isDynamic": false,
+    "placeholders": [],
+    "notes": "Objective hint text"
+  },
+  {
+    "key": "objective.check_server_room.hint",
+    "sourceText": "The Server Room is east of the Comm Center.",
+    "context": "objective_hints",
+    "type": "objective",
+    "isDynamic": false,
+    "placeholders": [],
+    "notes": "Objective hint text"
+  },
+  {
+    "key": "objective.check_storage_102.hint",
+    "sourceText": "Storage 102 is on the north side of the main corridor.",
+    "context": "objective_hints",
+    "type": "objective",
+    "isDynamic": false,
+    "placeholders": [],
+    "notes": "Objective hint text"
+  },
+  {
+    "key": "objective.check_surgery.hint",
+    "sourceText": "The Surgery is north of the Pharmacy.",
+    "context": "objective_hints",
+    "type": "objective",
+    "isDynamic": false,
+    "placeholders": [],
+    "notes": "Objective hint text"
+  },
+  {
+    "key": "objective.check_ventilation.hint",
+    "sourceText": "Ventilation is east of Electrical Control.",
+    "context": "objective_hints",
+    "type": "objective",
+    "isDynamic": false,
+    "placeholders": [],
+    "notes": "Objective hint text"
+  },
+  {
+    "key": "objective.engage_transformer_breaker.hint",
+    "sourceText": "The Transformer Room is south of the Generator Hall. Breaker 4.",
+    "context": "objective_hints",
+    "type": "objective",
+    "isDynamic": false,
+    "placeholders": [],
+    "notes": "Objective hint text"
+  },
+  {
+    "key": "objective.enter_archives.hint",
+    "sourceText": "The Archive Corridor branches north from the North Corridor.",
+    "context": "objective_hints",
+    "type": "objective",
+    "isDynamic": false,
+    "placeholders": [],
+    "notes": "Objective hint text"
+  },
+  {
+    "key": "objective.enter_freight.hint",
+    "sourceText": "The Cargo Corridor is west of the Pipe Tunnel.",
+    "context": "objective_hints",
+    "type": "objective",
+    "isDynamic": false,
+    "placeholders": [],
+    "notes": "Objective hint text"
+  },
+  {
+    "key": "objective.enter_lab.hint",
+    "sourceText": "The airlock is at the end of the North Corridor.",
+    "context": "objective_hints",
+    "type": "objective",
+    "isDynamic": false,
+    "placeholders": [],
+    "notes": "Objective hint text"
+  },
+  {
+    "key": "objective.enter_medical.hint",
+    "sourceText": "The Medical Corridor branches east from the Junction.",
+    "context": "objective_hints",
+    "type": "objective",
+    "isDynamic": false,
+    "placeholders": [],
+    "notes": "Objective hint text"
+  },
+  {
+    "key": "objective.enter_quarantine.hint",
+    "sourceText": "Requires power. The Quarantine Corridor is east of Medical Corridor.",
+    "context": "objective_hints",
+    "type": "objective",
+    "isDynamic": false,
+    "placeholders": [],
+    "notes": "Objective hint text"
+  },
+  {
+    "key": "objective.enter_station.hint",
+    "sourceText": "F switches your flashlight. Hold Shift to run.",
+    "context": "objective_hints",
+    "type": "objective",
+    "isDynamic": false,
+    "placeholders": [],
+    "notes": "Objective hint text"
+  },
+  {
+    "key": "objective.escape.hint",
+    "sourceText": "Get back to the elevator you arrived in.",
+    "context": "objective_hints",
+    "type": "objective",
+    "isDynamic": false,
+    "placeholders": [],
+    "notes": "Objective hint text"
+  },
+  {
+    "key": "objective.find_admin_records.hint",
+    "sourceText": "The admin office is north of the lobby.",
+    "context": "objective_hints",
+    "type": "objective",
+    "isDynamic": false,
+    "placeholders": [],
+    "notes": "Objective hint text"
+  },
+  {
+    "key": "objective.find_power_controls.hint",
+    "sourceText": "The Power Room is on the south side of the main corridor.",
+    "context": "objective_hints",
+    "type": "objective",
+    "isDynamic": false,
+    "placeholders": [],
+    "notes": "Objective hint text"
+  },
+  {
+    "key": "objective.investigate_radio.hint",
+    "sourceText": "A receiver is active in the Monitor Room, north of the main corridor.",
+    "context": "objective_hints",
+    "type": "objective",
+    "isDynamic": false,
+    "placeholders": [],
+    "notes": "Objective hint text"
+  },
+  {
+    "key": "objective.play_tapes.hint",
+    "sourceText": "Tape Storage is east in the Archive Corridor. Use the tape player.",
+    "context": "objective_hints",
+    "type": "objective",
+    "isDynamic": false,
+    "placeholders": [],
+    "notes": "Objective hint text"
+  },
+  {
+    "key": "objective.reach_comm_center.hint",
+    "sourceText": "South from the junction. Use the central computer to recall the elevator.",
+    "context": "objective_hints",
+    "type": "objective",
+    "isDynamic": false,
+    "placeholders": [],
+    "notes": "Objective hint text"
+  },
+  {
+    "key": "objective.reach_signal_source.hint",
+    "sourceText": "The Signal Source is east of the Observation Chamber.",
+    "context": "objective_hints",
+    "type": "objective",
+    "isDynamic": false,
+    "placeholders": [],
+    "notes": "Objective hint text"
+  },
+  {
+    "key": "objective.read_incident_log.hint",
+    "sourceText": "The log is on a stand in the lobby.",
+    "context": "objective_hints",
+    "type": "objective",
+    "isDynamic": false,
+    "placeholders": [],
+    "notes": "Objective hint text"
+  },
+  {
+    "key": "objective.read_radio_control.hint",
+    "sourceText": "Radio Control is west of the Comm Center antechamber.",
+    "context": "objective_hints",
+    "type": "objective",
+    "isDynamic": false,
+    "placeholders": [],
+    "notes": "Objective hint text"
+  },
+  {
+    "key": "objective.read_records_104.hint",
+    "sourceText": "Records 104 is on the north side of the main corridor, past Storage 102.",
+    "context": "objective_hints",
+    "type": "objective",
+    "isDynamic": false,
+    "placeholders": [],
+    "notes": "Objective hint text"
+  },
+  {
+    "key": "objective.read_signal_analysis.hint",
+    "sourceText": "Signal Analysis is in the laboratory, past the Signal Chamber.",
+    "context": "objective_hints",
+    "type": "objective",
+    "isDynamic": false,
+    "placeholders": [],
+    "notes": "Objective hint text"
+  },
+  {
+    "key": "objective.read_startup_memo.hint",
+    "sourceText": "The memo lists the breaker start-up order. You'll need this to restore power.",
+    "context": "objective_hints",
+    "type": "objective",
+    "isDynamic": false,
+    "placeholders": [],
+    "notes": "Objective hint text"
+  },
+  {
+    "key": "objective.recover_server_backup.hint",
+    "sourceText": "The Server Backup is west of Personnel Records. Use the recovery terminal.",
+    "context": "objective_hints",
+    "type": "objective",
+    "isDynamic": false,
+    "placeholders": [],
+    "notes": "Objective hint text"
+  },
+  {
+    "key": "objective.restore_power.hint",
+    "sourceText": "Engage the four breakers in the order on the maintenance memo, then throw the main lever.",
+    "context": "objective_hints",
+    "type": "objective",
+    "isDynamic": false,
+    "placeholders": [],
+    "notes": "Objective hint text"
+  },
+  {
+    "key": "objective.restore_systems.hint",
+    "sourceText": "The switchgear is in Electrical Control, behind the Power Room.",
+    "context": "objective_hints",
+    "type": "objective",
+    "isDynamic": false,
+    "placeholders": [],
+    "notes": "Objective hint text"
+  },
+  {
+    "key": "objective.trace_signal.hint",
+    "sourceText": "Use the analysis console in Signal Analysis to run the trace.",
+    "context": "objective_hints",
+    "type": "objective",
+    "isDynamic": false,
+    "placeholders": [],
+    "notes": "Objective hint text"
+  },
+  {
+    "key": "objective.unlock_access_control.hint",
+    "sourceText": "The access terminal is in the Access Control room, north of the lobby.",
+    "context": "objective_hints",
+    "type": "objective",
+    "isDynamic": false,
+    "placeholders": [],
+    "notes": "Objective hint text"
+  },
+  {
+    "key": "notify.objective_complete",
+    "sourceText": "Objective complete: {objective}",
+    "context": "objective_notifications",
+    "type": "notification",
+    "isDynamic": true,
+    "placeholders": [
+      "objective"
+    ],
+    "notes": "Built at runtime with parameter substitution; Placeholders: objective"
+  },
+  {
+    "key": "notify.objective_hint",
+    "sourceText": "{hint}",
+    "context": "objective_notifications",
+    "type": "notification",
+    "isDynamic": true,
+    "placeholders": [
+      "hint"
+    ],
+    "notes": "Built at runtime with parameter substitution; Placeholders: hint"
+  },
+  {
+    "key": "notify.objective_updated",
+    "sourceText": "New objective: {objective}",
+    "context": "objective_notifications",
+    "type": "notification",
+    "isDynamic": true,
+    "placeholders": [
+      "objective"
+    ],
+    "notes": "Built at runtime with parameter substitution; Placeholders: objective"
+  },
+  {
+    "key": "objective.access_containment.text",
+    "sourceText": "Access the containment room behind the signal chamber.",
+    "context": "objective_texts",
+    "type": "objective",
+    "isDynamic": false,
+    "placeholders": [],
+    "notes": "Primary objective text"
+  },
+  {
+    "key": "objective.access_deep_archive.text",
+    "sourceText": "Access the deep archive for classified documents.",
+    "context": "objective_texts",
+    "type": "objective",
+    "isDynamic": false,
+    "placeholders": [],
+    "notes": "Primary objective text"
+  },
+  {
+    "key": "objective.access_pharmacy.text",
+    "sourceText": "Access the pharmacy for medical supplies.",
+    "context": "objective_texts",
+    "type": "objective",
+    "isDynamic": false,
+    "placeholders": [],
+    "notes": "Primary objective text"
+  },
+  {
+    "key": "objective.access_research_lab.text",
+    "sourceText": "Access the signal research lab for final data.",
+    "context": "objective_texts",
+    "type": "objective",
+    "isDynamic": false,
+    "placeholders": [],
+    "notes": "Primary objective text"
+  },
+  {
+    "key": "objective.access_restricted_archive.text",
+    "sourceText": "Access the restricted archive behind the code lock.",
+    "context": "objective_texts",
+    "type": "objective",
+    "isDynamic": false,
+    "placeholders": [],
+    "notes": "Primary objective text"
+  },
+  {
+    "key": "objective.align_antenna.text",
+    "sourceText": "Align the antenna mast for maximum signal strength.",
+    "context": "objective_texts",
+    "type": "objective",
+    "isDynamic": false,
+    "placeholders": [],
+    "notes": "Primary objective text"
+  },
+  {
+    "key": "objective.check_break_room.text",
+    "sourceText": "Search the break room for personal effects.",
+    "context": "objective_texts",
+    "type": "objective",
+    "isDynamic": false,
+    "placeholders": [],
+    "notes": "Primary objective text"
+  },
+  {
+    "key": "objective.check_checkpoint.text",
+    "sourceText": "Pass the containment checkpoint.",
+    "context": "objective_texts",
+    "type": "objective",
+    "isDynamic": false,
+    "placeholders": [],
+    "notes": "Primary objective text"
+  },
+  {
+    "key": "objective.check_cold_storage.text",
+    "sourceText": "Check the cold storage for samples.",
+    "context": "objective_texts",
+    "type": "objective",
+    "isDynamic": false,
+    "placeholders": [],
+    "notes": "Primary objective text"
+  },
+  {
+    "key": "objective.check_containment_cells.text",
+    "sourceText": "Check the containment cells for prisoner logs.",
+    "context": "objective_texts",
+    "type": "objective",
+    "isDynamic": false,
+    "placeholders": [],
+    "notes": "Primary objective text"
+  },
+  {
+    "key": "objective.check_document_archive.text",
+    "sourceText": "Search the document archive for records.",
+    "context": "objective_texts",
+    "type": "objective",
+    "isDynamic": false,
+    "placeholders": [],
+    "notes": "Primary objective text"
+  },
+  {
+    "key": "objective.check_electrical_control.text",
+    "sourceText": "Check the electrical control room for subsystem status.",
+    "context": "objective_texts",
+    "type": "objective",
+    "isDynamic": false,
+    "placeholders": [],
+    "notes": "Primary objective text"
+  },
+  {
+    "key": "objective.check_examination.text",
+    "sourceText": "Check the examination room for exposure records.",
+    "context": "objective_texts",
+    "type": "objective",
+    "isDynamic": false,
+    "placeholders": [],
+    "notes": "Primary objective text"
+  },
+  {
+    "key": "objective.check_freight_elevator.text",
+    "sourceText": "Check the freight elevator status.",
+    "context": "objective_texts",
+    "type": "objective",
+    "isDynamic": false,
+    "placeholders": [],
+    "notes": "Primary objective text"
+  },
+  {
+    "key": "objective.check_fuel_storage.text",
+    "sourceText": "Check the fuel storage and read the fuel gauge.",
+    "context": "objective_texts",
+    "type": "objective",
+    "isDynamic": false,
+    "placeholders": [],
+    "notes": "Primary objective text"
+  },
+  {
+    "key": "objective.check_generator_hall.text",
+    "sourceText": "Inspect the main generator hall.",
+    "context": "objective_texts",
+    "type": "objective",
+    "isDynamic": false,
+    "placeholders": [],
+    "notes": "Primary objective text"
+  },
+  {
+    "key": "objective.check_infirmary.text",
+    "sourceText": "Check the infirmary for medical supplies.",
+    "context": "objective_texts",
+    "type": "objective",
+    "isDynamic": false,
+    "placeholders": [],
+    "notes": "Primary objective text"
+  },
+  {
+    "key": "objective.check_isolation_chamber.text",
+    "sourceText": "Check the isolation chamber at the end of quarantine.",
+    "context": "objective_texts",
+    "type": "objective",
+    "isDynamic": false,
+    "placeholders": [],
+    "notes": "Primary objective text"
+  },
+  {
+    "key": "objective.check_med_reception.text",
+    "sourceText": "Check the medical reception for patient logs.",
+    "context": "objective_texts",
+    "type": "objective",
+    "isDynamic": false,
+    "placeholders": [],
+    "notes": "Primary objective text"
+  },
+  {
+    "key": "objective.check_monitor_room.text",
+    "sourceText": "Check the monitor room for active feeds.",
+    "context": "objective_texts",
+    "type": "objective",
+    "isDynamic": false,
+    "placeholders": [],
+    "notes": "Primary objective text"
+  },
+  {
+    "key": "objective.check_morgue.text",
+    "sourceText": "Examine the morgue for autopsy records.",
+    "context": "objective_texts",
+    "type": "objective",
+    "isDynamic": false,
+    "placeholders": [],
+    "notes": "Primary objective text"
+  },
+  {
+    "key": "objective.check_observation.text",
+    "sourceText": "Check the observation room for containment controls.",
+    "context": "objective_texts",
+    "type": "objective",
+    "isDynamic": false,
+    "placeholders": [],
+    "notes": "Primary objective text"
+  },
+  {
+    "key": "objective.check_observation_chamber.text",
+    "sourceText": "Check the observation chamber facing the signal source.",
+    "context": "objective_texts",
+    "type": "objective",
+    "isDynamic": false,
+    "placeholders": [],
+    "notes": "Primary objective text"
+  },
+  {
+    "key": "objective.check_operator_office.text",
+    "sourceText": "Check the operator's office for radio logs.",
+    "context": "objective_texts",
+    "type": "objective",
+    "isDynamic": false,
+    "placeholders": [],
+    "notes": "Primary objective text"
+  },
+  {
+    "key": "objective.check_patient_room.text",
+    "sourceText": "Check the patient room for monitoring data.",
+    "context": "objective_texts",
+    "type": "objective",
+    "isDynamic": false,
+    "placeholders": [],
+    "notes": "Primary objective text"
+  },
+  {
+    "key": "objective.check_personnel_records.text",
+    "sourceText": "Review personnel files for clues.",
+    "context": "objective_texts",
+    "type": "objective",
+    "isDynamic": false,
+    "placeholders": [],
+    "notes": "Primary objective text"
+  },
+  {
+    "key": "objective.check_pipe_tunnel.text",
+    "sourceText": "Traverse the pipe tunnel to the freight wing.",
+    "context": "objective_texts",
+    "type": "objective",
+    "isDynamic": false,
+    "placeholders": [],
+    "notes": "Primary objective text"
+  },
+  {
+    "key": "objective.check_server_room.text",
+    "sourceText": "Access the server room for signal recordings.",
+    "context": "objective_texts",
+    "type": "objective",
+    "isDynamic": false,
+    "placeholders": [],
+    "notes": "Primary objective text"
+  },
+  {
+    "key": "objective.check_storage_102.text",
+    "sourceText": "Search Storage 102 for supplies.",
+    "context": "objective_texts",
+    "type": "objective",
+    "isDynamic": false,
+    "placeholders": [],
+    "notes": "Primary objective text"
+  },
+  {
+    "key": "objective.check_surgery.text",
+    "sourceText": "Review the surgical log in the operating theater.",
+    "context": "objective_texts",
+    "type": "objective",
+    "isDynamic": false,
+    "placeholders": [],
+    "notes": "Primary objective text"
+  },
+  {
+    "key": "objective.check_ventilation.text",
+    "sourceText": "Check the ventilation plant.",
+    "context": "objective_texts",
+    "type": "objective",
+    "isDynamic": false,
+    "placeholders": [],
+    "notes": "Primary objective text"
+  },
+  {
+    "key": "objective.engage_transformer_breaker.text",
+    "sourceText": "Engage the transformer bus breaker.",
+    "context": "objective_texts",
+    "type": "objective",
+    "isDynamic": false,
+    "placeholders": [],
+    "notes": "Primary objective text"
+  },
+  {
+    "key": "objective.enter_archives.text",
+    "sourceText": "Enter the archives wing.",
+    "context": "objective_texts",
+    "type": "objective",
+    "isDynamic": false,
+    "placeholders": [],
+    "notes": "Primary objective text"
+  },
+  {
+    "key": "objective.enter_freight.text",
+    "sourceText": "Enter the freight wing.",
+    "context": "objective_texts",
+    "type": "objective",
+    "isDynamic": false,
+    "placeholders": [],
+    "notes": "Primary objective text"
+  },
+  {
+    "key": "objective.enter_lab.text",
+    "sourceText": "Enter the laboratory through the airlock.",
+    "context": "objective_texts",
+    "type": "objective",
+    "isDynamic": false,
+    "placeholders": [],
+    "notes": "Primary objective text"
+  },
+  {
+    "key": "objective.enter_medical.text",
+    "sourceText": "Enter the medical wing.",
+    "context": "objective_texts",
+    "type": "objective",
+    "isDynamic": false,
+    "placeholders": [],
+    "notes": "Primary objective text"
+  },
+  {
+    "key": "objective.enter_quarantine.text",
+    "sourceText": "Enter the sealed quarantine corridor.",
+    "context": "objective_texts",
+    "type": "objective",
+    "isDynamic": false,
+    "placeholders": [],
+    "notes": "Primary objective text"
+  },
+  {
+    "key": "objective.enter_station.text",
+    "sourceText": "Investigate the elevator and enter STATION-09.",
+    "context": "objective_texts",
+    "type": "objective",
+    "isDynamic": false,
+    "placeholders": [],
+    "notes": "Primary objective text"
+  },
+  {
+    "key": "objective.escape.text",
+    "sourceText": "Find a way to escape.",
+    "context": "objective_texts",
+    "type": "objective",
+    "isDynamic": false,
+    "placeholders": [],
+    "notes": "Primary objective text"
+  },
+  {
+    "key": "objective.find_admin_records.text",
+    "sourceText": "Check the admin office for personnel records.",
+    "context": "objective_texts",
+    "type": "objective",
+    "isDynamic": false,
+    "placeholders": [],
+    "notes": "Primary objective text"
+  },
+  {
+    "key": "objective.find_power_controls.text",
+    "sourceText": "Find the emergency power controls.",
+    "context": "objective_texts",
+    "type": "objective",
+    "isDynamic": false,
+    "placeholders": [],
+    "notes": "Primary objective text"
+  },
+  {
+    "key": "objective.investigate_radio.text",
+    "sourceText": "Investigate the anomalous radio transmission.",
+    "context": "objective_texts",
+    "type": "objective",
+    "isDynamic": false,
+    "placeholders": [],
+    "notes": "Primary objective text"
+  },
+  {
+    "key": "objective.play_tapes.text",
+    "sourceText": "Play the audio tapes in Tape Storage.",
+    "context": "objective_texts",
+    "type": "objective",
+    "isDynamic": false,
+    "placeholders": [],
+    "notes": "Primary objective text"
+  },
+  {
+    "key": "objective.reach_comm_center.text",
+    "sourceText": "Reach the communication center.",
+    "context": "objective_texts",
+    "type": "objective",
+    "isDynamic": false,
+    "placeholders": [],
+    "notes": "Primary objective text"
+  },
+  {
+    "key": "objective.reach_signal_source.text",
+    "sourceText": "Reach the signal source.",
+    "context": "objective_texts",
+    "type": "objective",
+    "isDynamic": false,
+    "placeholders": [],
+    "notes": "Primary objective text"
+  },
+  {
+    "key": "objective.read_incident_log.text",
+    "sourceText": "Read the incident log in the lobby.",
+    "context": "objective_texts",
+    "type": "objective",
+    "isDynamic": false,
+    "placeholders": [],
+    "notes": "Primary objective text"
+  },
+  {
+    "key": "objective.read_radio_control.text",
+    "sourceText": "Calibrate the radio frequency in Radio Control.",
+    "context": "objective_texts",
+    "type": "objective",
+    "isDynamic": false,
+    "placeholders": [],
+    "notes": "Primary objective text"
+  },
+  {
+    "key": "objective.read_records_104.text",
+    "sourceText": "Review the research records.",
+    "context": "objective_texts",
+    "type": "objective",
+    "isDynamic": false,
+    "placeholders": [],
+    "notes": "Primary objective text"
+  },
+  {
+    "key": "objective.read_signal_analysis.text",
+    "sourceText": "Analyze the signal frequency data.",
+    "context": "objective_texts",
+    "type": "objective",
+    "isDynamic": false,
+    "placeholders": [],
+    "notes": "Primary objective text"
+  },
+  {
+    "key": "objective.read_startup_memo.text",
+    "sourceText": "Read the maintenance memo in the security booth.",
+    "context": "objective_texts",
+    "type": "objective",
+    "isDynamic": false,
+    "placeholders": [],
+    "notes": "Primary objective text"
+  },
+  {
+    "key": "objective.recover_server_backup.text",
+    "sourceText": "Recover data from the offline server backup.",
+    "context": "objective_texts",
+    "type": "objective",
+    "isDynamic": false,
+    "placeholders": [],
+    "notes": "Primary objective text"
+  },
+  {
+    "key": "objective.restore_power.text",
+    "sourceText": "Restore the facility power.",
+    "context": "objective_texts",
+    "type": "objective",
+    "isDynamic": false,
+    "placeholders": [],
+    "notes": "Primary objective text"
+  },
+  {
+    "key": "objective.restore_systems.text",
+    "sourceText": "Bring the communications relay online.",
+    "context": "objective_texts",
+    "type": "objective",
+    "isDynamic": false,
+    "placeholders": [],
+    "notes": "Primary objective text"
+  },
+  {
+    "key": "objective.trace_signal.text",
+    "sourceText": "Trace the source of the signal.",
+    "context": "objective_texts",
+    "type": "objective",
+    "isDynamic": false,
+    "placeholders": [],
+    "notes": "Primary objective text"
+  },
+  {
+    "key": "objective.unlock_access_control.text",
+    "sourceText": "Unlock the access control gate to the freight wing.",
+    "context": "objective_texts",
+    "type": "objective",
+    "isDynamic": false,
+    "placeholders": [],
+    "notes": "Primary objective text"
+  },
+  {
+    "key": "notify.power.all_breakers_engaged",
+    "sourceText": "All breakers engaged. Throw the main lever in the Power Room.",
+    "context": "power_notifications",
+    "type": "notification",
+    "isDynamic": false,
+    "placeholders": [],
+    "notes": ""
+  },
+  {
+    "key": "notify.power.already_on",
+    "sourceText": "Emergency power is already on.",
+    "context": "power_notifications",
+    "type": "notification",
+    "isDynamic": false,
+    "placeholders": [],
+    "notes": ""
+  },
+  {
+    "key": "notify.power.breaker_already_engaged",
+    "sourceText": "{breakerName} is already engaged.",
+    "context": "power_notifications",
+    "type": "notification",
+    "isDynamic": true,
+    "placeholders": [
+      "breakerName"
+    ],
+    "notes": "Built at runtime with parameter substitution; Placeholders: breakerName"
+  },
+  {
+    "key": "notify.power.breaker_engaged",
+    "sourceText": "{breakerName} engaged ({current}/{total}).",
+    "context": "power_notifications",
+    "type": "notification",
+    "isDynamic": true,
+    "placeholders": [
+      "total",
+      "breakerName",
+      "current"
+    ],
+    "notes": "Built at runtime with parameter substitution; Placeholders: total, breakerName, current"
+  },
+  {
+    "key": "notify.power.breaker_live",
+    "sourceText": "{breakerName} is live.",
+    "context": "power_notifications",
+    "type": "notification",
+    "isDynamic": true,
+    "placeholders": [
+      "breakerName"
+    ],
+    "notes": "Built at runtime with parameter substitution; Placeholders: breakerName"
+  },
+  {
+    "key": "notify.power.breaker_tripped",
+    "sourceText": "{breakerName} trips straight back out. It is not next in the start-up order.",
+    "context": "power_notifications",
+    "type": "notification",
+    "isDynamic": true,
+    "placeholders": [
+      "breakerName"
+    ],
+    "notes": "Built at runtime with parameter substitution; Placeholders: breakerName"
+  },
+  {
+    "key": "notify.power.lever_not_ready",
+    "sourceText": "The lever will not move yet: {current} of {total} breakers engaged. The start-up order is on the maintenance memo in the Security Booth.",
+    "context": "power_notifications",
+    "type": "notification",
+    "isDynamic": true,
+    "placeholders": [
+      "current",
+      "total"
+    ],
+    "notes": "Built at runtime with parameter substitution; Placeholders: current, total"
+  },
+  {
+    "key": "notify.power.restored",
+    "sourceText": "Emergency power restored.",
+    "context": "power_notifications",
+    "type": "notification",
+    "isDynamic": false,
+    "placeholders": [],
+    "notes": ""
+  },
+  {
+    "key": "notify.power.starting",
+    "sourceText": "Emergency power starting...",
+    "context": "power_notifications",
+    "type": "notification",
+    "isDynamic": false,
+    "placeholders": [],
+    "notes": ""
+  },
+  {
+    "key": "notify.power_failed",
+    "sourceText": "Power restoration failed. Check breaker order.",
+    "context": "power_notifications",
+    "type": "notification",
+    "isDynamic": false,
+    "placeholders": [],
+    "notes": ""
+  },
+  {
+    "key": "notify.power_restored",
+    "sourceText": "Facility power restored.",
+    "context": "power_notifications",
+    "type": "notification",
+    "isDynamic": false,
+    "placeholders": [],
+    "notes": ""
+  },
+  {
+    "key": "power.breaker_order_title",
+    "sourceText": "BREAKER START-UP ORDER",
+    "context": "power_ui",
+    "type": "power",
+    "isDynamic": false,
+    "placeholders": [],
+    "notes": ""
+  },
+  {
+    "key": "power.breaker_step",
+    "sourceText": "{index}. {breakerName}",
+    "context": "power_ui",
+    "type": "power",
+    "isDynamic": true,
+    "placeholders": [
+      "breakerName",
+      "index"
+    ],
+    "notes": "Built at runtime with parameter substitution; Placeholders: breakerName, index"
+  },
+  {
+    "key": "power.engage_breakers_first",
+    "sourceText": "Engage all breakers first.",
+    "context": "power_ui",
+    "type": "power",
+    "isDynamic": false,
+    "placeholders": [],
+    "notes": ""
+  },
+  {
+    "key": "power.failed",
+    "sourceText": "Power restoration failed.",
+    "context": "power_ui",
+    "type": "power",
+    "isDynamic": false,
+    "placeholders": [],
+    "notes": ""
+  },
+  {
+    "key": "power.main_lever",
+    "sourceText": "MAIN LEVER",
+    "context": "power_ui",
+    "type": "power",
+    "isDynamic": false,
+    "placeholders": [],
+    "notes": ""
+  },
+  {
+    "key": "power.relay_status_off",
+    "sourceText": "RELAY: DISENGAGED",
+    "context": "power_ui",
+    "type": "power",
+    "isDynamic": false,
+    "placeholders": [],
+    "notes": ""
+  },
+  {
+    "key": "power.relay_status_on",
+    "sourceText": "RELAY: ENGAGED",
+    "context": "power_ui",
+    "type": "power",
+    "isDynamic": false,
+    "placeholders": [],
+    "notes": ""
+  },
+  {
+    "key": "power.restored",
+    "sourceText": "Power restored.",
+    "context": "power_ui",
+    "type": "power",
+    "isDynamic": false,
+    "placeholders": [],
+    "notes": ""
+  },
+  {
+    "key": "power.wrong_order",
+    "sourceText": "Wrong order! Breaker tripped.",
+    "context": "power_ui",
+    "type": "power",
+    "isDynamic": false,
+    "placeholders": [],
+    "notes": ""
+  },
+  {
+    "key": "radio.hint_calibrate",
+    "sourceText": "Press to calibrate",
+    "context": "radio_hints",
+    "type": "radio",
+    "isDynamic": false,
+    "placeholders": [],
+    "notes": ""
+  },
+  {
+    "key": "radio.hint_close",
+    "sourceText": "Press again to close",
+    "context": "radio_hints",
+    "type": "radio",
+    "isDynamic": false,
+    "placeholders": [],
+    "notes": ""
+  },
+  {
+    "key": "radio.hint_tune",
+    "sourceText": "Scroll to tune frequency",
+    "context": "radio_hints",
+    "type": "radio",
+    "isDynamic": false,
+    "placeholders": [],
+    "notes": ""
+  },
+  {
+    "key": "interact.radio.calibrate",
+    "sourceText": "Calibrate",
+    "context": "radio_interactions",
+    "type": "interaction",
+    "isDynamic": false,
+    "placeholders": [],
+    "notes": ""
+  },
+  {
+    "key": "interact.radio.power",
+    "sourceText": "Power",
+    "context": "radio_interactions",
+    "type": "interaction",
+    "isDynamic": false,
+    "placeholders": [],
+    "notes": ""
+  },
+  {
+    "key": "interact.radio.tune",
+    "sourceText": "Tune Frequency",
+    "context": "radio_interactions",
+    "type": "interaction",
+    "isDynamic": false,
+    "placeholders": [],
+    "notes": ""
+  },
+  {
+    "key": "notify.radio.receiver_online",
+    "sourceText": "A receiver has come back to life somewhere in the research corridors.",
+    "context": "radio_notifications",
+    "type": "notification",
+    "isDynamic": false,
+    "placeholders": [],
+    "notes": ""
+  },
+  {
+    "key": "notify.radio_calibrated",
+    "sourceText": "Frequency calibrated: {frequency} MHz.",
+    "context": "radio_notifications",
+    "type": "notification",
+    "isDynamic": true,
+    "placeholders": [
+      "frequency"
+    ],
+    "notes": "Built at runtime with parameter substitution; Placeholders: frequency"
+  },
+  {
+    "key": "notify.radio_calibration_failed",
+    "sourceText": "Calibration failed. Interference too strong.",
+    "context": "radio_notifications",
+    "type": "notification",
+    "isDynamic": false,
+    "placeholders": [],
+    "notes": ""
+  },
+  {
+    "key": "notify.radio_signal_detected",
+    "sourceText": "Radio signal detected on channel {channel}.",
+    "context": "radio_notifications",
+    "type": "notification",
+    "isDynamic": true,
+    "placeholders": [
+      "channel"
+    ],
+    "notes": "Built at runtime with parameter substitution; Placeholders: channel"
+  },
+  {
+    "key": "notify.radio_signal_lost",
+    "sourceText": "Radio signal lost.",
+    "context": "radio_notifications",
+    "type": "notification",
+    "isDynamic": false,
+    "placeholders": [],
+    "notes": ""
+  },
+  {
+    "key": "radio.status_calibrating",
+    "sourceText": "CALIBRATING...",
+    "context": "radio_status",
+    "type": "radio",
+    "isDynamic": false,
+    "placeholders": [],
+    "notes": ""
+  },
+  {
+    "key": "radio.status_error",
+    "sourceText": "ERROR",
+    "context": "radio_status",
+    "type": "radio",
+    "isDynamic": false,
+    "placeholders": [],
+    "notes": ""
+  },
+  {
+    "key": "radio.status_receiving",
+    "sourceText": "RECEIVING",
+    "context": "radio_status",
+    "type": "radio",
+    "isDynamic": false,
+    "placeholders": [],
+    "notes": ""
+  },
+  {
+    "key": "radio.status_standby",
+    "sourceText": "STANDBY",
+    "context": "radio_status",
+    "type": "radio",
+    "isDynamic": false,
+    "placeholders": [],
+    "notes": ""
+  },
+  {
+    "key": "radio.status_transmitting",
+    "sourceText": "TRANSMITTING",
+    "context": "radio_status",
+    "type": "radio",
+    "isDynamic": false,
+    "placeholders": [],
+    "notes": ""
+  },
+  {
+    "key": "radio.bandwidth",
+    "sourceText": "BANDWIDTH",
+    "context": "radio_ui",
+    "type": "radio",
+    "isDynamic": false,
+    "placeholders": [],
+    "notes": ""
+  },
+  {
+    "key": "radio.calibrate",
+    "sourceText": "CALIBRATE",
+    "context": "radio_ui",
+    "type": "radio",
+    "isDynamic": false,
+    "placeholders": [],
+    "notes": ""
+  },
+  {
+    "key": "radio.calibrated",
+    "sourceText": "CALIBRATED",
+    "context": "radio_ui",
+    "type": "radio",
+    "isDynamic": false,
+    "placeholders": [],
+    "notes": ""
+  },
+  {
+    "key": "radio.channel",
+    "sourceText": "CHANNEL",
+    "context": "radio_ui",
+    "type": "radio",
+    "isDynamic": false,
+    "placeholders": [],
+    "notes": ""
+  },
+  {
+    "key": "radio.final.1",
+    "sourceText": "[the signal climbs - layered static, something like voices, all of them yours]",
+    "context": "radio_ui",
+    "type": "radio",
+    "isDynamic": true,
+    "placeholders": [],
+    "notes": "Built at runtime with parameter substitution"
+  },
+  {
+    "key": "radio.final.2",
+    "sourceText": "[it rises into a shriek no throat could make]",
+    "context": "radio_ui",
+    "type": "radio",
+    "isDynamic": true,
+    "placeholders": [],
+    "notes": "Built at runtime with parameter substitution"
+  },
+  {
+    "key": "radio.final.3",
+    "sourceText": "Thank you for bringing it outside.",
+    "context": "radio_ui",
+    "type": "radio",
+    "isDynamic": true,
+    "placeholders": [],
+    "notes": "Built at runtime with parameter substitution"
+  },
+  {
+    "key": "radio.first_contact.1",
+    "sourceText": "Station Nine... can anyone hear me?",
+    "context": "radio_ui",
+    "type": "radio",
+    "isDynamic": true,
+    "placeholders": [],
+    "notes": "Built at runtime with parameter substitution"
+  },
+  {
+    "key": "radio.first_contact.2",
+    "sourceText": "Do not trust the voices.",
+    "context": "radio_ui",
+    "type": "radio",
+    "isDynamic": true,
+    "placeholders": [],
+    "notes": "Built at runtime with parameter substitution"
+  },
+  {
+    "key": "radio.first_contact.3",
+    "sourceText": "IT KNOWS WE ARE LISTENING.",
+    "context": "radio_ui",
+    "type": "radio",
+    "isDynamic": true,
+    "placeholders": [],
+    "notes": "Built at runtime with parameter substitution"
+  },
+  {
+    "key": "radio.frequency",
+    "sourceText": "FREQUENCY",
+    "context": "radio_ui",
+    "type": "radio",
+    "isDynamic": false,
+    "placeholders": [],
+    "notes": ""
+  },
+  {
+    "key": "radio.gain",
+    "sourceText": "GAIN",
+    "context": "radio_ui",
+    "type": "radio",
+    "isDynamic": false,
+    "placeholders": [],
+    "notes": ""
+  },
+  {
+    "key": "radio.interference",
+    "sourceText": "INTERFERENCE",
+    "context": "radio_ui",
+    "type": "radio",
+    "isDynamic": false,
+    "placeholders": [],
+    "notes": ""
+  },
+  {
+    "key": "radio.no_signal",
+    "sourceText": "NO SIGNAL",
+    "context": "radio_ui",
+    "type": "radio",
+    "isDynamic": false,
+    "placeholders": [],
+    "notes": ""
+  },
+  {
+    "key": "radio.signal_strength",
+    "sourceText": "SIGNAL",
+    "context": "radio_ui",
+    "type": "radio",
+    "isDynamic": false,
+    "placeholders": [],
+    "notes": ""
+  },
+  {
+    "key": "radio.squelch",
+    "sourceText": "SQUELCH",
+    "context": "radio_ui",
+    "type": "radio",
+    "isDynamic": false,
+    "placeholders": [],
+    "notes": ""
+  },
+  {
+    "key": "radio.static",
+    "sourceText": "[static]",
+    "context": "radio_ui",
+    "type": "radio",
+    "isDynamic": false,
+    "placeholders": [],
+    "notes": "Radio static effect"
+  },
+  {
+    "key": "radio.title",
+    "sourceText": "RADIO CONTROL",
+    "context": "radio_ui",
+    "type": "radio",
+    "isDynamic": false,
+    "placeholders": [],
+    "notes": ""
+  },
+  {
+    "key": "radio.trace.1",
+    "sourceText": "TRACE RUNNING...",
+    "context": "radio_ui",
+    "type": "radio",
+    "isDynamic": true,
+    "placeholders": [],
+    "notes": "Built at runtime with parameter substitution"
+  },
+  {
+    "key": "radio.trace.2",
+    "sourceText": "SOURCE IS NOT EXTERNAL.",
+    "context": "radio_ui",
+    "type": "radio",
+    "isDynamic": true,
+    "placeholders": [],
+    "notes": "Built at runtime with parameter substitution"
+  },
+  {
+    "key": "radio.trace.3",
+    "sourceText": "SOURCE DEPTH: BELOW STATION. BEARING: THIS ROOM.",
+    "context": "radio_ui",
+    "type": "radio",
+    "isDynamic": true,
+    "placeholders": [],
+    "notes": "Built at runtime with parameter substitution"
+  },
+  {
+    "key": "radio.trace.4",
+    "sourceText": "SOURCE IS RESPONDING TO THIS TERMINAL.",
+    "context": "radio_ui",
+    "type": "radio",
+    "isDynamic": true,
+    "placeholders": [],
+    "notes": "Built at runtime with parameter substitution"
+  },
+  {
+    "key": "radio.tuning",
+    "sourceText": "TUNING...",
+    "context": "radio_ui",
+    "type": "radio",
+    "isDynamic": false,
+    "placeholders": [],
+    "notes": ""
+  },
+  {
+    "key": "notify.relay_disengaged",
+    "sourceText": "Communications relay disengaged.",
+    "context": "relay_notifications",
+    "type": "notification",
+    "isDynamic": false,
+    "placeholders": [],
+    "notes": ""
+  },
+  {
+    "key": "notify.relay_engaged",
+    "sourceText": "Communications relay engaged.",
+    "context": "relay_notifications",
+    "type": "notification",
+    "isDynamic": false,
+    "placeholders": [],
+    "notes": ""
+  },
+  {
+    "key": "session.ended",
+    "sourceText": "Session ended. Duration: {duration}",
+    "context": "session_ui",
+    "type": "session",
+    "isDynamic": true,
+    "placeholders": [
+      "duration"
+    ],
+    "notes": "Built at runtime with parameter substitution; Placeholders: duration"
+  },
+  {
+    "key": "session.escaped",
+    "sourceText": "ESCAPED. Time: {duration}",
+    "context": "session_ui",
+    "type": "session",
+    "isDynamic": true,
+    "placeholders": [
+      "duration"
+    ],
+    "notes": "Built at runtime with parameter substitution; Placeholders: duration"
+  },
+  {
+    "key": "session.failed",
+    "sourceText": "All personnel lost. Time: {duration}",
+    "context": "session_ui",
+    "type": "session",
+    "isDynamic": true,
+    "placeholders": [
+      "duration"
+    ],
+    "notes": "Built at runtime with parameter substitution; Placeholders: duration"
+  },
+  {
+    "key": "session.starting",
+    "sourceText": "Session starting in {seconds}...",
+    "context": "session_ui",
+    "type": "session",
+    "isDynamic": true,
+    "placeholders": [
+      "seconds"
+    ],
+    "notes": "Built at runtime with parameter substitution; Placeholders: seconds"
+  },
+  {
+    "key": "session.waiting_players",
+    "sourceText": "Waiting for players... ({current}/{required})",
+    "context": "session_ui",
+    "type": "session",
+    "isDynamic": true,
+    "placeholders": [
+      "current",
+      "required"
+    ],
+    "notes": "Built at runtime with parameter substitution; Placeholders: current, required"
+  },
+  {
+    "key": "ui.settings.apply",
+    "sourceText": "Apply",
+    "context": "settings_menu",
+    "type": "ui",
+    "isDynamic": false,
+    "placeholders": [],
+    "notes": ""
+  },
+  {
+    "key": "ui.settings.audio",
+    "sourceText": "Audio",
+    "context": "settings_menu",
+    "type": "ui",
+    "isDynamic": false,
+    "placeholders": [],
+    "notes": ""
+  },
+  {
+    "key": "ui.settings.cancel",
+    "sourceText": "Cancel",
+    "context": "settings_menu",
+    "type": "ui",
+    "isDynamic": false,
+    "placeholders": [],
+    "notes": ""
+  },
+  {
+    "key": "ui.settings.close",
+    "sourceText": "Close",
+    "context": "settings_menu",
+    "type": "ui",
+    "isDynamic": false,
+    "placeholders": [],
+    "notes": ""
+  },
+  {
+    "key": "ui.settings.controls",
+    "sourceText": "Controls",
+    "context": "settings_menu",
+    "type": "ui",
+    "isDynamic": false,
+    "placeholders": [],
+    "notes": ""
+  },
+  {
+    "key": "ui.settings.gameplay",
+    "sourceText": "Gameplay",
+    "context": "settings_menu",
+    "type": "ui",
+    "isDynamic": false,
+    "placeholders": [],
+    "notes": ""
+  },
+  {
+    "key": "ui.settings.language",
+    "sourceText": "Language",
+    "context": "settings_menu",
+    "type": "ui",
+    "isDynamic": false,
+    "placeholders": [],
+    "notes": ""
+  },
+  {
+    "key": "ui.settings.title",
+    "sourceText": "Settings",
+    "context": "settings_menu",
+    "type": "ui",
+    "isDynamic": false,
+    "placeholders": [],
+    "notes": ""
+  },
+  {
+    "key": "ui.settings.video",
+    "sourceText": "Video",
+    "context": "settings_menu",
+    "type": "ui",
+    "isDynamic": false,
+    "placeholders": [],
+    "notes": ""
+  },
+  {
+    "key": "subtitle.final_words.1",
+    "sourceText": "DIRECTOR: \"Seal the freight elevator. No one leaves. No one.\"",
+    "context": "story_final_words",
+    "type": "subtitle",
+    "isDynamic": false,
+    "placeholders": [],
+    "notes": "Static narrative dialogue"
+  },
+  {
+    "key": "subtitle.final_words.2",
+    "sourceText": "REYES: \"Power failing. Emergency supply only.\"",
+    "context": "story_final_words",
+    "type": "subtitle",
+    "isDynamic": false,
+    "placeholders": [],
+    "notes": "Static narrative dialogue"
+  },
+  {
+    "key": "subtitle.final_words.3",
+    "sourceText": "HALE: \"If the main breaker is thrown... the signal rides it.\"",
+    "context": "story_final_words",
+    "type": "subtitle",
+    "isDynamic": false,
+    "placeholders": [],
+    "notes": "Static narrative dialogue"
+  },
+  {
+    "key": "subtitle.final_words.4",
+    "sourceText": "DIRECTOR: \"I'm not leaving. None of us are. We stay. We keep it here.\"",
+    "context": "story_final_words",
+    "type": "subtitle",
+    "isDynamic": false,
+    "placeholders": [],
+    "notes": "Static narrative dialogue"
+  },
+  {
+    "key": "subtitle.final_words.5",
+    "sourceText": "UNKNOWN: \"It's in the walls. It's in the pipes. It's in the air we breathe.\"",
+    "context": "story_final_words",
+    "type": "subtitle",
+    "isDynamic": false,
+    "placeholders": [],
+    "notes": "Static narrative dialogue"
+  },
+  {
+    "key": "subtitle.final_words.6",
+    "sourceText": "UNKNOWN: \"Don't let it reach the surface.\"",
+    "context": "story_final_words",
+    "type": "subtitle",
+    "isDynamic": false,
+    "placeholders": [],
+    "notes": "Static narrative dialogue"
+  },
+  {
+    "key": "subtitle.final_words.7",
+    "sourceText": "UNKNOWN: \"Don't let it reach the surface.\"",
+    "context": "story_final_words",
+    "type": "subtitle",
+    "isDynamic": false,
+    "placeholders": [],
+    "notes": "Static narrative dialogue"
+  },
+  {
+    "key": "subtitle.final_words.8",
+    "sourceText": "UNKNOWN: \"Don't let it reach the surface.\"",
+    "context": "story_final_words",
+    "type": "subtitle",
+    "isDynamic": false,
+    "placeholders": [],
+    "notes": "Static narrative dialogue"
+  },
+  {
+    "key": "subtitle.first_contact.1",
+    "sourceText": "PETROV: \"This is Petrov. Anyone receiving? Channel 4 is... active.\"",
+    "context": "story_first_contact",
+    "type": "subtitle",
+    "isDynamic": false,
+    "placeholders": [],
+    "notes": "Static narrative dialogue"
+  },
+  {
+    "key": "subtitle.first_contact.10",
+    "sourceText": "VOICE: \"That's tomorrow's test.\"",
+    "context": "story_first_contact",
+    "type": "subtitle",
+    "isDynamic": false,
+    "placeholders": [],
+    "notes": "Static narrative dialogue"
+  },
+  {
+    "key": "subtitle.first_contact.11",
+    "sourceText": "HALE: \"Who is this?\"",
+    "context": "story_first_contact",
+    "type": "subtitle",
+    "isDynamic": false,
+    "placeholders": [],
+    "notes": "Static narrative dialogue"
+  },
+  {
+    "key": "subtitle.first_contact.12",
+    "sourceText": "VOICE: \"Hale.\"",
+    "context": "story_first_contact",
+    "type": "subtitle",
+    "isDynamic": false,
+    "placeholders": [],
+    "notes": "Static narrative dialogue"
+  },
+  {
+    "key": "subtitle.first_contact.2",
+    "sourceText": "PETROV: \"The signal... it's clean tonight. They don't know we're listening.\"",
+    "context": "story_first_contact",
+    "type": "subtitle",
+    "isDynamic": false,
+    "placeholders": [],
+    "notes": "Static narrative dialogue"
+  },
+  {
+    "key": "subtitle.first_contact.3",
+    "sourceText": "UNKNOWN: \"They never know. That's the point.\"",
+    "context": "story_first_contact",
+    "type": "subtitle",
+    "isDynamic": false,
+    "placeholders": [],
+    "notes": "Static narrative dialogue"
+  },
+  {
+    "key": "subtitle.first_contact.4",
+    "sourceText": "PETROV: *laughs* \"Ghosts on the air, huh? Director's gonna love that.\"",
+    "context": "story_first_contact",
+    "type": "subtitle",
+    "isDynamic": false,
+    "placeholders": [],
+    "notes": "Static narrative dialogue"
+  },
+  {
+    "key": "subtitle.first_contact.5",
+    "sourceText": "HALE: \"Petrov. Kill the receiver. Now.\"",
+    "context": "story_first_contact",
+    "type": "subtitle",
+    "isDynamic": false,
+    "placeholders": [],
+    "notes": "Static narrative dialogue"
+  },
+  {
+    "key": "subtitle.first_contact.6",
+    "sourceText": "PETROV: \"I... I can't. It switches itself back on. Display says 'LISTENING'.\"",
+    "context": "story_first_contact",
+    "type": "subtitle",
+    "isDynamic": false,
+    "placeholders": [],
+    "notes": "Static narrative dialogue"
+  },
+  {
+    "key": "subtitle.first_contact.7",
+    "sourceText": "HALE: \"Test one fourteen. Transmitting call sign.\"",
+    "context": "story_first_contact",
+    "type": "subtitle",
+    "isDynamic": false,
+    "placeholders": [],
+    "notes": "Static narrative dialogue"
+  },
+  {
+    "key": "subtitle.first_contact.8",
+    "sourceText": "VOICE: \"Test one fifteen. Transmitting call sign.\"",
+    "context": "story_first_contact",
+    "type": "subtitle",
+    "isDynamic": false,
+    "placeholders": [],
+    "notes": "Static narrative dialogue"
+  },
+  {
+    "key": "subtitle.first_contact.9",
+    "sourceText": "HALE: \"...That's tomorrow's test.\"",
+    "context": "story_first_contact",
+    "type": "subtitle",
+    "isDynamic": false,
+    "placeholders": [],
+    "notes": "Static narrative dialogue"
+  },
+  {
+    "key": "subtitle.trace.1",
+    "sourceText": "SYSTEM: \"Trace initiated. Analyzing signal propagation...\"\nsubtitle.trace.2,,,SYSTEM: \"\"Source depth confirmed: below Station 09 foundation.\"\"\"",
+    "context": "story_trace",
+    "type": "subtitle",
+    "isDynamic": false,
+    "placeholders": [],
+    "notes": "Static narrative dialogue"
+  },
+  {
+    "key": "subtitle.trace.3",
+    "sourceText": "SYSTEM: \"Signal exhibits memetic properties. Replicating vocal patterns.\"",
+    "context": "story_trace",
+    "type": "subtitle",
+    "isDynamic": false,
+    "placeholders": [],
+    "notes": "Static narrative dialogue"
+  },
+  {
+    "key": "subtitle.trace.4",
+    "sourceText": "SYSTEM: \"Replication fidelity: 94%. Exposure duration correlated.\"",
+    "context": "story_trace",
+    "type": "subtitle",
+    "isDynamic": false,
+    "placeholders": [],
+    "notes": "Static narrative dialogue"
+  },
+  {
+    "key": "subtitle.trace.5",
+    "sourceText": "SYSTEM: \"WARNING: Signal source is internal. The Station IS the antenna.\"",
+    "context": "story_trace",
+    "type": "subtitle",
+    "isDynamic": false,
+    "placeholders": [],
+    "notes": "Static narrative dialogue"
+  },
+  {
+    "key": "subtitle.trace.6",
+    "sourceText": "HALE: \"It doesn't come from below. It comes from US.\"",
+    "context": "story_trace",
+    "type": "subtitle",
+    "isDynamic": false,
+    "placeholders": [],
+    "notes": "Static narrative dialogue"
+  },
+  {
+    "key": "subtitle.trace.7",
+    "sourceText": "HALE: \"Every person who heard it. We're the broadcast.\"",
+    "context": "story_trace",
+    "type": "subtitle",
+    "isDynamic": false,
+    "placeholders": [],
+    "notes": "Static narrative dialogue"
+  },
+  {
+    "key": "interact.terminal.access",
+    "sourceText": "Access Terminal",
+    "context": "terminal_interactions",
+    "type": "interaction",
+    "isDynamic": false,
+    "placeholders": [],
+    "notes": ""
+  },
+  {
+    "key": "interact.terminal.code",
+    "sourceText": "Enter Code",
+    "context": "terminal_interactions",
+    "type": "interaction",
+    "isDynamic": false,
+    "placeholders": [],
+    "notes": ""
+  },
+  {
+    "key": "interact.terminal.unlock",
+    "sourceText": "Unlock Access",
+    "context": "terminal_interactions",
+    "type": "interaction",
+    "isDynamic": false,
+    "placeholders": [],
+    "notes": ""
+  }
+]

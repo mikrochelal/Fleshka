@@ -15,6 +15,9 @@ export type Seen = { player: Player, root: BasePart, distance: number }
 
 local VANTAGE_TAG = "TLS_CopyVantage"
 
+-- Copy's sensor/eye height for ground detection
+local SENSOR_HEIGHT = 6.4
+
 local Senses = {}
 
 -- Living players and their root parts.
@@ -56,7 +59,11 @@ function Senses.ground(position: Vector3): Vector3
 	local params = RaycastParams.new()
 	params.FilterType = Enum.RaycastFilterType.Exclude
 	params.FilterDescendantsInstances = characters()
-	local hit = Workspace:Raycast(position + Vector3.new(0, 2, 0), Vector3.new(0, -30, 0), params)
+	local hit = Workspace:Raycast(
+		position + Vector3.new(0, SENSOR_HEIGHT, 0),
+		Vector3.new(0, -30, 0),
+		params
+	)
 	return if hit then hit.Position else position
 end
 

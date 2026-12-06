@@ -11,6 +11,7 @@ local GameState = require(ReplicatedStorage.Shared.GameState)
 local NetService = require(script.Parent.Parent.Services.NetService)
 local PlayerService = require(script.Parent.Parent.Services.PlayerService)
 local InteractionSystem = require(script.Parent.InteractionSystem)
+local AudioService = require(script.Parent.AudioService)
 
 type State = {
 	battery: number,
@@ -30,6 +31,23 @@ local FlashlightSystem = {}
 local states: { [Player]: State } = {}
 local random = Random.new()
 local accumulator = 0
+
+-- Player and character observers are scheduled independently by PlayerService. Create the
+-- state on either path so an early CharacterAdded cannot leave the character without light.
+local function stateFor(player: Player): State
+	local state = states[player]
+	if not state then
+		state = {
+			battery = FlashlightConfig.BatteryMax,
+			on = false,
+			spot = nil,
+			fill = nil,
+			shownBattery = -1,
+		}
+		states[player] = state
+	end
+	return state
+end
 
 local function publish(player: Player, state: State)
 	local shown = math.ceil(state.battery)
@@ -56,13 +74,18 @@ local function setOn(player: Player, state: State, on: boolean)
 	state.on = on
 	applyLight(state)
 	publish(player, state)
-	NetService.fire("Sound", player, "FlashlightClick")
+	AudioService.onFlashlightToggled(player, on)
 end
 
 local function attachLights(player: Player, character: Model)
-	local state = states[player]
+	local state = stateFor(player)
 	local head = character:WaitForChild("Head", 15)
-	if not state or not head or not head:IsA("BasePart") or player.Character ~= character then
+	if
+		player.Parent ~= game:GetService("Players")
+		or not head
+		or not head:IsA("BasePart")
+		or player.Character ~= character
+	then
 		return
 	end
 
@@ -120,15 +143,7 @@ end
 
 function FlashlightSystem.Start(_self: any)
 	PlayerService.observePlayers(function(player)
-		local state: State = {
-			battery = FlashlightConfig.BatteryMax,
-			on = false,
-			spot = nil,
-			fill = nil,
-			shownBattery = -1,
-		}
-		states[player] = state
-		publish(player, state)
+		publish(player, stateFor(player))
 	end)
 	PlayerService.playerRemoving:Connect(function(player: Player)
 		states[player] = nil
@@ -165,7 +180,7 @@ function FlashlightSystem.Start(_self: any)
 		applyLight(state)
 		publish(player, state)
 		NetService.fire("Notify", player, "Battery replaced.", "info")
-		NetService.fire("Sound", player, "BatteryPickup")
+		AudioService.onBatteryPickup(player)
 
 		-- Each pack is used once. Only objects the game created itself are removed.
 		if target:GetAttribute("TLS_RuntimeProp") == true then

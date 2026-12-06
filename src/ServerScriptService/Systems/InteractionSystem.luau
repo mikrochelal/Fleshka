@@ -11,6 +11,7 @@
 -- re-validated here before the handler registered for the object's Kind runs.
 
 local CollectionService = game:GetService("CollectionService")
+local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Workspace = game:GetService("Workspace")
 
@@ -33,6 +34,9 @@ local InteractionSystem = {}
 local handlers: { [string]: Handler } = {}
 local lastUse: { [Player]: number } = setmetatable({} :: any, { __mode = "k" })
 local bindings: { [Instance]: Binding } = {}
+
+-- Track player characters to clear interaction cooldown on respawn
+local playerCharacters: { [Player]: Model } = setmetatable({} :: any, { __mode = "k" })
 
 -- The instance that carries the prompt and defines the object's position.
 local function anchorOf(target: Instance): Instance?
@@ -169,19 +173,22 @@ local function bind(target: Instance)
 		type(target:GetAttribute("Kind")) ~= "string"
 		or type(target:GetAttribute("Id")) ~= "string"
 	then
-		log:warn(`{target:GetFullName()} needs string attributes "Kind" and "Id"`)
+		-- Decorative placeholders (named Placeholder_*) are tagged by the map generator
+		-- but cleaned up by WorldProps.ensure(). Suppress warning for these known cases.
+		if not target.Name:match("^Placeholder_") then
+			log:warn(`{target:GetFullName()} needs string attributes "Kind" and "Id"`)
+		end
 		return
 	end
 
-	-- Reuse a prompt left by a previous bind so objects never collect duplicates.
+	-- Always create a fresh ProximityPrompt to avoid stale settings from previous binds.
+	-- Clean up any existing prompt first.
 	local existing = anchor:FindFirstChild(PROMPT_NAME)
-	local prompt: ProximityPrompt
-	if existing and existing:IsA("ProximityPrompt") then
-		prompt = existing
-	else
-		prompt = Instance.new("ProximityPrompt")
-		prompt.Name = PROMPT_NAME
+	if existing then
+		existing:Destroy()
 	end
+	local prompt = Instance.new("ProximityPrompt")
+	prompt.Name = PROMPT_NAME
 	prompt.MaxActivationDistance = InteractionConfig.MaxDistance
 	prompt.RequiresLineOfSight = InteractionConfig.RequireLineOfSight
 	refresh(target, prompt)
@@ -189,6 +196,11 @@ local function bind(target: Instance)
 
 	local connections = {
 		prompt.Triggered:Connect(function(player)
+			log:info(
+				`ProximityPrompt triggered by {player.Name} on {target.Name} (Kind: {target:GetAttribute(
+					"Kind"
+				)}, Id: {target:GetAttribute("Id")})`
+			)
 			onTriggered(player, target)
 		end),
 	}
@@ -201,6 +213,11 @@ local function bind(target: Instance)
 		)
 	end
 	bindings[target] = { prompt = prompt, connections = connections }
+	log:info(
+		`Bound interaction: {target.Name} (Kind: {target:GetAttribute("Kind")}, Id: {target:GetAttribute(
+			"Id"
+		)}) at {anchor:GetFullName()}`
+	)
 end
 
 local function unbind(target: Instance)
@@ -221,6 +238,11 @@ function InteractionSystem.registerKind(kind: string, handler: Handler)
 	handlers[kind] = handler
 end
 
+-- Checks if a kind is already registered (for idempotent registration).
+function InteractionSystem.isKindRegistered(kind: string): boolean
+	return handlers[kind] ~= nil
+end
+
 function InteractionSystem.Start(_self: any)
 	CollectionService:GetInstanceAddedSignal(TAG):Connect(bind)
 	CollectionService:GetInstanceRemovedSignal(TAG):Connect(unbind)
@@ -229,6 +251,27 @@ function InteractionSystem.Start(_self: any)
 		bind(target)
 	end
 	log:info(`{#tagged} tagged object(s) found`)
+
+	-- Track player characters to clear interaction cooldown on respawn
+	Players.PlayerAdded:Connect(function(player)
+		player.CharacterAdded:Connect(function(character)
+			playerCharacters[player] = character
+			-- Clear interaction cooldown on respawn so players can interact immediately
+			lastUse[player] = nil
+		end)
+		if player.Character then
+			playerCharacters[player] = player.Character
+		end
+	end)
+	for _, player in Players:GetPlayers() do
+		if player.Character then
+			playerCharacters[player] = player.Character
+		end
+		player.CharacterAdded:Connect(function(character)
+			playerCharacters[player] = character
+			lastUse[player] = nil
+		end)
+	end
 end
 
 return InteractionSystem

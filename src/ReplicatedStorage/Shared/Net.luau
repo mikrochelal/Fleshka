@@ -25,6 +25,10 @@ Net.ClientEvents = table.freeze({
 	SprintIntent = { args = { "boolean" }, burst = 8, perSecond = 4 },
 	-- The player pressed the flashlight control.
 	FlashlightToggle = { args = {}, burst = 4, perSecond = 2 },
+	-- The player attempted to calibrate a radio frequency.
+	RadioCalibrate = { args = { "string", "number" }, burst = 2, perSecond = 0.5 },
+	-- Client requests initial zone from server for atmosphere
+	RequestZone = { args = {}, burst = 2, perSecond = 0.5 },
 } :: { [string]: Definition })
 
 -- Server -> client events (presentation only; state lives in attributes).
@@ -33,7 +37,19 @@ Net.ClientEvents = table.freeze({
 --   ShowDocument(title: string, date: string, body: string)
 --   Effect(name: "Interference" | "Blackout", seconds: number)
 --   Sound(cue: string, position: Vector3?)   cue names are keys of Config/AudioConfig
-Net.ServerEvents = table.freeze({ "Notify", "Subtitle", "ShowDocument", "Effect", "Sound" })
+--   OpenRadio(radioId: string)   opens the radio tuning interface for a RadioDesk
+--   RadioCalibrationResult(success: boolean, frequency: number)   result of calibration attempt
+Net.ServerEvents = table.freeze({
+	"Notify",
+	"Subtitle",
+	"ShowDocument",
+	"Effect",
+	"Sound",
+	"OpenRadio",
+	"RadioCalibrationResult",
+	"ZoneChanged",
+	"PhaseChanged",
+})
 
 local function waitForRemote(name: string): RemoteEvent
 	local folder = ReplicatedStorage:WaitForChild(Net.FOLDER_NAME)

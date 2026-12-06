@@ -34,12 +34,17 @@ local random = Random.new()
 local bobTime = 0
 local lightPart: Part? = nil
 local spot: SpotLight? = nil
+local fill: PointLight? = nil
 local nextFlicker = 0
 
 local function firstPersonActive(): boolean
 	local phase = SessionController.getPhase()
 	return CameraConfig.FirstPerson
-		and (phase == GameState.Phase.Playing or phase == GameState.Phase.Finale)
+		and (
+			phase == GameState.Phase.Intro
+			or phase == GameState.Phase.Playing
+			or phase == GameState.Phase.Finale
+		)
 end
 
 local function applyMode()
@@ -53,10 +58,10 @@ local function applyMode()
 end
 
 -- The local beam: an invisible part under the camera (so it exists only on this client)
--- carrying a SpotLight. Created once per camera.
-local function ensureLight(camera: Camera): (Part, SpotLight)
-	if lightPart and spot and lightPart.Parent == camera then
-		return lightPart, spot
+-- carrying a SpotLight (main beam) and a PointLight (peripheral fill). Created once per camera.
+local function ensureLight(camera: Camera): (Part, SpotLight, PointLight)
+	if lightPart and spot and fill and lightPart.Parent == camera then
+		return lightPart, spot, fill
 	end
 	local stale = camera:FindFirstChild(LOCAL_LIGHT_NAME)
 	if stale then
@@ -73,6 +78,7 @@ local function ensureLight(camera: Camera): (Part, SpotLight)
 	part.CanTouch = false
 	part.CastShadow = false
 
+	-- Main beam (SpotLight)
 	local light = Instance.new("SpotLight")
 	light.Face = Enum.NormalId.Front
 	light.Range = FlashlightConfig.Range
@@ -82,10 +88,21 @@ local function ensureLight(camera: Camera): (Part, SpotLight)
 	light.Shadows = true
 	light.Enabled = false
 	light.Parent = part
+
+	-- Peripheral fill (PointLight) - provides ambient glow around the player
+	local fillLight = Instance.new("PointLight")
+	fillLight.Name = "Fill"
+	fillLight.Range = FlashlightConfig.FillRange
+	fillLight.Brightness = FlashlightConfig.FillBrightness
+	fillLight.Color = FlashlightConfig.Color
+	fillLight.Shadows = false
+	fillLight.Enabled = false
+	fillLight.Parent = part
+
 	part.Parent = camera
 
-	lightPart, spot = part, light
-	return part, light
+	lightPart, spot, fill = part, light, fillLight
+	return part, light, fillLight
 end
 
 -- Keeps the server's head light switched off for the local player only.
@@ -147,13 +164,16 @@ local function updateBob(dt: number)
 end
 
 local function updateFlashlight(camera: Camera)
-	local part, light = ensureLight(camera)
+	local part, light, fillLight = ensureLight(camera)
 	part.CFrame = camera.CFrame * CFrame.new(CameraConfig.FlashlightOffset)
 
 	local on = player:GetAttribute(ATTRIBUTE.FlashlightOn) == true
 	if light.Enabled ~= on then
 		light.Enabled = on
 		light.Brightness = FlashlightConfig.Brightness
+	end
+	if fillLight then
+		fillLight.Enabled = on
 	end
 	if not on then
 		return

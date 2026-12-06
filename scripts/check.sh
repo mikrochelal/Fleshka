@@ -42,6 +42,7 @@ if command -v luau >/dev/null 2>&1; then
 	luau tests/map.luau
 	luau tests/copy.luau
 	luau tests/props.luau
+	luau tests/doors.luau
 else
 	echo "SKIPPED: luau CLI not installed - unit tests did not run"
 fi

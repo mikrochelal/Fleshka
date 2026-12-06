@@ -20,7 +20,18 @@ local Loader = {}
 
 local function requireModule(moduleScript: ModuleScript): (boolean, any)
 	-- Dynamic require: the analyzer cannot resolve it, so it is intentionally untyped.
-	return pcall(require :: any, moduleScript)
+	local ok, result = pcall(require :: any, moduleScript)
+	if not ok then
+		-- result may be a string or a table with message/stack; normalize for logging
+		local msg = if type(result) == "table" and result.message
+			then result.message
+			else tostring(result)
+		local stack = if type(result) == "table" and result.stack
+			then result.stack
+			else debug.traceback("", 2)
+		return false, `{msg}\n{stack}`
+	end
+	return true, result
 end
 
 -- Returns the successfully loaded modules keyed by ModuleScript name.
@@ -57,7 +68,8 @@ function Loader.loadFolder(folder: Instance, scope: string): { [string]: Lifecyc
 		if init then
 			local ok, err = pcall(init, entry.module)
 			if not ok then
-				log:warn(`{entry.name}.Init failed: {err}`)
+				local stack = debug.traceback("", 2)
+				log:warn(`{entry.name}.Init failed: {err}\n{stack}`)
 				continue
 			end
 		end
@@ -70,7 +82,8 @@ function Loader.loadFolder(folder: Instance, scope: string): { [string]: Lifecyc
 			task.spawn(function()
 				local ok, err = pcall(start, module)
 				if not ok then
-					log:warn(`{name}.Start failed: {err}`)
+					local stack = debug.traceback("", 2)
+					log:warn(`{name}.Start failed: {err}\n{stack}`)
 				end
 			end)
 		end

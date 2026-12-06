@@ -1,136 +1,213 @@
 --!strict
--- Moves a point along the station floor using PathfindingService. The entity is kinematic
--- (its model is placed directly at this point), so it cannot fall, get pushed or get
--- physically stuck; if a path cannot be planned the walk is reported as failed and the
--- caller decides what to do.
+-- Shared navigator implementation: uses PathfindingService with configurable agent
+-- parameters. All monster AIs (Copy, Warden, Listener, Crawler) use this via their
+-- own wrapper modules that provide agent parameters matching their physical dimensions.
 
 local PathfindingService = game:GetService("PathfindingService")
+local _RunService = game:GetService("RunService")
 local Workspace = game:GetService("Workspace")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+local Logger = require(ReplicatedStorage.Shared.Logger)
+
+local log = Logger.new("Navigator")
+
+export type AgentParams = {
+	AgentRadius: number,
+	AgentHeight: number,
+	AgentCanJump: boolean,
+	WaypointSpacing: number,
+}
 
 export type Navigator = {
+	-- Current position (feet)
 	position: Vector3,
-	-- Horizontal unit vector the entity faces.
+	-- Current facing direction (unit vector, horizontal)
 	facing: Vector3,
-	waypoints: { Vector3 },
-	index: number,
-	-- A path is being planned.
-	pending: boolean,
+	-- Current path
+	path: Path?,
+	-- Current waypoint index
+	waypointIndex: number,
+	-- True when a path computation failed
 	failed: boolean,
+	-- True when following a path
 	hasRoute: boolean,
-	-- Bumped by every request so a slow, outdated plan is ignored.
-	token: number,
+	-- Sensor height for ground detection
+	sensorHeight: number,
+	-- Agent parameters used for pathfinding
+	agentParams: AgentParams,
 }
 
-local AGENT = {
-	AgentRadius = 1,
-	AgentHeight = 6,
-	AgentCanJump = false,
-	WaypointSpacing = 6,
-}
-
-local Navigator = {}
-
-function Navigator.new(position: Vector3): Navigator
+-- Creates a new navigator at the given position.
+local function new(position: Vector3, agentParams: AgentParams, sensorHeight: number): Navigator
 	return {
 		position = position,
 		facing = Vector3.new(0, 0, -1),
-		waypoints = {},
-		index = 1,
-		pending = false,
+		path = nil,
+		waypointIndex = 0,
 		failed = false,
 		hasRoute = false,
-		token = 0,
+		sensorHeight = sensorHeight,
+		agentParams = agentParams,
 	}
 end
 
-local function straightLineIsClear(from: Vector3, to: Vector3, ignore: { Instance }): boolean
+-- Computes the ground position at or near the given point using a downward raycast.
+-- Returns the hit position if found, otherwise returns the original point.
+local function ground(position: Vector3, sensorHeight: number): Vector3
+	local origin = position + Vector3.new(0, sensorHeight, 0)
 	local params = RaycastParams.new()
 	params.FilterType = Enum.RaycastFilterType.Exclude
-	params.FilterDescendantsInstances = ignore
-	local lift = Vector3.new(0, 2.5, 0)
-	return Workspace:Raycast(from + lift, to - from, params) == nil
+	-- We don't have a model to exclude here; the ground check is for static geometry.
+	local result = Workspace:Raycast(origin, Vector3.new(0, -sensorHeight - 5, 0), params)
+	if result then
+		return result.Position
+	end
+	return position
 end
 
--- Starts walking to `destination` (a point on the floor). While the new route is being
--- planned the entity keeps following its previous one.
-function Navigator.goTo(nav: Navigator, destination: Vector3, ignore: { Instance })
-	nav.token += 1
-	local token = nav.token
-	nav.pending = true
-	nav.failed = false
+-- Requests a path to the target position. Returns true if a path was found.
+local function goTo(nav: Navigator, target: Vector3, ignoreModels: { Model }?): boolean
+	local start = nav.position
+	local agentParams = nav.agentParams
 
-	task.spawn(function()
-		local from = nav.position
-		local path = PathfindingService:CreatePath(AGENT)
-		local ok = pcall(function()
-			path:ComputeAsync(from, destination)
-		end)
-		if token ~= nav.token then
-			return
-		end
+	local path = PathfindingService:CreatePath({
+		AgentRadius = agentParams.AgentRadius,
+		AgentHeight = agentParams.AgentHeight,
+		AgentCanJump = agentParams.AgentCanJump,
+		WaypointSpacing = agentParams.WaypointSpacing,
+		Costs = {
+			Water = 10,
+			Danger = math.huge,
+		},
+	})
 
-		local route: { Vector3 } = {}
-		if ok and path.Status == Enum.PathStatus.Success then
-			for index, waypoint in path:GetWaypoints() do
-				if index > 1 then
-					table.insert(route, waypoint.Position)
-				end
-			end
-		elseif straightLineIsClear(from, destination, ignore) then
-			table.insert(route, destination)
+	-- Build ignore list for pathfinding
+	local ignoreList = { Workspace.TLS_Runtime }
+	if ignoreModels then
+		for _, model in ignoreModels do
+			table.insert(ignoreList, model)
 		end
+	end
 
-		nav.pending = false
-		if #route == 0 then
-			nav.failed = true
-			nav.hasRoute = false
-			nav.waypoints = {}
-		else
-			nav.waypoints = route
-			nav.hasRoute = true
-		end
-		nav.index = 1
+	local success, errorMessage = pcall(function()
+		path:ComputeAsync(start, target, ignoreList)
 	end)
+
+	if not success or path.Status ~= Enum.PathStatus.Success then
+		nav.failed = true
+		nav.path = nil
+		nav.waypointIndex = 0
+		nav.hasRoute = false
+		if errorMessage then
+			log:warn(`Pathfinding failed: {errorMessage}`)
+		else
+			log:warn(`Pathfinding status: {path.Status}`)
+		end
+		return false
+	end
+
+	nav.path = path
+	nav.waypointIndex = 1
+	nav.failed = false
+	nav.hasRoute = true
+	return true
 end
 
-function Navigator.stop(nav: Navigator)
-	nav.token += 1
-	nav.pending = false
+-- Stops the current path.
+local function stop(nav: Navigator)
+	nav.path = nil
+	nav.waypointIndex = 0
 	nav.failed = false
 	nav.hasRoute = false
-	nav.waypoints = {}
-	nav.index = 1
 end
 
--- True once the last requested walk has reached its end.
-function Navigator.hasArrived(nav: Navigator): boolean
-	return nav.hasRoute and not nav.pending and nav.index > #nav.waypoints
+-- Returns true if the navigator has arrived at the target (no path or at final waypoint).
+local function hasArrived(nav: Navigator): boolean
+	if not nav.path or not nav.hasRoute then
+		return true
+	end
+	local waypoints = nav.path:GetWaypoints()
+	return nav.waypointIndex >= #waypoints
 end
 
-function Navigator.face(nav: Navigator, target: Vector3)
-	local flat = Vector3.new(target.X - nav.position.X, 0, target.Z - nav.position.Z)
-	if flat.Magnitude > 0.05 then
-		nav.facing = flat.Unit
+-- Rotates the navigator to face a target position (horizontal only).
+local function face(nav: Navigator, target: Vector3)
+	local direction = (target - nav.position)
+	if direction.Magnitude > 0.01 then
+		nav.facing = Vector3.new(direction.X, 0, direction.Z).Unit
 	end
 end
 
--- Advances along the route by `speed * dt` studs.
-function Navigator.step(nav: Navigator, dt: number, speed: number)
-	local remaining = speed * dt
-	while remaining > 0 and nav.index <= #nav.waypoints do
-		local waypoint = nav.waypoints[nav.index]
-		local offset = waypoint - nav.position
-		local distance = offset.Magnitude
-		Navigator.face(nav, waypoint)
-		if distance <= remaining then
-			nav.position = waypoint
-			nav.index += 1
-			remaining -= distance
-		else
-			nav.position += offset.Unit * remaining
-			remaining = 0
+-- Advances the navigator along its path by dt seconds at the given speed.
+-- Returns the new position.
+local function step(nav: Navigator, dt: number, speed: number): Vector3
+	if not nav.path or not nav.hasRoute then
+		return nav.position
+	end
+
+	local waypoints = nav.path:GetWaypoints()
+	if nav.waypointIndex > #waypoints then
+		nav.hasRoute = false
+		return nav.position
+	end
+
+	local targetWaypoint = waypoints[nav.waypointIndex]
+	local targetPosition = targetWaypoint.Position
+
+	-- Move toward the current waypoint
+	local toTarget = targetPosition - nav.position
+	local horizontalDistance = Vector3.new(toTarget.X, 0, toTarget.Z).Magnitude
+
+	-- If close enough to waypoint, advance to next
+	if horizontalDistance < 1.5 then
+		nav.waypointIndex += 1
+		if nav.waypointIndex > #waypoints then
+			nav.hasRoute = false
+			return nav.position
 		end
+		targetWaypoint = waypoints[nav.waypointIndex]
+		targetPosition = targetWaypoint.Position
+		toTarget = targetPosition - nav.position
+		horizontalDistance = Vector3.new(toTarget.X, 0, toTarget.Z).Magnitude
 	end
+
+	-- Calculate movement
+	local moveDistance = speed * dt
+	if moveDistance >= horizontalDistance then
+		-- We'll reach or pass the waypoint this frame
+		nav.position = Vector3.new(targetPosition.X, nav.position.Y, targetPosition.Z)
+		nav.waypointIndex += 1
+		if nav.waypointIndex > #waypoints then
+			nav.hasRoute = false
+		end
+	else
+		-- Move partway toward waypoint
+		local direction = Vector3.new(toTarget.X, 0, toTarget.Z).Unit
+		nav.position += direction * moveDistance
+	end
+
+	-- Update facing to movement direction
+	local moveDirection = Vector3.new(toTarget.X, 0, toTarget.Z)
+	if moveDirection.Magnitude > 0.01 then
+		nav.facing = moveDirection.Unit
+	end
+
+	-- Ground check: raycast down from sensor height to keep on floor
+	local grounded = ground(nav.position, nav.sensorHeight)
+	nav.position = grounded
+
+	return nav.position
 end
 
-return Navigator
+local NavigatorModule = {}
+
+NavigatorModule.new = new
+NavigatorModule.ground = ground
+NavigatorModule.goTo = goTo
+NavigatorModule.stop = stop
+NavigatorModule.hasArrived = hasArrived
+NavigatorModule.face = face
+NavigatorModule.step = step
+
+return NavigatorModule

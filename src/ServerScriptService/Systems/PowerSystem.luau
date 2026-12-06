@@ -26,6 +26,8 @@ local WorldService = require(script.Parent.Parent.Services.WorldService)
 local FacilityLights = require(script.Parent.FacilityLights)
 local InteractionSystem = require(script.Parent.InteractionSystem)
 local WorldProps = require(script.Parent.WorldProps)
+local AudioService = require(script.Parent.AudioService)
+local LocalizationManager = require(ReplicatedStorage.Shared.LocalizationManager)
 
 type Panel = { id: number, part: BasePart, name: string }
 
@@ -54,8 +56,14 @@ local powerOn = false
 local starting = false
 local lever: Instance? = nil
 
-local function notify(player: Player, text: string, kind: string)
-	NetService.fire("Notify", player, text, kind)
+local function notify(player: Player, key: string, kind: string, params: { [string]: string }?)
+	NetService.fire("Notify", player, LocalizationManager.translate(key, params, player), kind)
+end
+
+local function notifyAll(key: string, kind: string, params: { [string]: string }?)
+	for _, player in game:GetService("Players"):GetPlayers() do
+		notify(player, key, kind, params)
+	end
 end
 
 local function panelById(id: number): Panel?
@@ -116,8 +124,10 @@ local function restore(player: Player)
 
 	local leverPart = lever and WorldProps.partOf(lever)
 	local origin = if leverPart then leverPart.Position else nil
-	NetService.fireAll("Notify", "Emergency power starting...", "info")
-	NetService.fireAll("Sound", "PowerOn", origin)
+	notifyAll("notify.power.starting", "info")
+	if origin then
+		AudioService.onBreakerEngaged(origin) -- PowerOn sound
+	end
 	local circuits = table.clone(PowerConfig.UnpoweredCircuits)
 	table.insert(circuits, PowerConfig.EmergencyCircuit)
 	FacilityLights.flickerCircuits(circuits, PowerConfig.SurgeSeconds)
@@ -132,9 +142,9 @@ local function restore(player: Player)
 	refresh()
 
 	log:info("Power state: OFF -> ON")
-	NetService.fireAll("Notify", "Emergency power restored.", "info")
-	NetService.fireAll("Sound", "Machinery", origin)
+	notifyAll("notify.power.restored", "info")
 	if origin then
+		AudioService.onBreakerEngaged(origin) -- Machinery sound
 		NoiseService.emit(origin, PowerConfig.SuccessNoiseRadius)
 	end
 	starting = false
@@ -146,12 +156,8 @@ local function reject(player: Player, panel: Panel)
 	log:info(
 		`{player.Name} threw {panel.name} out of turn ({#engaged}/{#panels} engaged); it tripped back out`
 	)
-	notify(
-		player,
-		`{panel.name} trips straight back out. It is not next in the start-up order.`,
-		"warning"
-	)
-	NetService.fireAll("Sound", "BreakerTrip", panel.part.Position)
+	notify(player, "notify.power.breaker_tripped", "warning", { breakerName = panel.name })
+	AudioService.onBreakerTripped(panel.part.Position)
 	NoiseService.emit(panel.part.Position, PowerConfig.FailureNoiseRadius)
 
 	panel.part.Color = COLOR_REJECT
@@ -168,22 +174,22 @@ local function onPanel(player: Player, _target: Instance, id: string)
 	PowerSystem.controlsUsed:Fire(player)
 
 	if powerOn then
-		notify(player, `{panel.name} is live.`, "info")
+		notify(player, "notify.power.breaker_live", "info", { breakerName = panel.name })
 	elseif table.find(engaged, panel.id) then
-		notify(player, `{panel.name} is already engaged.`, "info")
+		notify(player, "notify.power.breaker_already_engaged", "info", { breakerName = panel.name })
 	elseif solution[#engaged + 1] == panel.id then
 		table.insert(engaged, panel.id)
 		log:info(`{player.Name} engaged {panel.name} ({#engaged}/{#panels})`)
-		NetService.fireAll("Sound", "BreakerEngage", panel.part.Position)
+		AudioService.onBreakerEngaged(panel.part.Position)
 		refresh()
 		if #engaged == #panels then
-			NetService.fireAll(
-				"Notify",
-				"All breakers engaged. Throw the main lever in the Power Room.",
-				"info"
-			)
+			notifyAll("notify.power.all_breakers_engaged", "info")
 		else
-			notify(player, `{panel.name} engaged ({#engaged}/{#panels}).`, "info")
+			notify(player, "notify.power.breaker_engaged", "info", {
+				breakerName = panel.name,
+				current = tostring(#engaged),
+				total = tostring(#panels),
+			})
 		end
 	else
 		reject(player, panel)
@@ -197,14 +203,14 @@ local function onLever(player: Player, _target: Instance, _id: string)
 	PowerSystem.controlsUsed:Fire(player)
 
 	if powerOn then
-		notify(player, "Emergency power is already on.", "info")
+		notify(player, "notify.power.already_on", "info")
 	elseif #engaged < #panels then
 		log:info(`{player.Name} tried the lever with {#engaged}/{#panels} breakers engaged`)
 		notify(
 			player,
-			`The lever will not move yet: {#engaged} of {#panels} breakers engaged. `
-				.. "The start-up order is on the maintenance memo in the Security Booth.",
-			"warning"
+			"notify.power.lever_not_ready",
+			"warning",
+			{ current = tostring(#engaged), total = tostring(#panels) }
 		)
 	else
 		restore(player)

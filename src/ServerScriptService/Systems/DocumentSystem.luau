@@ -10,6 +10,7 @@ local Documents = require(script.Parent.Parent.Data.Documents)
 local NetService = require(script.Parent.Parent.Services.NetService)
 local InteractionSystem = require(script.Parent.InteractionSystem)
 local PowerSystem = require(script.Parent.PowerSystem)
+local LocalizationManager = require(ReplicatedStorage.Shared.LocalizationManager)
 
 local log = Logger.new("Documents")
 
@@ -26,10 +27,14 @@ function DocumentSystem.Start(_self: any)
 			return
 		end
 		local body = document.body
-		local text = if type(body) == "function"
+		local rawText = if type(body) == "function"
 			then body({ breakerSteps = PowerSystem.orderSteps() })
 			else body
-		NetService.fire("ShowDocument", player, document.title, document.date, text)
+		-- Translate title, date, and body for the player's locale
+		local title = LocalizationManager.translate(document.title, nil, player)
+		local date = LocalizationManager.translate(document.date, nil, player)
+		local text = LocalizationManager.translate(rawText, nil, player)
+		NetService.fire("ShowDocument", player, title, date, text)
 		NetService.fire("Sound", player, "DocumentOpen")
 		DocumentSystem.opened:Fire(player, id)
 	end)

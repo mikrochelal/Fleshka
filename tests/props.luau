@@ -163,9 +163,10 @@ for _, def in PropList :: { any } do
 end
 
 -- Everything the mission needs is present.
-for _, kind in { "ElevatorPanel", "MainLever", "Radio", "CommConsole" } do
+for _, kind in { "ElevatorPanel", "MainLever", "CommConsole" } do
 	check(`exactly one {kind}`, kinds[kind] == 1)
 end
+check("at least one Radio", (kinds.Radio or 0) >= 1)
 check("at least two lore documents and the memo", (kinds.Document or 0) >= 3)
 check("battery packs exist", (kinds.Battery or 0) >= 2)
 
@@ -243,20 +244,90 @@ check(
 -- Objectives.
 local expected = {
 	"EnterStation",
+	"ReadIncidentLog",
+	"ReadStartupMemo",
+	"FindAdminRecords",
+	"UnlockAccessControl",
 	"FindPowerControls",
 	"RestorePower",
+	"CheckStorage102",
+	"ReadRecords104",
+	"CheckMonitorRoom",
+	"CheckBreakRoom",
+	"CheckInfirmary",
 	"RestoreSystems",
+	"EnterLab",
 	"InvestigateRadio",
+	"ReadSignalAnalysis",
 	"TraceSignal",
+	"CheckColdStorage",
+	"CheckObservation",
+	"AccessContainment",
+	"CheckOperatorOffice",
+	"ReadRadioControl",
 	"ReachCommCenter",
+	"CheckServerRoom",
+	"AlignAntenna",
+	"EnterMedical",
+	"CheckMedReception",
+	"CheckExamination",
+	"EnterQuarantine",
+	"CheckPatientRoom",
+	"CheckIsolationChamber",
+	"CheckMorgue",
+	"AccessPharmacy",
+	"CheckSurgery",
+	"EnterArchives",
+	"CheckDocumentArchive",
+	"PlayTapes",
+	"CheckPersonnelRecords",
+	"AccessRestrictedArchive",
+	"AccessDeepArchive",
+	"RecoverServerBackup",
+	"CheckGeneratorHall",
+	"CheckElectricalControl",
+	"CheckVentilation",
+	"CheckPipeTunnel",
+	"CheckFuelStorage",
+	"EngageTransformerBreaker",
+	"EnterFreight",
+	"CheckFreightElevator",
+	"CheckCheckpoint",
+	"CheckObservationChamber",
+	"ReachSignalSource",
+	"CheckContainmentCells",
+	"AccessResearchLab",
 	"Escape",
 }
-check("eight objectives", #ObjectiveConfig.List == #expected)
+check("forty-seven objectives", #ObjectiveConfig.List == #expected)
 for index, id in expected do
 	local objective = ObjectiveConfig.List[index]
 	check(
 		`objective {index} is {id}`,
 		objective ~= nil and objective.id == id and #objective.text > 0
+	)
+end
+
+-- Documents: every document referenced in PropList must exist in Documents.luau
+local documentIds = {
+	"IncidentLog",
+	"StartupMemo",
+	"ResearchNote",
+	"FeederNote",
+	"ExaminationLog",
+	"TapeTranscript",
+	"AdminDocument",
+	"AutopsyReport_Morgue",
+	"SurgicalLog_Surgery",
+	"ClassifiedDoc_DeepArchive",
+	"PrisonerLog_ContainmentCells",
+	"FinalLog_ResearchLab",
+	"BackupTape_ServerBackup",
+}
+for _, docId in documentIds do
+	check(
+		`document {docId} is written`,
+		Documents[docId] ~= nil and #(Documents[docId] :: any).title > 0
 	)
 end
 

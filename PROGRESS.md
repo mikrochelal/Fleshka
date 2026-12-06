@@ -9,7 +9,7 @@ Status vocabulary: **Implemented** (code written) · **Tested** (verified at run
 analysis and the unit tests in `tests/`. Static checks do not prove runtime behaviour in
 Roblox; that is recorded in `TESTING_CHECKLIST.md`.
 
-_Last updated: 2026-11-12 — version 0.4.0_
+_Last updated: 2026-12-06 — version 0.5.0_
 
 ## Summary
 
@@ -22,8 +22,26 @@ _Last updated: 2026-11-12 — version 0.4.0_
 | Playable slice v0.3.0 (everything in the next section) | **Partially tested** — the owner saw the objective panel, document reader, stamina and battery indicators and interactions working in Studio; the rest is unverified |
 | Main menu, lobby, party system, settings | Not implemented |
 | Frequency and security-code puzzles | Not implemented |
-| Door system (doors are walk-through) | Not implemented |
+| Door system (working doors, powered and locked doors) | Implemented in 0.5.0; rules unit tested; **Not tested in Studio** |
 | Audio assets                 | Blocked — no verified assets chosen; every cue id is empty |
+
+## Version 0.5.0 — working doors
+
+| Item | Files | Status |
+| ---- | ----- | ------ |
+| Doors made solid at runtime (the generator's draft panels stay see-through in the place file); the panel slides up into the header and back | `Systems/DoorSystem`, `Config/DoorConfig` | Implemented; **Not tested** |
+| Use prompt "Open / Close" in the middle of the doorway (rides on an Attachment that is tweened against the panel) | `Systems/DoorSystem` | Implemented; **Not tested** |
+| Doors with `RequiresPower`: without power they are forced open by hand (3.2 s, noise radius 60, below the 80 that wakes THE COPY); with power they open normally | `Systems/DoorSystem/Rules`, `Config/DoorConfig` | Rules unit tested (23 checks); behaviour **Not tested** |
+| Locked doors refuse and say so; `DoorSystem.setLocked(id, false)` opens the way. Until the code puzzle exists, `Door_D_Antechamber_D_CommCenter` unlocks when `TraceSignal` is completed. The other three locked doors stay locked | `Config/DoorConfig.UnlockedByObjective` | Implemented; **Not tested** |
+| A door never closes on a player: refused while someone stands in the doorway, and re-opens if someone steps in while it closes | `Systems/DoorSystem` | Implemented; **Not tested** |
+| THE COPY: closed doors block its sight but not its path planning (PathfindingModifier, PassThrough) | `Systems/DoorSystem` | Implemented; **Not tested** — needs a Studio check that the planner really routes through closed doors |
+| Door noise: open 8, close 14, forced 60 studs, through `NoiseService` | `Config/DoorConfig` | Implemented; **Not tested** |
+
+Known limits: no door sounds yet (cues `DoorOpen`/`DoorClose` are sent, ids are empty);
+THE COPY does not open doors itself (it passes through them); a door cannot be locked
+again by the player; doors are not yet reset by a session restart (there is no restart).
+`selene` could not run in the build container (it needs to download the Roblox API dump);
+StyLua, `luau-lsp` strict analysis, the Rojo build and all unit tests passed.
 
 ## Version 0.4.0 — bug fixes, first person, escalation
 

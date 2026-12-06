@@ -105,6 +105,28 @@ Commands are in `docs/MAP_GENERATOR.md`. Run them in the Command Bar with the ga
 | X.12 | Play the slice on the new map (sections below) | Still completable; breakers, lever, radio, console, elevator where they were | Not run | |
 | X.13 | Frame rate while walking the whole station, PC and mobile emulator | Acceptable (about 1,230 parts, 99 lights without shadows) | Not run | |
 
+## Version 0.5.0 — working doors, manual tests in Roblox Studio
+
+Press **Play** with the generated map. Watch the Output window for `[TLS:Doors]` lines.
+Start-up should log `N door(s) set up` (53 with layout v4).
+
+| # | Test | Expected | Result |
+| - | ---- | -------- | ------ |
+| 1 | Walk into the lobby door (Elevator → Lobby) without pressing anything | You are stopped: the door is solid and opaque | Not tested |
+| 2 | Stand in front of it | Prompt "Open — Door" appears in the middle of the doorway, not on the floor | Not tested |
+| 3 | Press E | Panel slides up in about half a second; you can walk through; log `opened` | Not tested |
+| 4 | Stand in the doorway and press E again | Message "Something is in the way."; the door stays open | Not tested |
+| 5 | Step away and press E | Door closes and blocks the way again | Not tested |
+| 6 | Walk into the doorway just as it closes | It reopens; you are not stuck inside the panel | Not tested |
+| 7 | At the entrance bulkhead (Checkpoint → Main Corridor) before power: prompt says "Force open — Door (no power)" | Opening takes about 3 s, message "No power. You force the door open by hand."; passable only near the end | Not tested |
+| 8 | Restore power, return to a powered door | Prompt says "Open" again and it opens in half a second | Not tested |
+| 9 | Try the Comm Center door (Antechamber) before tracing the signal | Prompt "Locked"; message "This door is locked." | Not tested |
+| 10 | Complete "Trace the source of the signal" | Message "A security door has been unlocked."; the panel turns grey; the door opens | Not tested |
+| 11 | Try the other locked doors (Access Control → Cargo, Document → Restricted Archive) | They stay locked | Not tested |
+| 12 | Close a door between you and THE COPY | It cannot see you through it; it still finds its way (check `[TLS:THE_COPY]` log for path failures) | Not tested |
+| 13 | Two players use the same door at once | One action at a time, no duplicate prompts, state matches for both | Not tested |
+| 14 | Stop and Play again | Doors are closed and solid again; no duplicate prompts or handles | Not tested |
+
 ## Version 0.4.0 — regression tests for the two reported bugs and the new systems
 
 None of these has been run in Studio yet.

@@ -7,6 +7,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local GameConfig = require(ReplicatedStorage.Config.GameConfig)
 local Logger = require(ReplicatedStorage.Shared.Logger)
 local Signal = require(ReplicatedStorage.Shared.Signal)
+local PlayerLifecycle = require(ReplicatedStorage.Shared.PlayerLifecycle)
 local NetService = require(script.Parent.NetService)
 
 export type PlayerData = {
@@ -33,8 +34,18 @@ PlayerService.characterAdded = Signal.new()
 
 -- Keyed by UserId so data survives the Player instance being destroyed on leave.
 local records: { [number]: PlayerData } = {}
+-- The current Player instance owning each UserId, distinct from reconnect data.
+local owners: { [number]: Player } = {}
+local lifecycle = PlayerLifecycle.new()
 
 local function onCharacterAdded(player: Player, character: Model)
+	if
+		owners[player.UserId] ~= player
+		or player.Character ~= character
+		or not PlayerLifecycle.claimCharacter(lifecycle, player, character)
+	then
+		return
+	end
 	PlayerService.characterAdded:Fire(player, character)
 end
 
@@ -49,8 +60,14 @@ local function onPlayerAdded(player: Player)
 		records[player.UserId] = data
 	end
 
+	-- Track current Player instance for this UserId (used by onCharacterAdded)
+	owners[player.UserId] = player
+
 	log:info(`{player.Name} {if isReconnect then "reconnected" else "joined"}`)
 	PlayerService.playerAdded:Fire(player, data, isReconnect)
+
+	-- Activate player in lifecycle so claimCharacter works for this player
+	PlayerLifecycle.activate(lifecycle, player)
 
 	player.CharacterAdded:Connect(function(character)
 		onCharacterAdded(player, character)
@@ -67,6 +84,9 @@ local function onPlayerRemoving(player: Player)
 	end
 	log:info(`{player.Name} left`)
 	PlayerService.playerRemoving:Fire(player, data)
+
+	-- Clear owner reference immediately; reconnect logic uses generation check on records
+	owners[player.UserId] = nil
 
 	local userId = player.UserId
 	local generation = data.generation

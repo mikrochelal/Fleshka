@@ -31,6 +31,9 @@ local Brain = require(script.Brain)
 local Escalation = require(script.Escalation)
 local Navigator = require(script.Navigator)
 local Senses = require(script.Senses)
+local AudioService = require(script.Parent.AudioService)
+local AnimationController = require(script.Parent.AnimationController)
+local LocalizationManager = require(ReplicatedStorage.Shared.LocalizationManager)
 
 local THINK_INTERVAL = 0.1
 local REPATH_INTERVAL = 0.6
@@ -39,13 +42,41 @@ local SEARCH_RADIUS = 70
 local FAILURE_LOG_INTERVAL = 15
 local DREAD_ATTRIBUTE = GameState.PlayerAttribute.Dread
 
+-- PART C: Adaptive hunting tracking
+local lastSeenPositions: { [Player]: Vector3 } = {}
+local zoneVisitCounts: { [string]: number } = {}
+
 local log = Logger.new("THE_COPY")
 
 local CopyAI = {}
 
+-- Helper function for localized notifications
+local function notifyAll(key: string, kind: string, params: { [string]: string }?)
+	for _, player in Players:GetPlayers() do
+		NetService.fire("Notify", player, LocalizationManager.translate(key, params, player), kind)
+	end
+end
+
+local function notifyPlayer(
+	player: Player,
+	key: string,
+	kind: string,
+	params: { [string]: string }?
+)
+	NetService.fire("Notify", player, LocalizationManager.translate(key, params, player), kind)
+end
+
 local brain = Brain.new(CopyConfig)
 local model: Model = Body.build()
-local nav = Navigator.new(Vector3.zero)
+-- Copy is ~6.5 studs tall (EYE_HEIGHT = 6.5), ~1.8 wide at shoulders
+local COPY_AGENT = {
+	AgentRadius = 1,
+	AgentHeight = 7,
+	AgentCanJump = false,
+	WaypointSpacing = 6,
+}
+local COPY_SENSOR_HEIGHT = 6.5
+local nav = Navigator.new(Vector3.zero, COPY_AGENT, COPY_SENSOR_HEIGHT)
 local escalation = Escalation.new()
 local settings: CopyConfig.StageSettings = CopyConfig.Stages.Dormant
 
@@ -61,6 +92,11 @@ local searchQueue: { Vector3 } = {}
 local closeTime = 0
 local nextRepath = 0
 local thinkTimer = 0
+
+-- Footstep sound timers
+local footstepTimer = 0
+local FOOTSTEP_INTERVAL_WALK = 0.5
+local FOOTSTEP_INTERVAL_RUN = 0.3
 
 local function eye(): Vector3
 	return nav.position + Vector3.new(0, Body.EYE_HEIGHT, 0)
@@ -79,10 +115,17 @@ local function appearAt(point: Vector3)
 	Body.setTransparency(model, 0)
 	place()
 	model.Parent = WorldService.runtimeFolder()
+	-- Start animation
+	AnimationController.start(model, "Copy")
+	AnimationController.setState(model, "Idle")
 	log:info(`Spawn successful: {roomAt(point)}`)
 end
 
 local function hide()
+	-- Stop animation
+	AnimationController.stop(model)
+	-- Play disappear sound
+	AudioService.onCopyDisappear(nav.position)
 	model.Parent = nil
 	Navigator.stop(nav)
 	target = nil
@@ -120,12 +163,32 @@ local function updateDread()
 end
 
 -- Places to check around the last known position: the position itself, then the nearest
--- observation points.
+-- observation points. PART C: Prioritize known hiding spots.
 local function buildSearchQueue(origin: Vector3): { Vector3 }
 	local points = Senses.vantagePoints()
+
+	-- PART C: Sort by distance, but boost priority for known hiding spots
 	table.sort(points, function(a, b)
-		return (a - origin).Magnitude < (b - origin).Magnitude
+		local aDist = (a - origin).Magnitude
+		local bDist = (b - origin).Magnitude
+
+		-- Check if these are known hiding spots (via zone)
+		local aZone = WorldService.zoneAt(a + Vector3.new(0, 3, 0))
+		local bZone = WorldService.zoneAt(b + Vector3.new(0, 3, 0))
+		local aIsHiding = aZone and Brain.isKnownHidingSpot(brain, aZone)
+		local bIsHiding = bZone and Brain.isKnownHidingSpot(brain, bZone)
+
+		-- Hiding spots get priority (treated as closer)
+		if aIsHiding and not bIsHiding then
+			return true
+		end
+		if bIsHiding and not aIsHiding then
+			return false
+		end
+
+		return aDist < bDist
 	end)
+
 	local queue = { origin }
 	for _, point in points do
 		if #queue < 4 and (point - origin).Magnitude <= SEARCH_RADIUS then
@@ -145,8 +208,8 @@ end
 local function catch(player: Player)
 	log:info(`{player.Name} was caught`)
 	NetService.fire("Effect", player, "Blackout", 3)
-	NetService.fire("Sound", player, "Caught")
-	NetService.fireAll("Notify", `{player.DisplayName} was taken.`, "warning")
+	AudioService.onCaught(player)
+	notifyAll("warning.copy_player_taken", "warning", { player = player.DisplayName })
 	task.delay(0.8, function()
 		if player.Parent == Players then
 			SpawnSystem.placeInRoom(player, CopyConfig.CaughtReturnRoom)
@@ -159,31 +222,54 @@ local function onEnter(state: Brain.State, previous: Brain.State, seen: Senses.S
 
 	if previous == "Dormant" then
 		appearAt(appearPoint or nav.position)
+		-- Play presence sound when appearing from dormant
+		AudioService.onCopyPresence(nav.position)
 	end
+
+	-- Map brain states to animation states
+	local animationStateMap: { [Brain.State]: AnimationController.AnimationState } = {
+		Dormant = "Idle",
+		Observing = "Observing",
+		Investigating = "Walking",
+		Searching = "Searching",
+		Pursuing = "Running",
+		Disappearing = "Disappearing",
+	}
 
 	if state == "Dormant" then
 		hide()
-	elseif state == "Observing" or state == "Disappearing" then
-		Navigator.stop(nav)
-	elseif state == "Investigating" then
-		walkTo(lastKnown or nav.position)
-	elseif state == "Searching" then
-		searchQueue = buildSearchQueue(lastKnown or nav.position)
-		nextSearchPoint()
-	elseif state == "Pursuing" then
-		Navigator.stop(nav)
-		closeTime = 0
-		nextRepath = 0
-		target = if seen then seen.player else nil
-		if seen then
-			lastKnown = seen.root.Position
-			NetService.fire("Notify", seen.player, "IT HAS SEEN YOU.", "warning")
+	else
+		local animState = animationStateMap[state]
+		if animState then
+			AnimationController.setState(
+				model,
+				animState,
+				if state == "Investigating" or state == "Pursuing" then lastKnown else nil
+			)
 		end
-		NetService.fireAll("Effect", "Interference", CopyConfig.ChaseWarningTime)
-		NetService.fireAll("Sound", "CopyAlert", nav.position)
-		local room = WorldService.zoneAt(nav.position + Vector3.new(0, 3, 0))
-		if room then
-			FacilityLights.flickerRooms({ room }, CopyConfig.ChaseWarningTime)
+		if state == "Observing" then
+			Navigator.stop(nav)
+		elseif state == "Investigating" then
+			walkTo(lastKnown or nav.position)
+		elseif state == "Searching" then
+			searchQueue = buildSearchQueue(lastKnown or nav.position)
+			nextSearchPoint()
+		elseif state == "Pursuing" then
+			Navigator.stop(nav)
+			closeTime = 0
+			nextRepath = 0
+			target = if seen then seen.player else nil
+			if seen then
+				lastKnown = seen.root.Position
+				notifyPlayer(seen.player, "warning.copy_detected", "warning")
+			end
+			NetService.fireAll("Effect", "Interference", CopyConfig.ChaseWarningTime)
+			AudioService.onCopyAlert(nav.position)
+			local room = WorldService.zoneAt(nav.position + Vector3.new(0, 3, 0))
+			if room then
+				FacilityLights.flickerRooms({ room }, CopyConfig.ChaseWarningTime)
+			end
+			-- AnimationController.setState already called above for "Pursuing" -> "Running"
 		end
 	end
 end
@@ -227,7 +313,23 @@ local function think(dt: number)
 	end
 	if seen then
 		lastKnown = seen.root.Position
+		-- PART C: Track player position for route prediction
+		lastSeenPositions[seen.player] = seen.root.Position
+		brain.lastTarget = seen.player
+		brain.lastTargetPosition = seen.root.Position
+		Brain.recordPosition(brain, seen.player, seen.root.Position)
+
+		-- Track zone visits for hiding spot detection
+		local zone = WorldService.zoneAt(seen.root.Position + Vector3.new(0, 3, 0))
+		if zone then
+			local count = (zoneVisitCounts[zone] or 0) + 1
+			zoneVisitCounts[zone] = count
+			Brain.recordHidingSpotVisit(brain, zone)
+		end
+
 		Navigator.face(nav, seen.root.Position)
+		-- Set look target for animation
+		AnimationController.setLookTarget(model, seen.root.Position)
 		-- If the one it was chasing is out of sight, it turns on whoever it can see.
 		if brain.state == "Pursuing" and seen.player ~= target then
 			target = seen.player
@@ -300,15 +402,92 @@ local function think(dt: number)
 		onEnter(state, previous, seen)
 	end
 
+	-- PART C: Adaptive hunting behavior during Searching and Pursuing
 	if state == "Searching" then
+		-- PART C: Proactive path prediction for interception
+		if brain.lastTarget and settings.InterceptProbability > 0 then
+			local predicted = Brain.predictPath(brain, brain.lastTarget)
+			if predicted and math.random() < settings.InterceptProbability * 0.5 then
+				brain.interceptTarget = predicted
+			end
+		end
+
 		if Navigator.hasArrived(nav) or nav.failed then
-			nextSearchPoint()
+			-- PART C: Try interception if we have a predicted path (from brain)
+			local brainIntercept = brain.interceptTarget
+			if
+				brainIntercept
+				and settings.InterceptProbability > 0
+				and math.random() < settings.InterceptProbability
+			then
+				log:info("Intercepting predicted player path")
+				walkTo(brainIntercept)
+				brain.interceptTarget = nil
+			else
+				-- Enhanced: Prioritize known hiding spots in search queue
+				nextSearchPoint()
+			end
+		end
+
+		-- PART C: Try deception during search (more varied)
+		if Brain.tryDeception(brain, settings) and target then
+			log:info("Triggering deception event")
+			local deceptionType = math.random(1, 3)
+			if deceptionType == 1 then
+				-- Fake distant metal sound
+				AudioService.onDistantMetal(nav.position)
+				NetService.fireAll("Effect", "Interference", 1.5)
+			elseif deceptionType == 2 then
+				-- Fake Copy presence sound (mimic itself)
+				AudioService.onCopyPresence(nav.position)
+				NetService.fireAll("Effect", "Interference", 2)
+			else
+				-- Fake light flicker
+				local room = WorldService.zoneAt(nav.position + Vector3.new(0, 3, 0))
+				if room then
+					FacilityLights.flickerRooms({ room }, 1.5)
+					NetService.fireAll("Effect", "Interference", 1.5)
+				end
+			end
+		end
+
+		-- PART C: Try trap activation during search
+		if Brain.tryTrapActivation(brain, settings) then
+			log:info("Activating environmental trap")
+			local HorrorDirector = require(script.Parent.HorrorDirector)
+			HorrorDirector.triggerTrapNear(nav.position)
 		end
 	elseif state == "Pursuing" and not Brain.isWarning(brain) then
+		-- PART C: Proactive path prediction during pursuit
+		if brain.lastTarget and settings.InterceptProbability > 0 then
+			local predicted = Brain.predictPath(brain, brain.lastTarget)
+			if predicted and math.random() < settings.InterceptProbability * 0.3 then
+				brain.interceptTarget = predicted
+			end
+		end
+
 		local now = os.clock()
 		if lastKnown and now >= nextRepath then
 			nextRepath = now + REPATH_INTERVAL
-			walkTo(lastKnown)
+
+			-- PART C: Use reaction speed multiplier
+			local reactionSpeed = Brain.getReactionSpeed(brain)
+			local effectiveRepathInterval = REPATH_INTERVAL / reactionSpeed
+			nextRepath = now + effectiveRepathInterval
+
+			-- PART C: Try interception during pursuit (from brain)
+			local brainIntercept = brain.interceptTarget
+			if
+				brainIntercept
+				and settings.InterceptProbability > 0
+				and math.random() < settings.InterceptProbability
+			then
+				log:info("Intercepting during pursuit")
+				walkTo(brainIntercept)
+				brain.interceptTarget = nil
+			else
+				walkTo(lastKnown)
+			end
 		end
 	elseif state == "Observing" and nearestPosition then
 		Navigator.face(nav, nearestPosition)
@@ -326,8 +505,29 @@ local function move(dt: number)
 	end
 	if state == "Investigating" or state == "Searching" then
 		Navigator.step(nav, dt, CopyConfig.WalkSpeed)
+		-- Update animation to walking if moving
+		if nav.hasRoute then
+			AnimationController.setState(model, "Walking")
+			-- Footstep sounds
+			footstepTimer += dt
+			if footstepTimer >= FOOTSTEP_INTERVAL_WALK then
+				footstepTimer = 0
+				AudioService.onCopyFootstep(nav.position, false)
+			end
+		end
 	elseif state == "Pursuing" and not Brain.isWarning(brain) then
-		Navigator.step(nav, dt, settings.PursueSpeed)
+		-- PART B: Use reaction speed multiplier for more responsive pursuit at higher stages
+		local reactionSpeed = Brain.getReactionSpeed(brain)
+		Navigator.step(nav, dt, settings.PursueSpeed * reactionSpeed)
+		AnimationController.setState(model, "Running")
+		-- Footstep sounds (faster)
+		footstepTimer += dt
+		if footstepTimer >= FOOTSTEP_INTERVAL_RUN then
+			footstepTimer = 0
+			AudioService.onCopyFootstep(nav.position, true)
+		end
+	elseif state == "Observing" then
+		AnimationController.setState(model, "Observing")
 	end
 	place()
 end
@@ -344,10 +544,16 @@ function CopyAI.setStage(stage: string)
 	end
 	local current = Escalation.stage(escalation)
 	settings = CopyConfig.Stages[current]
-	Brain.tune(
-		brain,
-		{ LoseSightTime = settings.LoseSightTime, EncounterCooldown = settings.Cooldown }
-	)
+	Brain.tune(brain, {
+		LoseSightTime = settings.LoseSightTime,
+		EncounterCooldown = settings.Cooldown,
+		ReacquisitionTime = settings.ReacquisitionTime,
+		SearchPersistence = settings.SearchPersistence,
+		ReactionSpeed = settings.ReactionSpeed,
+		InterceptProbability = settings.InterceptProbability,
+		DeceptionIntensity = settings.DeceptionIntensity,
+		TrapActivationChance = settings.TrapActivationChance,
+	})
 	ReplicatedStorage:SetAttribute(GameState.COPY_STAGE_ATTRIBUTE, current)
 
 	-- Each escalation is felt soon: no leftover quiet time, and the next visit is near.
@@ -385,7 +591,7 @@ function CopyAI.stageSighting(position: Vector3, seconds: number, fleeDistance: 
 	appearAt(Senses.ground(position))
 	Brain.stage(brain, seconds, fleeDistance)
 	log:info("State: Dormant -> Observing (scripted sighting)")
-	NetService.fireAll("Sound", "CopyPresence", position)
+	AudioService.onCopyPresence(position)
 	return true
 end
 

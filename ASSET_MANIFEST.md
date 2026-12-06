@@ -16,7 +16,7 @@ Roblox materials and `PointLight`s. Everything it creates is a placeholder:
 | Generated content                                   | Status      | Replace with                              |
 | --------------------------------------------------- | ----------- | ----------------------------------------- |
 | Floors, walls, ceilings, rock shell and roof (blockout) | Placeholder | Final architecture / textured geometry |
-| Door frames (jambs, header, threshold) and half-transparent walk-through door panels | Placeholder | Door models driven by the door system |
+| Door frames (jambs, header, threshold) and half-transparent walk-through door panels | Placeholder | Door models driven by `Systems/DoorSystem` (the panel is made solid at runtime) |
 | Ceiling light fixtures (neon boxes)                 | Placeholder | Final fixtures and lighting design        |
 | `Placeholder_*` boxes (desk, lockers, generator, monitor wall, lab benches, receiver, tape shelves, keypad, central computer, radio station, server racks, mast base, main lever) | Placeholder | Final props / puzzle models |
 | `BreakerPanel_1..3` boxes                           | Placeholder | Breaker panel models for the power puzzle |
@@ -46,7 +46,7 @@ Roblox's default character footsteps.
 | `Interact`, `DocumentOpen`, `BatteryPickup`, `FlashlightClick` | Interface and pickups | Needed |
 | `BreakerEngage`, `BreakerTrip`, `PowerOn`, `LightFlicker` | Power puzzle and lights | Needed |
 | `RadioStatic`, `RadioVoice` | Radio transmission | Needed (voice lines need recording; subtitles are the fallback) |
-| `DoorOpen`, `DoorClose` | Door system (not built yet) | Needed |
+| `DoorOpen`, `DoorClose` | Door system (`Systems/DoorSystem`, v0.5.0; cues are sent, ids still empty) | Needed |
 | `DistantMetal` | Ambient one-shots (not triggered yet) | Needed |
 | `CopyPresence`, `CopyAlert`, `Caught` | THE COPY | Needed |
 | `Machinery` | Power and relay start-up | Needed |

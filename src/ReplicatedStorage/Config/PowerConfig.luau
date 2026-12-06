@@ -7,12 +7,14 @@ return table.freeze({
 		[1] = "SECURITY BUS",
 		[2] = "GENERATOR FEED",
 		[3] = "MAINTENANCE LOOP",
+		[4] = "TRANSFORMER BUS",
 	} :: { [number]: string }),
 	-- Where each panel is, for the start-up memo.
 	BreakerLocations = table.freeze({
 		[1] = "Security Booth",
 		[2] = "Power Room",
 		[3] = "Maintenance",
+		[4] = "Transformer Room",
 	} :: { [number]: string }),
 
 	-- Light circuits (the `Circuit` attribute on TLS_Light fixtures) that are dead until

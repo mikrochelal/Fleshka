@@ -46,11 +46,27 @@ function SessionController.Init(_self: any)
 end
 
 function SessionController.Start(_self: any)
+	-- Wait for game to load with a timeout (Studio Play Solo may not fire game.Loaded)
 	if not game:IsLoaded() then
-		game.Loaded:Wait()
+		local loaded = false
+		local conn
+		conn = game.Loaded:Connect(function()
+			loaded = true
+			conn:Disconnect()
+		end)
+		task.delay(10, function()
+			if conn.Connected then
+				conn:Disconnect()
+			end
+		end)
+		if not loaded then
+			game.Loaded:Wait()
+		end
 	end
 	log:info(`Phase: {phase}`)
-	Net.waitForClientEvent("ClientReady"):FireServer()
+	-- Ensure the remote exists (NetService.Init runs on server before this)
+	local remote = Net.waitForClientEvent("ClientReady")
+	remote:FireServer()
 end
 
 return SessionController

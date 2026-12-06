@@ -165,6 +165,8 @@ function MapGenerator.regenerate(): boolean
 
 	waypoint("Before TLS map regeneration")
 	local ceilingsHidden = false
+	local backupInstance = nil
+	local backupOriginalName = nil
 	if existing then
 		ceilingsHidden = existing:GetAttribute(CEILINGS_HIDDEN_ATTRIBUTE) == true
 
@@ -175,15 +177,38 @@ function MapGenerator.regenerate(): boolean
 			backups.Parent = ServerStorage
 		end
 		local version = existing:GetAttribute(VERSION_ATTRIBUTE)
-		local backupName =
-			`{layout.rootName}_v{tostring(version)}_backup_{os.date("%Y%m%d_%H%M%S")}`
+		local baseName = `{layout.rootName}_v{tostring(version)}_backup_{os.date("%Y%m%d_%H%M%S")}`
+		local backupName = baseName
+		local suffix = 1
+		while backups:FindFirstChild(backupName) do
+			backupName = baseName .. `_` .. suffix
+			suffix += 1
+		end
+		backupInstance = existing
+		backupOriginalName = existing.Name
 		existing.Name = backupName
 		existing.Parent = backups
 		say(`Previous map moved to ServerStorage.{BACKUP_FOLDER}.{backupName}`)
 	end
-	local ok = build(ceilingsHidden)
+	local ok, err = pcall(function()
+		return build(ceilingsHidden)
+	end)
+	if not ok then
+		-- Rollback: restore original map to Workspace
+		if backupInstance then
+			local rollbackOk, rollbackErr = pcall(function()
+				backupInstance.Name = backupOriginalName
+				backupInstance.Parent = Workspace
+			end)
+			if not rollbackOk then
+				error(`Build failed: {err}. Rollback also failed: {rollbackErr}`)
+			end
+			error(`Build failed, original map restored: {err}`)
+		end
+		error(`Build failed: {err}`)
+	end
 	waypoint("TLS map regeneration")
-	return ok
+	return true
 end
 
 -- Shows or hides every ceiling, roof section and rock cap of the generated map, so

@@ -4,6 +4,7 @@
 
 local GameState = require("../src/ReplicatedStorage/Shared/GameState")
 local RateLimiter = require("../src/ReplicatedStorage/Shared/RateLimiter")
+local PlayerLifecycle = require("../src/ReplicatedStorage/Shared/PlayerLifecycle")
 
 local failures = 0
 local total = 0
@@ -57,6 +58,51 @@ check("cap holds at burst", not capped:allow("k", 1000))
 
 capped:forget("k")
 check("forget resets the bucket", capped:allow("k", 1000))
+
+-- PlayerLifecycle
+local lifecycle = PlayerLifecycle.new()
+local mockPlayer = {} -- mock player object
+local mockCharacter = {} -- mock character object
+
+-- activate returns true only on first call
+check("activate first call returns true", PlayerLifecycle.activate(lifecycle, mockPlayer))
+check("activate second call returns false", not PlayerLifecycle.activate(lifecycle, mockPlayer))
+check("isActive after activate", PlayerLifecycle.isActive(lifecycle, mockPlayer))
+
+-- claimCharacter fails before activate
+local lifecycle2 = PlayerLifecycle.new()
+check(
+	"claimCharacter fails without activate",
+	not PlayerLifecycle.claimCharacter(lifecycle2, mockPlayer, mockCharacter)
+)
+
+-- claimCharacter works after activate
+local lifecycle3 = PlayerLifecycle.new()
+PlayerLifecycle.activate(lifecycle3, mockPlayer)
+check(
+	"claimCharacter succeeds after activate",
+	PlayerLifecycle.claimCharacter(lifecycle3, mockPlayer, mockCharacter)
+)
+check(
+	"isCurrentCharacter after claim",
+	PlayerLifecycle.isCurrentCharacter(lifecycle3, mockPlayer, mockCharacter)
+)
+check(
+	"claimCharacter fails for same character",
+	not PlayerLifecycle.claimCharacter(lifecycle3, mockPlayer, mockCharacter)
+)
+
+-- deactivate clears state
+local lifecycle4 = PlayerLifecycle.new()
+PlayerLifecycle.activate(lifecycle4, mockPlayer)
+PlayerLifecycle.claimCharacter(lifecycle4, mockPlayer, mockCharacter)
+check("deactivate returns true", PlayerLifecycle.deactivate(lifecycle4, mockPlayer))
+check("isActive after deactivate", not PlayerLifecycle.isActive(lifecycle4, mockPlayer))
+check(
+	"isCurrentCharacter after deactivate",
+	not PlayerLifecycle.isCurrentCharacter(lifecycle4, mockPlayer, mockCharacter)
+)
+check("deactivate twice returns false", not PlayerLifecycle.deactivate(lifecycle4, mockPlayer))
 
 print(`{total - failures}/{total} checks passed`)
 if failures > 0 then

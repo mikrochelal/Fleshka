@@ -13,6 +13,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Workspace = game:GetService("Workspace")
 
 local Logger = require(ReplicatedStorage.Shared.Logger)
+local NetService = require(script.Parent.NetService)
 local Signal = require(ReplicatedStorage.Shared.Signal)
 
 local ZONE_TAG = "TLS_Zone"
@@ -44,14 +45,40 @@ function WorldService.getTagged(tag: string): { BasePart }
 end
 
 local function scan(): boolean
+	log:info("WorldService.scan: scanning for TLS_Zone and TLS_Spawn tags")
 	table.clear(zones)
-	for _, zone in WorldService.getTagged(ZONE_TAG) do
+	local zoneParts = WorldService.getTagged(ZONE_TAG)
+	log:info("WorldService.scan: found " .. #zoneParts .. " TLS_Zone part(s)")
+	for _, zone in zoneParts do
 		local id = zone:GetAttribute("ZoneId")
 		if type(id) == "string" then
 			zones[id] = zone
+			log:info("  zone: " .. id .. " at " .. tostring(zone.Position))
+		else
+			log:warn("  zone part missing ZoneId attribute: " .. zone:GetFullName())
 		end
 	end
-	return next(zones) ~= nil and #WorldService.getTagged(SPAWN_TAG) > 0
+	local spawnParts = WorldService.getTagged(SPAWN_TAG)
+	log:info("WorldService.scan: found " .. #spawnParts .. " TLS_Spawn part(s)")
+	for _, spawn in spawnParts do
+		log:info(
+			"  spawn: "
+				.. spawn:GetFullName()
+				.. " Checkpoint="
+				.. tostring(spawn:GetAttribute("Checkpoint"))
+		)
+	end
+	local result = next(zones) ~= nil and #spawnParts > 0
+	log:info(
+		"WorldService.scan: result="
+			.. tostring(result)
+			.. " (zones="
+			.. tostring(next(zones) ~= nil)
+			.. ", spawns="
+			.. tostring(#spawnParts > 0)
+			.. ")"
+	)
+	return result
 end
 
 function WorldService.isReady(): boolean
@@ -61,8 +88,10 @@ end
 -- Runs the callback once the map has been found (immediately if it already was).
 function WorldService.onReady(callback: () -> ())
 	if ready then
+		log:info("WorldService.onReady: map already ready, firing callback immediately")
 		task.spawn(callback)
 	else
+		log:info("WorldService.onReady: map not ready, queuing callback")
 		table.insert(waiting, callback)
 	end
 end
@@ -127,6 +156,8 @@ local function trackPlayers()
 			if zone and zone ~= playerZone[player] then
 				playerZone[player] = zone
 				WorldService.zoneEntered:Fire(player, zone)
+				-- Fire ZoneChanged to client for atmosphere/lighting updates
+				NetService.fire("ZoneChanged", player, zone)
 			end
 		end
 	end
@@ -137,6 +168,7 @@ function WorldService.getPlayerZone(player: Player): string?
 end
 
 function WorldService.Start(_self: any)
+	log:info("WorldService.Start: starting map scan loop")
 	local waited = 0
 	while not scan() do
 		if waited == 10 or (waited > 10 and waited % 60 == 0) then
@@ -154,13 +186,22 @@ function WorldService.Start(_self: any)
 	for _ in zones do
 		count += 1
 	end
-	log:info(`Map found: {count} rooms`)
+	log:info("Map found: " .. count .. " rooms")
 
 	local callbacks = waiting
 	waiting = {}
+	log:info("WorldService.Start: firing " .. #callbacks .. " waiting callback(s)")
 	for _, callback in callbacks do
 		task.spawn(callback)
 	end
+
+	-- Handle client requests for initial zone (atmosphere controller)
+	NetService.on("RequestZone", function(player: Player)
+		local zone = WorldService.getPlayerZone(player)
+		if zone then
+			NetService.fire("ZoneChanged", player, zone)
+		end
+	end)
 
 	-- Runs for the lifetime of the server.
 	while true do

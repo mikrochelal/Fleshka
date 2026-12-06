@@ -231,7 +231,7 @@ server ──events──▶ clients: Notify, Subtitle, ShowDocument, Effect, So
 | ------------------ | ------------------------- | ---------------------------------- |
 | `TLS_Interactable` | Part, Model or Attachment | `Kind`, `Id` (required strings); `ActionText`, `ObjectText` (optional) |
 | `TLS_Document`     | Document pickup           | `DocumentId`                       |
-| `TLS_Door`         | Door model                | `DoorId`, `RequiresPower`          |
+| `TLS_Door`         | Door model (PrimaryPart = panel) | `DoorId`, `RequiresPower`, `Locked`; set at runtime: `DoorOpen` |
 | `TLS_BreakerPanel` | Power puzzle panel        | `PanelId`                          |
 | `TLS_Light`        | Facility light            | `Circuit`                          |
 | `TLS_Zone`         | Invisible area volume     | `Area`, `ZoneId`                   |

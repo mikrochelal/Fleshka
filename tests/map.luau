@@ -92,8 +92,8 @@ for index = 1, ORIGINAL_CONNECTIONS do
 	connectionSum += index * (connection.at + 3 * connection.width)
 end
 check(
-	"expanded station: 55 rooms, 59 connections",
-	#Layout.rooms == 55 and #Layout.connections == 59
+	"expanded station: 64 rooms, 70 connections",
+	#Layout.rooms == 64 and #Layout.connections == 70
 )
 check(`reference floor plan: room footprints unchanged ({footprintSum})`, footprintSum == 361936)
 check(`reference floor plan: connections unchanged ({connectionSum})`, connectionSum == 66752)
