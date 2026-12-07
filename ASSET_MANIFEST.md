@@ -61,9 +61,13 @@ Roblox's default character footsteps.
 | Radio voice lines (incl. final line)    | Audio       | Story, ending             | Needed | Subtitles are the fallback until recorded |
 | Footsteps, doors, breakers, keypad      | Audio       | Gameplay feedback         | Needed |       |
 | THE COPY presence and pursuit cues      | Audio       | Enemy AI                  | Needed |       |
+| THE WARDEN visual concept               | Model       | Enemy AI                  | Placeholder | 37-part Studio concept; six-segment rig template is cloned by WardenAI; final Blender mesh pending |
 | Menu and ending music                   | Audio       | UI, ending                | Needed |       |
-| THE COPY character model                | Model       | Enemy AI                  | Needed | Part-built placeholder planned for Phase 5 |
-| Facility props (desks, racks, monitors) | Models      | World                     | Needed | Graybox parts first |
+| THE COPY character model                | Models      | Enemy AI                  | Placeholder | Static off-map concept preview; not connected to AI |
+| THE LISTENER character model             | Models      | Enemy AI                  | Placeholder | Static off-map concept preview; not connected to AI |
+| THE CRAWLER character model              | Models      | Enemy AI                  | Placeholder | Static off-map concept preview; not connected to AI |
+| Custom player sprint animation           | Animation   | Character movement       | Needed      | Studio generation returned no asset ID; Roblox default locomotion remains available |
+| Facility props (desks, racks, monitors) | Models      | World                     | Placeholder | 115 station assemblies use built-in parts; final Blender meshes pending |
 | UI icons (stamina, battery, settings)   | Images      | HUD, menus                | Needed | Drawn with UI primitives until final icons exist |
 
 ## Rules
@@ -72,3 +76,20 @@ Roblox's default character footsteps.
 2. Roblox Creator Store assets are allowed when their licence permits use; record the asset
    ID, creator and URL here.
 3. A placeholder is never presented as final.
+
+### Studio power-equipment art preview
+
+The saved Studio place (version 122) now contains assembled part models for four breaker panels, a separate main pull lever, and the main generator. They sit under the existing interactable anchors; breaker tags and `PanelId` attributes were retained. This is a **Placeholder** art pass, not final production geometry. No external assets or asset IDs were used. The original anchor blocks are hidden with their original visibility and collision values saved in attributes so the preview can be rolled back.
+
+### Studio task-prop art prototypes — 2026-12-06
+
+The saved Roblox place (version 130) contains 115 purpose-built assemblies under its Placeholder_* anchors (111 newly added and four previously existing previews preserved), plus three separately anchored breaker-panel models. Runtime-only objective objects also receive named assemblies from Systems/WorldProps/TaskArt. Main-generator base and housing parts have collision enabled. The current art uses built-in Roblox geometry; no external asset IDs were introduced. These are prototypes for the visual direction, not final Blender meshes.
+
+The prototypes establish distinct task silhouettes, but runtime placement has not been aligned
+to every intended desk, shelf and wall surface. That mounting pass is tracked in
+`docs/AAA_HORROR_REWORK_ROADMAP.md` Stage 2; no final or external model assets have been
+added for this pass.
+
+### THE_WARDEN visual concept — 2026-12-06/07
+
+The Studio place contains an isolated 7.3-stud, 37-part armoured character prototype at `Workspace.TLS_ArtReview.TLS_Review_Warden_Model`. Its generated procedural source is preserved in `ServerStorage.TLS_ArtReviewSource`. Preview parts are anchored with collision, query and touch disabled. `ServerStorage.TLS_ArtAssets.WardenRigTemplate` contains six animated art groups, and WardenAI clones this template at runtime. It is still a Roblox-part placeholder rather than a final Blender mesh. WardenAI now keeps this model in the world while it patrols and pursues; that behavior is implemented in source and is not runtime-tested. Copy, Listener and Crawler are separate static review previews and are not connected to their AIs. No external model asset or asset ID was added. The visual viewport capture was unavailable, so owner review and all Play behavior remain pending. The Team Create place was saved as Roblox version 153 on 2026-12-07 after the Warden AI source update.

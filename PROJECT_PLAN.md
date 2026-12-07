@@ -4,6 +4,15 @@ Roadmap for THE LAST SIGNAL. Each phase is delivered as its own pull request, pa
 `scripts/check.sh`, and is then verified in Roblox Studio using `TESTING_CHECKLIST.md`.
 Actual status is tracked in `PROGRESS.md`.
 
+## Current large rework — December 2026
+
+The older phase table below is a historical version 0.3.0 baseline. The active sequence is
+now [the horror rework roadmap](docs/AAA_HORROR_REWORK_ROADMAP.md): fix the Access Control
+door and freight route, enforce objective-by-objective progression, mount task models to
+their intended surfaces, convert monster appearances into persistent patrol and pursuit,
+finish distinct creature models, then run the station graphics pass. Current implementation
+and verification status are in `PROGRESS.md` and `TESTING_CHECKLIST.md`.
+
 ## Where the project is (version 0.3.0)
 
 Instead of finishing the phases strictly in order, a **playable vertical slice** was built

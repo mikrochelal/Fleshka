@@ -33,7 +33,7 @@ it wanted. Origin stays unexplained.
 ```text
 Main Menu → Lobby (party, ready) → Loading → Story intro (text) → Cinematic intro
 → Gameplay: Entrance → Corridors → Laboratory → Communication Center
-→ Final sequence (escape to elevator) → Ending cinematic → Credits → Main Menu
+→ Final sequence (freight-elevator extraction) → Ending cinematic → Credits → Main Menu
 ```
 
 Server phases (`Shared/GameState.luau`): `Lobby → Loading → Intro → Playing → Finale →
@@ -70,6 +70,8 @@ Layout v4 adds four more zones to the table above (rooms in `docs/ROOM_DIRECTORY
 | F. Archives | The story, for those who look | Brick corridor, restricted archive | Archive code puzzle, recordings, personnel files |
 | G. Power and maintenance | First major puzzle | Generator hall, switchgear | Power restoration moves here from zone B |
 | H. Freight and containment | The deepest part; the ending | Cargo corridor, signal source | Containment access puzzle, signal source, freight-elevator escape |
+
+Archive clearance: read the four-digit code in Personnel Records, enter it at the terminal in Document Archive, and pass the server-validated security doors. A wrong code creates noise but never removes progress. The final escape uses the Freight Elevator in the cargo wing.
 
 Layout is a loop with one-way shortcuts that unlock as power returns, so the escape route
 runs back through familiar, now-changed spaces. Each area has one dominant colour accent
@@ -143,6 +145,16 @@ Fairness rules (hard constraints for the implementation):
 Structure: one state machine module, one module per state, server-side pathfinding with
 `PathfindingService`, senses (sight cone + noise events) as a separate module.
 
+### THE WARDEN — persistent territory hunter
+
+After emergency power is restored, one Warden starts at a safe authored patrol point and
+remains in the station. It follows patrol points instead of appearing beside players. At the
+Aware stage it can pursue a player it sees anywhere in the station, follows the last known
+position after sight is broken, searches nearby points, and returns to patrol without
+despawning. Catching a player does not remove the Warden. The current source implements this
+behavior, but it has not yet been checked in Play. THE COPY, THE LISTENER and THE CRAWLER
+still need their own persistent lifecycle pass.
+
 ## 8. Scripted horror events
 
 | # | Event                                   | Trigger                                 |
@@ -163,7 +175,7 @@ other events so they never stack.
 
 ## 9. Final sequence
 
-Final transmission in the Communication Center → alarm, pursuit, escape to the elevator →
+Final transmission in the Communication Center → alarm, pursuit, escape through the freight elevator →
 doors close, relief → a radio activates: **"Thank you for bringing it outside."** → fade to
 black → short surface cinematic (a second signal answering) → credits → return to menu.
 
@@ -254,7 +266,8 @@ server ──events──▶ clients: Notify, Subtitle, ShowDocument, Effect, So
 
 One connected structure carved out of rock: an east-west spine corridor with rooms wall to
 wall on both sides, a junction hall at its east end, a north wing (laboratory) and a south
-wing (communication center). The service tunnel is a shortcut loop that opens with power.
+wing (communication center). The Pipe Tunnel is an alternate route to the freight wing; its
+Cargo Corridor door is story-locked until the transformer breaker objective is complete.
 The diagram and the full folder structure are in `docs/MAP_GENERATOR.md`.
 
 | Area             | Rooms |
@@ -287,11 +300,14 @@ back to the elevator under pursuit → the signal follows.
 | 5 | Investigate the anomalous radio transmission | The transmission has played to the end | Hunting |
 | 6 | Trace the source of the signal | The analysis console finishes the trace | Hostile |
 | 7 | Reach the communication center | The central computer recalls the elevator | FinalPursuit |
-| 8 | Find a way to escape | A player uses the recalled elevator | |
+| 8 | Escape through the freight elevator | A player activates the FreightPlatform after the final research objective | |
 
-Each objective has a one-line hint on the HUD. Milestones are remembered if they happen
-early or out of order, and objectives 4 and 6 are skipped on a map that lacks their rooms,
-so the mission cannot get stuck.
+Each objective has a one-line hint on the HUD. The intended mission flow is sequential:
+future interactions and story routes must not complete or bypass inactive objectives. Zone
+visits may be noticed early, but only count when their objective becomes active. If an
+optional prop is missing on an older map, its objective may be skipped so the mission cannot
+get stuck. The current implementation still remembers some early milestones; removing that
+behavior across all systems is tracked in `docs/AAA_HORROR_REWORK_ROADMAP.md` Stage 1.
 
 **Power Restoration as built:** one breaker panel in each of the Security Booth, Power Room
 and Maintenance. The order is shuffled by the server every session and appears only in the

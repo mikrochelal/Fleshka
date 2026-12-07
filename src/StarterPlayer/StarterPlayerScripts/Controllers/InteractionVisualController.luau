@@ -17,7 +17,7 @@ local InteractionVisualController = {}
 
 -- Tracked objects with their visual components
 type TrackedObject = {
-	model: Model,
+	model: Instance,
 	kind: string,
 	connections: { RBXScriptConnection },
 	-- Visual components
@@ -31,10 +31,10 @@ type TrackedObject = {
 	statusDisplay: BasePart?,
 }
 
-local tracked: { [Model]: TrackedObject } = {}
+local tracked: { [Instance]: TrackedObject } = {}
 
 -- Initialize visual components for a specific kind
-local function initVisuals(model: Model, kind: string): TrackedObject
+local function initVisuals(model: Instance, kind: string): TrackedObject
 	local data: TrackedObject = {
 		model = model,
 		kind = kind,
@@ -302,7 +302,7 @@ local function updateLocker(data: TrackedObject)
 end
 
 -- Watch for attribute changes on a model
-local function watchAttributes(model: Model, data: TrackedObject)
+local function watchAttributes(model: Instance, data: TrackedObject)
 	local attrs = {
 		"VisualState",
 		"FanState",
@@ -394,9 +394,13 @@ local function updateAll(dt: number)
 	end
 end
 
--- Start tracking a model
-local function track(model: Model)
-	if tracked[model] then
+-- Start tracking a model or a tagged BasePart anchor.
+local function isTrackable(target: Instance): boolean
+	return target:IsA("Model") or target:IsA("BasePart")
+end
+
+local function track(model: Instance)
+	if not isTrackable(model) or tracked[model] then
 		return
 	end
 
@@ -411,7 +415,7 @@ local function track(model: Model)
 	watchAttributes(model, data)
 
 	-- Initial state sync
-	if data.kind:find("Fan") or data.kind:find("Ventilation") then
+	if (data.kind:find("Fan") or data.kind:find("Ventilation")) and data.fanBlade then
 		data.fanBlade:SetAttribute(
 			"ClientFanSpinning",
 			data.model:GetAttribute("FanState") == "Running"
@@ -420,7 +424,7 @@ local function track(model: Model)
 end
 
 -- Stop tracking
-local function untrack(model: Model)
+local function untrack(model: Instance)
 	local data = tracked[model]
 	if not data then
 		return
@@ -435,14 +439,14 @@ end
 function InteractionVisualController.Start(_self: any)
 	-- Track existing interactables
 	for _, model in CollectionService:GetTagged(INTERACTABLE_TAG) do
-		if model:IsA("Model") and model:IsDescendantOf(workspace) then
+		if isTrackable(model) and model:IsDescendantOf(workspace) then
 			track(model)
 		end
 	end
 
 	-- Watch for new/removed
 	CollectionService:GetInstanceAddedSignal(INTERACTABLE_TAG):Connect(function(model)
-		if model:IsA("Model") and model:IsDescendantOf(workspace) then
+		if isTrackable(model) and model:IsDescendantOf(workspace) then
 			track(model)
 		end
 	end)

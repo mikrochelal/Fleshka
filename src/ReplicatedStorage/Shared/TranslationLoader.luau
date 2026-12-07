@@ -83,21 +83,26 @@ function TranslationLoader.loadLocale(locale: string): LoadResult
 		return { success = false, error = `Locale "{norm}" is not supported` }
 	end
 
-	-- Get asset ID
+	-- Prefer a project-specific table when configured. Otherwise use the experience's
+	-- published localization table, including its automatic translations.
 	local assetId = getTableAssetId(norm)
-	if not assetId or assetId == "" then
-		return {
-			success = false,
-			error = `No LocalizationTable asset ID configured for locale "{norm}"`,
-		}
-	end
 
 	-- Load asynchronously
 	local co = coroutine.running()
 	loadingPromises[norm] = co
 
 	task.spawn(function()
-		local translator = createTranslatorFromAsset(assetId)
+		local translator: Translator?
+		if assetId and assetId ~= "" then
+			translator = createTranslatorFromAsset(assetId)
+		else
+			local success, result = pcall(function()
+				return LocalizationService:GetTranslatorForLocaleAsync(norm)
+			end)
+			if success then
+				translator = result
+			end
+		end
 		local result: LoadResult
 		if translator then
 			translatorCache[norm] = translator

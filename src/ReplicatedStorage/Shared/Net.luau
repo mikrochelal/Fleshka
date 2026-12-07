@@ -27,6 +27,7 @@ Net.ClientEvents = table.freeze({
 	FlashlightToggle = { args = {}, burst = 4, perSecond = 2 },
 	-- The player attempted to calibrate a radio frequency.
 	RadioCalibrate = { args = { "string", "number" }, burst = 2, perSecond = 0.5 },
+	SubmitKeypad = { args = { "string", "string" }, burst = 3, perSecond = 0.5 },
 	-- Client requests initial zone from server for atmosphere
 	RequestZone = { args = {}, burst = 2, perSecond = 0.5 },
 } :: { [string]: Definition })
@@ -47,6 +48,8 @@ Net.ServerEvents = table.freeze({
 	"Sound",
 	"OpenRadio",
 	"RadioCalibrationResult",
+	"OpenKeypad",
+	"KeypadResult",
 	"ZoneChanged",
 	"PhaseChanged",
 })

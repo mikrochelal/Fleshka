@@ -108,7 +108,7 @@ local function slide(door: Door, open: boolean, seconds: number)
 	panelTween.Completed:Wait()
 end
 
-local function openDoor(door: Door, player: Player, manual: boolean)
+local function openDoor(door: Door, player: Player?, manual: boolean)
 	local position = door.closedCFrame.Position
 	local seconds = if manual then DoorConfig.ManualOpenSeconds else DoorConfig.OpenSeconds
 	-- A normal door is passable at once. A forced one stays solid until it has been
@@ -128,14 +128,15 @@ local function openDoor(door: Door, player: Player, manual: boolean)
 		position,
 		if manual then DoorConfig.ManualNoiseRadius else DoorConfig.OpenNoiseRadius
 	)
-	if manual then
+	if manual and player then
 		NetService.fire("Notify", player, "No power. You force the door open by hand.", "info")
 	end
 
 	slide(door, true, seconds)
 	door.isOpen = true
 	door.model:SetAttribute("DoorOpen", true)
-	log:info(`{door.id} opened by {player.Name}{if manual then " (by hand, no power)" else ""}`)
+	local actor = if player then player.Name else "mission progression"
+	log:info(`{door.id} opened by {actor}{if manual then " (by hand, no power)" else ""}`)
 end
 
 local function closeDoor(door: Door, player: Player)
@@ -238,6 +239,10 @@ local function setup(instance: Instance)
 		busy = false,
 	}
 	doors[id] = door
+	if DoorConfig.LockedAtStart[id] then
+		model:SetAttribute("Locked", true)
+		panel.Color = DoorConfig.LockedColor
+	end
 	model:SetAttribute("DoorOpen", false)
 	refreshPrompt(door)
 	handle:AddTag(INTERACTABLE_TAG)
@@ -255,6 +260,33 @@ function DoorSystem.setLocked(id: string, locked: boolean): boolean
 	refreshPrompt(door)
 	log:info(`{id} {if locked then "locked" else "unlocked"}`)
 	return true
+end
+
+-- Unlocks a progression door and opens it with the normal door animation.
+function DoorSystem.unlockAndOpen(id: string): boolean
+	local door = doors[id]
+	if not door then
+		return false
+	end
+
+	if door.model:GetAttribute("Locked") == true then
+		DoorSystem.setLocked(id, false)
+	end
+	if door.isOpen or door.busy then
+		return true
+	end
+
+	door.busy = true
+	task.spawn(function()
+		openDoor(door, nil, false)
+		door.busy = false
+		refreshPrompt(door)
+	end)
+	return true
+end
+
+function DoorSystem.hasDoor(id: string): boolean
+	return doors[id] ~= nil
 end
 
 function DoorSystem.isOpen(id: string): boolean
@@ -292,8 +324,13 @@ function DoorSystem.Start(_self: any)
 		end
 		local any = false
 		for _, id in unlock do
-			if DoorSystem.setLocked(id, false) then
-				any = true
+			if DoorSystem.hasDoor(id) then
+				local openOnUnlock = DoorConfig.OpenOnUnlock[completedId]
+				if openOnUnlock and openOnUnlock[id] then
+					any = DoorSystem.unlockAndOpen(id) or any
+				else
+					any = DoorSystem.setLocked(id, false) or any
+				end
 			end
 		end
 		if any then

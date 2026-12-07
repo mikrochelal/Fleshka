@@ -249,6 +249,12 @@ local list: { Objective } = {
 		category = "Research",
 	},
 	{
+		id = "FindArchiveCode",
+		text = "Find the restricted archive access code.",
+		hint = "Read the security note in Personnel Records.",
+		category = "Security",
+	},
+	{
 		id = "AccessRestrictedArchive",
 		text = "Access the restricted archive behind the code lock.",
 		hint = "The Restricted Archive is north of Document Archive. Needs a code.",
@@ -355,8 +361,8 @@ local list: { Objective } = {
 	-- FINAL
 	{
 		id = "Escape",
-		text = "Find a way to escape.",
-		hint = "Get back to the elevator you arrived in.",
+		text = "Escape through the freight elevator.",
+		hint = "Return to the Freight Elevator in the cargo wing.",
 		category = "Exploration",
 	},
 }

@@ -1,5 +1,39 @@
 # Testing Checklist
 
+## Stage 0 — Access Control door and freight route — 2026-12-07
+
+These checks are **Not run**. Use Roblox Studio with the game stopped before pressing Play.
+
+| # | Test | Expected | Result | Date |
+| - | ---- | -------- | ------ | ---- |
+| D.1 | Reach the active `UnlockAccessControl` objective and use the Access Control terminal | Terminal changes to its unlocked state; the red door to Cargo Corridor unlocks and slides open; Output logs the door opening | Not run | |
+| D.2 | Use the Access Control terminal before its objective becomes active | No progression; localized blocked-interaction message; door stays locked | Not run | |
+| D.3 | Close the Access Control door, then use its terminal again after the objective is complete | The same door slides open again | Not run | |
+| D.4 | Before `EngageTransformerBreaker`, approach Pipe Tunnel → Cargo Corridor and try to force the door | It remains locked, including while power is off; the tunnel cannot be used to enter Cargo early | Not run | |
+| D.5 | Complete `EngageTransformerBreaker` and return to the Pipe Tunnel door | Door unlocks and can be opened; the route is passable | Not run | |
+| D.6 | Stop and start a fresh session | Both story gates return to their configured locked-at-start state | Not run | |
+
+The broader gate matrix, early interactions, asynchronous puzzle completion and late-join
+cases are tracked in `docs/AAA_HORROR_REWORK_ROADMAP.md` Stage 1 and are not covered by this
+small door fix.
+
+## Stage 3 — THE WARDEN persistent patrol — 2026-12-07
+
+These checks are **Not run**. THE WARDEN code changed after the last saved place version.
+Sync source through Rojo, start Play to check each item, then stop Play when finished.
+
+| # | Test | Expected | Result | Date |
+| - | ---- | -------- | ------ | ---- |
+| W.1 | Restore emergency power | One Warden enters at an authored patrol point away from players; Output logs `Persistent patrol started`; it does not appear beside the player | Not run | |
+| W.2 | Watch the Warden from a safe distance | It walks between different patrol points, pauses, and stays in the world when players leave its area | Not run | |
+| W.3 | Let the Warden see a player after power is restored | It gives its warning, then runs after the visible player in any room; Output logs `[TLS:THE_WARDEN]` state changes | Not run | |
+| W.4 | Break line of sight during pursuit | It follows the last known position and searches nearby points; it returns to patrol without fading out or teleporting | Not run | |
+| W.5 | Let the Warden catch one player | The player receives the existing catch/return behavior; the same Warden model remains and resumes patrol | Not run | |
+| W.6 | Trigger the scripted Warden sighting | The Warden walks along a route toward the sighting room; it does not spawn directly at the destination | Not run | |
+
+The code was synced and saved to Team Create as version 153. Play behavior remains **Not
+tested**; the owner can now start the W.1–W.6 checks from the Studio place.
+
 Record the result and date for every test. Result values: **Pass**, **Fail**, **Not run**,
 **Blocked**. Never mark Pass without actually running the test.
 
@@ -223,7 +257,7 @@ flashlight, E interact, X close document.
 | C.4  | Let it reach you | Screen fades to black, you wake in the Comm Center, others see "<name> was taken." | Not run | |
 | C.5  | Watch it move through doorways | Follows corridors and doors, does not pass through walls | Not run | |
 | C.6  | Check fairness over several minutes | Never appears in view or right next to a player; quiet periods between encounters | Not run | |
-| E.1  | Use the elevator panel during "Find a way to escape" | Screen fades, subtitle "Thank you for bringing it outside.", card "SIGNAL LOST" with the time; KEEP EXPLORING closes it | Not run | |
+| E.1  | Activate FreightPlatform during "Escape through the freight elevator" | Final sequence starts at the cargo wing; arrival elevator cannot bypass extraction | Not run | |
 | E.2  | Player joins mid-session | Sees the current objective and lighting state; is placed in the elevator | Not run | |
 | E.3  | A player leaves during the puzzle or a chase | No errors; the others continue | Not run | |
 
@@ -244,3 +278,71 @@ Use **Test → Clients and Servers → Local Server** in Studio with the listed 
 | Enemy AI behaviour                    | Trigger each state; confirm fairness rules                  |
 
 Per-system tables are added here as each system is implemented.
+
+## HUD, localization and lighting follow-up
+
+| Test | Expected | Result | Date |
+| ---- | -------- | ------ | ---- |
+| Start Play in several facility zones | Areas are a little more readable while the flashlight remains the primary beam | Not run | |
+| Advance the mission through several objectives | HUD shows readable localized current objective, hint, next two chain steps and progress | Not run | |
+| Open each available note/document | Title and body display text, never localization keys such as `document.*` | Not run | |
+| Switch the in-game language | HUD refreshes in the selected language when the experience table has a translation; otherwise readable English fallback appears | Not run | |
+
+### Archive clearance and freight extraction
+
+| # | Test | Expected | Result | Date |
+| --- | --- | --- | --- | --- |
+| A.1 | Read the archive security note in Personnel Records | Document shows a four-digit code; objective advances to the keypad | Not run | |
+| A.2 | Use the archive terminal before finding the note | The terminal refuses access and points to Personnel Records | Not run | |
+| A.3 | Enter an incorrect code | Keypad shows rejection, creates noise, and does not reset completed objectives | Not run | |
+| A.4 | Enter the correct code | Restricted archive doors open; the objective chain advances | Not run | |
+| A.5 | Walk away before submitting a code, or wait past the keypad session timeout | Server rejects the stale or out-of-range submission | Not run | |
+| A.6 | Complete the final research objective and activate the FreightPlatform | Finale starts at the cargo wing and the mission ends; the arrival elevator cannot bypass extraction | Not run | |
+| A.7 | Start on an older generated map | Existing archive door still locks at runtime; absent deep-archive doors do not cause errors | Not run | |
+
+### Studio art sample — power equipment
+
+| Test | Expected | Result | Date |
+| --- | --- | --- | --- |
+| Enter the Generator Hall in Play and inspect the generator from floor level | Generator silhouette, control face, gauges and status lamps are readable under the scene lighting | Not run | |
+| Use each of the four breaker panels | Existing prompts still work; the correct panel state and objective feedback update | Not run | |
+| Use the separate main pull lever after the required breakers | Lever interaction still works and starts the existing power sequence | Not run | |
+| Inspect the art assemblies for collision and sightline issues | Decorations do not block player movement, prompts or line of sight to interactable anchors | Not run | |
+| Test with two players at different panels | Both players see the same server-owned power state | Not run | |
+
+
+### Studio task-prop art and power handles
+
+| # | Test | Expected | Result | Date |
+| --- | --- | --- | --- | --- |
+| P.1 | In Play, use the next correct breaker | Its handle swings down and stays engaged; indicators show the new sequence state | Not run | |
+| P.2 | In Play, use a breaker out of order | The handle snaps down and returns up; it flashes as tripped and earlier progress remains | Not run | |
+| P.3 | Pull the main lever before all breakers are engaged | The lever moves down and returns; power remains off | Not run | |
+| P.4 | Engage all breakers and pull the main lever | The main lever stays down and the existing power-restoration sequence completes | Not run | |
+| P.5 | Walk through rooms containing the new task models and use their prompts | Props remain within their intended areas; prompts are visible and usable; no intended path is blocked | Not run | |
+| P.6 | Walk into the main generator housing and approach its interaction face | Housing/base block movement; the interaction prompt remains reachable | Not run | |
+| P.7 | Inspect task props in a second-player session | Shared task state and visible indicators agree for both players | Not run | |
+
+## Phase 3 - December 2026 interaction and lighting update
+
+| # | Test | Expected | Result | Date |
+| --- | --- | --- | --- | --- |
+| 3.1 | Play and approach a breaker panel and the main lever | Custom prompt appears over each BasePart anchor; action text and current breaker/lever state are readable | Partially tested — all five prompts appeared; one simulated lever press reached the server and was refused at 0/4; physical-key input and handle animation remain unchecked | 2026-12-06 |
+| 3.2 | Engage a breaker out of order, then complete the power sequence | Tripped and engaged prompt states update; lever says what remains to be done and then reports power restored | Not run | |
+| 3.3 | Enter the station entrance at the start of a session | Circuit A lights are on and the entrance is readable; other circuits remain governed by the power puzzle | Partially tested — entrance readable at spawn; brightness balance not calibrated on mobile | 2026-12-06 |
+| 3.4 | Move between areas with flicker enabled | No AtmosphereController Disconnect errors; only the current area runs its flicker effect | Partially tested — no Disconnect error observed in one Play run; area transitions not fully checked | 2026-12-06 |
+| 3.5 | Inspect task placement and wall controls across rooms | Portable task models rest on shelves or worktops; the reviewed wall controls face into their rooms; anchors and walls remain intact | Partially tested in Edit — 21 placements across 13 rooms plus two pharmacy items; 0.03-stud clearances and no model overlaps; Play walk-through remains | 2026-12-06 |
+| 3.6 | Start a fresh Play session and approach the breaker controls | Runtime prop setup completes without a TaskArt profile error; four breakers receive IDs/states/tags and all prompts render | Partially tested — startup, attributes, and prompts confirmed; simulated single lever press reached its handler; full breaker order and animation not exercised | 2026-12-06 |
+
+## Stage 1 — THE_WARDEN visual prototype
+
+| # | Test | Expected | Result | Date |
+| --- | --- | --- | --- | --- |
+| W.1 | In Edit mode, focus `Workspace.TLS_ArtReview.TLS_Review_Warden_Model` in Explorer and inspect its front, side and silhouette | Full 7.3-stud character is visible; helmet visor, layered armour and separated limbs read clearly | Not run | |
+| W.2 | Inspect preview parts and their placement | All 37 parts are anchored with `CanCollide`, `CanQuery` and `CanTouch` disabled; the preview sits away from Station09 | Partially tested — verified through Studio Luau inspection; viewport capture returned a black frame | 2026-12-06 |
+| W.3 | Start Play and inspect the station and Output | WardenAI clones the rig template and starts without errors; the off-map review asset does not affect the station | Not run | |
+| W.4 | Observe THE_WARDEN during patrol and pursuit | Torso, head, arms and legs follow their motion bones; the Warden remains functional through its AI states | Not run | |
+| W.5 | Observe Crawler in crawl and pursuit states | Body undulates and all six legs cycle without detached parts or Output errors | Not run | |
+| W.6 | In Edit, inspect Copy, Listener and Crawler under `Workspace.TLS_ArtReview` | Static concepts remain off-map and are not mistaken for gameplay replacements | Not run | |
+| W.7 | Show the objective HUD on a narrow viewport and advance a task chain | HUD stays onscreen; current objective, hint and next two localized steps remain readable | Not run | |
+| W.8 | Start Play in several rooms, including the entrance and Generator Hall | Slightly brighter ambient profile keeps the station dark and readable; haze does not obscure nearby props | Not run | |

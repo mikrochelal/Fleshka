@@ -9,7 +9,51 @@ Status vocabulary: **Implemented** (code written) · **Tested** (verified at run
 analysis and the unit tests in `tests/`. Static checks do not prove runtime behaviour in
 Roblox; that is recorded in `TESTING_CHECKLIST.md`.
 
-_Last updated: 2026-12-06 — version 0.5.0_
+_Last updated: 2026-12-07 — version 0.6.0_
+
+## Update — Access Control door and story route — 2026-12-07
+
+| Item | Files / place content | Status |
+| ---- | -------------------- | ------ |
+| Access Control terminal is accepted only while `UnlockAccessControl` is active; completing it unlocks and animates the red Access Control → Cargo Corridor door | `SliceDirector`, `DoorSystem`, `DoorConfig` | Implemented in source; **Not tested in Play** |
+| Reusing the terminal after its objective is complete reopens the same door if it has been closed | `SliceDirector`, `DoorSystem` | Implemented in source; **Not tested in Play** |
+| Pipe Tunnel → Cargo Corridor starts locked and only unlocks after `EngageTransformerBreaker`, removing the early tunnel bypass | `DoorConfig` | Implemented in source; **Not tested in Play** |
+| Full strict story gating across every room, puzzle, radio event and interaction | `docs/AAA_HORROR_REWORK_ROADMAP.md` | Planned; early milestones are still remembered by the current mission system |
+| Exact wall/desk/shelf placement for every task model | `WorldProps/Placement`, `PropList`, Studio-authored anchors | Planned; prototypes exist, runtime mounting is not complete |
+| THE WARDEN starts at a safe authored point after power, patrols between vantage points, chases visible players at the Aware stage, searches after lost sight, and returns to patrol without despawning | `WardenAI`, `WardenConfig` | Implemented in source; **Not tested in Play** |
+| Persistent patrol/chase for THE COPY, THE LISTENER and THE CRAWLER, distinct final models, and full graphics pass | AI systems, Studio art, `AtmosphereConfig` | Planned; current non-Warden AI still uses temporary appearances; review models remain placeholders |
+
+No Studio-owned objects changed in this source-only update. No Play session or test suite was
+run; see the new Stage 0 checks in `TESTING_CHECKLIST.md`.
+
+Rojo-synced code was saved to Team Create as place version 153. The map and its authored
+props were not changed.
+
+## Update - interaction prompts, room props and entrance lighting
+
+| Item | Files / place content | Status |
+| ---- | -------------------- | ------ |
+| Custom prompts render for all four breaker anchors and the main lever; state text is wired to BreakerState/LeverState | InteractionPromptController, InteractionVisualController, PowerSystem | Implemented; **Partially tested in Play** (all prompts observed; one simulated lever press reached the server and was refused at 0/4; handle animation and full sequence remain) |
+| ArchiveTerminal now has a task-art profile, allowing WorldProps.ensure to finish and PowerSystem to register all breakers | WorldProps/TaskArt, PowerSystem | Implemented; **Partially tested in Play** (four breaker IDs, states and interaction tags initialized) |
+| Atmosphere flicker no longer disconnects a not-yet-assigned Heartbeat connection; flicker work is cancelled when leaving an area | AtmosphereController | Implemented; **Partially tested in one Play run** (no Disconnect error observed; full area-transition cycle not checked) |
+| Entrance circuit A remains on and is brighter; area A has a clearer warm profile | Studio place lights, AtmosphereConfig | Implemented; **Partially tested in Play** (entrance was readable at spawn) |
+| Six wall controls face into their rooms; 21 small task models sit on shelves or worktops across 13 rooms; the pharmacy battery and medkit are on the pharmacy shelf | Studio place, TLS_ArtPreview models and existing anchors | Implemented; placement and clearances checked in Edit; Play walk-through remains |
+
+## Stage 1 — THE_WARDEN visual prototype — 2026-12-06/07
+
+| Item | Location / files | Status |
+| ---- | ---------------- | ------ |
+| Generated a 7.3-stud-tall, 37-part armoured Warden concept with a helmet visor, chest armour, segmented limbs and warning details | `Workspace.TLS_ArtReview.TLS_Review_Warden_Model`; generator source preserved under `ServerStorage.TLS_ArtReviewSource` | Implemented; **Partially tested in Edit** (bounds and zero collision/query/touch flags verified; visual review still pending) |
+| Kept the concept isolated off-map at approximately `(1000, 0, 1000)`; all preview parts are anchored and non-interactive | Studio place | Implemented; verified by Studio inspection |
+| WardenAI clones a six-segment rig template and drives its art groups through animation bones | `ServerStorage.TLS_ArtAssets.WardenRigTemplate`, `Systems/WardenAI/Body`, `Systems/AnimationController` | Implemented; template size and six bindings verified in Studio Edit; **Play chase not tested** |
+| Copy, Listener and Crawler concepts displayed as separate off-map review models | `Workspace.TLS_ArtReview` | Implemented as static previews; not connected to gameplay AI |
+| Crawler animation binds its body and six legs | `Systems/AnimationController` | Implemented; code change not runtime tested |
+| Custom player sprint animation | None | Not added; Studio animation generation failed twice without returning an asset ID; Roblox default character locomotion remains available |
+
+The current Studio place was saved to Team Create as Roblox version 146 on 2026-12-07.
+
+The Studio viewport capture returned a black frame, so the owner still needs to inspect the model directly in Explorer/viewport before its style is used for the other monsters. The three other previews remain static while their generated geometry is reviewed for safe rigging.
+
 
 ## Summary
 
@@ -218,3 +262,41 @@ the standalone Luau CLI.
   inside Roblox there. Runtime verification depends on the owner running the checklist.
 - `Session` and `Lobby` server modes and reconnecting need a published place.
 - The map lives in the Studio place file, not in this repository.
+
+## HUD localization and lighting update
+
+| Item | Status |
+| ---- | ------ |
+| Slightly brighter zone lighting while retaining the existing flashlight settings | Implemented; **Not tested in Studio** |
+| Objective HUD uses localized objective and hint text, shows the next two steps and mission progress | Implemented; **Not tested in Studio** |
+| Missing localization keys fall back to readable catalog text; locale translators can use the experience localization table | Implemented; **Not tested in Studio** |
+| Slightly brighter underground profiles and thinner global haze; compact HUD scales between 280 and 420 px with higher text contrast | `Config/AtmosphereConfig`, `Controllers/HudController` | Implemented; **not visually checked in Play or on mobile** |
+| Blender model replacement for station props | Not started; waiting for the first model target/export |
+
+## Version 0.6.0 — archive clearance and freight extraction
+
+| Feature | Files | Status |
+| --- | --- | --- |
+| Personnel Records clue reveals a server-only four-digit archive code | Data/Documents, Data/SecurityCodes, Systems/DocumentSystem | Implemented; **Not tested** |
+| Touch-friendly keypad sends an attempt to a server-authoritative validator; failures create noise | Controllers/KeypadController, Systems/SecurityPuzzle, Shared/Net | Implemented; **Not tested** |
+| Archive security doors are locked at runtime, including on older generated maps, and open after clearance | Config/DoorConfig, Systems/DoorSystem, MapGenerator/Layout | Implemented; **Not tested** |
+| Final objective routes players to the cargo wing and completes at the Freight Elevator | Config/ObjectiveConfig, Systems/SliceDirector, TranslationCatalog | Implemented; **Not tested** |
+
+## Studio visual sample — power equipment (2026-12-06)
+
+| Feature | Location | Status |
+| --- | --- | --- |
+| Four breaker-panel art assemblies, a separate main pull lever and a generator assembly added over the existing Studio interactable anchors. Original breaker tags and `PanelId` attributes remain; hidden anchor visibility/collision values are stored on the anchors for rollback. | Saved Roblox Studio place, `Workspace.Station09` | Implemented; structural properties checked; **Play not tested** |
+| Cold practical work light added above the generator; a restrained cold base-lighting preview is saved in `Lighting`, with original brightness and ambient values stored in `TLS_ArtPreview_*` attributes. | Generator Hall and `Lighting` | Implemented; Edit-time screenshots now show the room and props; gameplay lighting still needs a Play review |
+
+No external model assets or asset IDs were used. The six art previews are assembled from Roblox parts. The place was saved as Roblox version 122.
+
+## Studio task-prop model pass — 2026-12-06
+
+| Feature | Location / files | Status |
+| --- | --- | --- |
+| Purpose-built art assemblies for all 115 Placeholder_* anchors: 111 added, four existing previews preserved; three breaker-panel assemblies remain on their tagged anchors | Workspace.Station09, saved as Roblox place version 130 | Implemented; model structure inspected in Edit mode; saved as Roblox place version 130; Play not tested |
+| Task-specific runtime prop art for the elevator panel, documents, batteries, radio and archive terminal; moving power-control handles and state indicators | Systems/WorldProps/TaskArt, Systems/WorldProps/StateVisuals, Systems/PowerArtController, Systems/PowerSystem | Implemented; partially tested in Play (runtime props initialized and four breaker prompts appeared) |
+| Main generator skid and housing collision enabled | Workspace.Station09.Placeholder_MainGenerator.TLS_ArtPreview | Implemented; CanCollide checked on both parts; Play not tested |
+
+Models use built-in Roblox parts and authored colors only. No external meshes, textures, sounds or asset IDs were added. The assemblies are stylized prototypes; final Blender meshes remain a later art pass.

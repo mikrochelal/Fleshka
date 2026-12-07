@@ -330,8 +330,8 @@ local catalog: TranslationCatalog = {
 	["objective.play_tapes.hint"] = "Tape Storage is east in the Archive Corridor. Use the tape player.",
 	["objective.check_personnel_records.text"] = "Review personnel files for clues.",
 	["objective.check_personnel_records.hint"] = "Personnel Records is north of the Archive Corridor entrance.",
-	["objective.access_restricted_archive.text"] = "Access the restricted archive behind the code lock.",
-	["objective.access_restricted_archive.hint"] = "The Restricted Archive is north of Document Archive. Needs a code.",
+	["objective.access_restricted_archive.text"] = "Enter the recovered code at the archive terminal.",
+	["objective.access_restricted_archive.hint"] = "Read the security note in Personnel Records, then use the terminal in Document Archive.",
 	["objective.access_deep_archive.text"] = "Access the deep archive for classified documents.",
 	["objective.access_deep_archive.hint"] = "The Deep Archive is north of Tape Storage. Requires security clearance.",
 	["objective.recover_server_backup.text"] = "Recover data from the offline server backup.",
@@ -362,8 +362,8 @@ local catalog: TranslationCatalog = {
 	["objective.check_containment_cells.hint"] = "The Containment Cells are north of the Checkpoint.",
 	["objective.access_research_lab.text"] = "Access the signal research lab for final data.",
 	["objective.access_research_lab.hint"] = "The Research Lab is east of the Signal Source.",
-	["objective.escape.text"] = "Find a way to escape.",
-	["objective.escape.hint"] = "Get back to the elevator you arrived in.",
+	["objective.escape.text"] = "Escape through the freight elevator.",
+	["objective.escape.hint"] = "Return to the Freight Elevator in the cargo wing.",
 
 	-- Objective categories (for UI grouping)
 	["objective.category.exploration"] = "Exploration",
@@ -492,6 +492,28 @@ local catalog: TranslationCatalog = {
 	["notify.radio.receiver_online"] = "A receiver has come back to life somewhere in the research corridors.",
 
 	-- ============================================================
+	-- Archive security puzzle and freight extraction
+	["objective.find_archive_code.text"] = "Find the restricted archive access code.",
+	["objective.find_archive_code.hint"] = "Read the security note in Personnel Records.",
+	["document.archive_code_note.title"] = "Security Audit — Archive Doors",
+	["document.archive_code_note.date"] = "09/14/2014",
+	["document.archive_code_note.body"] = "Manual override for the restricted collection is still active. The four-digit code is {code}. Enter it at the terminal in Document Archive. Failed attempts are logged.",
+	["keypad.archive_title"] = "ARCHIVE CLEARANCE",
+	["keypad.instruction"] = "Enter the four-digit code from Personnel Records.",
+	["keypad.clear"] = "CLEAR",
+	["keypad.backspace"] = "BACK",
+	["keypad.submit"] = "UNLOCK",
+	["keypad.cancel"] = "CLOSE",
+	["keypad.checking"] = "VERIFYING...",
+	["keypad.enter_four_digits"] = "Enter all four digits.",
+	["keypad.session_expired"] = "SESSION EXPIRED. Reopen the terminal.",
+	["keypad.too_far"] = "Move closer to the terminal.",
+	["keypad.wrong_code"] = "CODE REJECTED. The failed attempt echoes through the archive.",
+	["keypad.unlocked"] = "ACCESS GRANTED",
+	["notify.archive_code_required"] = "Find and read the security note in Personnel Records first.",
+	["notify.use_freight_elevator"] = "The arrival elevator is unavailable. Extract through the Freight Elevator in the cargo wing.",
+	["notify.freight_elevator_close"] = "Freight elevator doors closing.",
+
 	-- RADIO TRANSMISSIONS (Transmissions.luau)
 	-- ============================================================
 	["radio.static"] = "[static]",

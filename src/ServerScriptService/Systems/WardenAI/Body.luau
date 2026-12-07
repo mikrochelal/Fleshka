@@ -2,6 +2,8 @@
 -- THE WARDEN's body: a heavy, armored figure with a distinct helm - built from plain
 -- parts, no external assets. Anchored, no collision/queries/touch.
 
+local ServerStorage = game:GetService("ServerStorage")
+
 local Body = {}
 
 Body.EYE_HEIGHT = 6.8
@@ -42,12 +44,40 @@ local function newPart(name: string, size: Vector3, offset: Vector3, parent: Ins
 	return part
 end
 
+local function buildFromArtTemplate(): Model?
+	local assets = ServerStorage:FindFirstChild("TLS_ArtAssets")
+	local template = assets and assets:FindFirstChild("WardenRigTemplate")
+	if not template or not template:IsA("Model") then
+		return nil
+	end
+
+	local model = template:Clone()
+	local root = model:FindFirstChild(ROOT_NAME)
+	if not root or not root:IsA("BasePart") then
+		model:Destroy()
+		return nil
+	end
+
+	model.Name = "TheWarden"
+	model.PrimaryPart = root
+	model:SetAttribute("Placeholder", true)
+	model:SetAttribute("MonsterType", "Warden")
+	model:SetAttribute("ArtSource", "StudioRigTemplate")
+	return model
+end
+
 -- Returns an unparented model whose pivot is at the figure's feet, facing -Z.
 function Body.build(): Model
+	local artModel = buildFromArtTemplate()
+	if artModel then
+		return artModel
+	end
+
 	local model = Instance.new("Model")
 	model.Name = "TheWarden"
 	model:SetAttribute("Placeholder", true)
 	model:SetAttribute("MonsterType", "Warden")
+	model:SetAttribute("ArtSource", "CodeFallback")
 
 	local root = newPart(ROOT_NAME, Vector3.new(1, 1, 1), Vector3.new(0, 0.5, 0), model)
 	root.Transparency = 1
@@ -81,8 +111,12 @@ end
 
 -- 0 = solid, 1 = invisible.
 function Body.setTransparency(model: Model, transparency: number)
-	for _, child in model:GetChildren() do
-		if child:IsA("BasePart") and child.Name ~= ROOT_NAME then
+	for _, child in model:GetDescendants() do
+		if
+			child:IsA("BasePart")
+			and child.Name ~= ROOT_NAME
+			and not child:GetAttribute("TLS_RigBone")
+		then
 			child.Transparency = transparency
 			if
 				child.Name == "Helm"
@@ -91,19 +125,17 @@ function Body.setTransparency(model: Model, transparency: number)
 			then
 				child.Reflectance = (1 - transparency) * 0.15
 			end
+		elseif child:IsA("SurfaceGui") then
+			child.Enabled = transparency < 0.5
+		elseif child:IsA("PointLight") then
+			child.Enabled = transparency < 0.5
 		end
-	end
-	local helm = model:FindFirstChild("Helm")
-	local glow = helm and helm:FindFirstChild(GLOW_NAME)
-	if glow and glow:IsA("PointLight") then
-		glow.Enabled = transparency < 0.5
 	end
 end
 
 -- Pulse the glow (called when detecting intruder).
 function Body.pulseGlow(model: Model, intensity: number)
-	local helm = model:FindFirstChild("Helm")
-	local glow = helm and helm:FindFirstChild(GLOW_NAME)
+	local glow = model:FindFirstChild(GLOW_NAME, true)
 	if glow and glow:IsA("PointLight") then
 		glow.Brightness = math.clamp(0.6 + intensity, 0, 2)
 		task.delay(0.4, function()

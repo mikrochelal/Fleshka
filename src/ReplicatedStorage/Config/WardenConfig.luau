@@ -3,9 +3,7 @@
 -- Speeds in studs/second, distances in studs, times in seconds.
 
 export type StageSettings = {
-	-- How often it attempts to appear in its territory.
-	VisitInterval: number?,
-	-- May pursue players who enter restricted zones.
+	-- Whether the Warden pursues players after visual acquisition.
 	Pursues: boolean,
 	PursueSpeed: number,
 	-- How far it can see intruders.
@@ -23,7 +21,6 @@ export type StageSettings = {
 local stages: { [string]: StageSettings } = {
 	-- Before power: only guards the deepest areas.
 	Dormant = {
-		VisitInterval = nil,
 		Pursues = false,
 		PursueSpeed = 13,
 		PatrolVisionRange = 50,
@@ -32,10 +29,9 @@ local stages: { [string]: StageSettings } = {
 		WakeProximity = 30,
 		DisturbanceInterval = nil,
 	},
-	-- Power restored: patrols more areas.
+	-- Power restored: patrols the station and chases visible intruders.
 	Aware = {
-		VisitInterval = 60,
-		Pursues = false,
+		Pursues = true,
 		PursueSpeed = 13,
 		PatrolVisionRange = 65,
 		LoseIntruderTime = 6,
@@ -45,7 +41,6 @@ local stages: { [string]: StageSettings } = {
 	},
 	-- Signal traced: actively hunts intruders.
 	Hunting = {
-		VisitInterval = 45,
 		Pursues = true,
 		PursueSpeed = 13,
 		PatrolVisionRange = 80,
@@ -56,7 +51,6 @@ local stages: { [string]: StageSettings } = {
 	},
 	-- Escape: expanded territory, relentless.
 	Hostile = {
-		VisitInterval = 28,
 		Pursues = true,
 		PursueSpeed = 15,
 		PatrolVisionRange = 100,
@@ -67,7 +61,6 @@ local stages: { [string]: StageSettings } = {
 	},
 	-- Final: entire station is its territory.
 	FinalPursuit = {
-		VisitInterval = 18,
 		Pursues = true,
 		PursueSpeed = 16.5,
 		PatrolVisionRange = 120,
@@ -80,6 +73,10 @@ local stages: { [string]: StageSettings } = {
 
 return table.freeze({
 	Enabled = true,
+	PatrolPauseSeconds = 2.5,
+	PersistentPatrolDuration = math.huge,
+	PersistentPatrolFleeDistance = 0,
+	PersistentMaxPursuitDuration = math.huge,
 
 	WalkSpeed = 9,
 	PursueSpeed = 13,
@@ -89,7 +86,7 @@ return table.freeze({
 	-- Continuous sight needed before it reacts.
 	AcquireTime = 1.2,
 	-- Pursuit only starts from within this distance.
-	PursueStartDistance = 45,
+	PursueStartDistance = 120,
 	-- Warning time before chase begins.
 	ChaseWarningTime = 2.5,
 	-- Intruder lost for this long ends pursuit (overridden per stage).

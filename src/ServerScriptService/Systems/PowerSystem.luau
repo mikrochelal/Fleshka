@@ -26,6 +26,7 @@ local WorldService = require(script.Parent.Parent.Services.WorldService)
 local FacilityLights = require(script.Parent.FacilityLights)
 local InteractionSystem = require(script.Parent.InteractionSystem)
 local WorldProps = require(script.Parent.WorldProps)
+local PowerArtController = require(script.Parent.PowerArtController)
 local AudioService = require(script.Parent.AudioService)
 local LocalizationManager = require(ReplicatedStorage.Shared.LocalizationManager)
 
@@ -81,45 +82,54 @@ local function publish()
 end
 
 local function refresh()
-	for _, panel in panels do
-		local position = table.find(engaged, panel.id)
-		local color, status
-		if powerOn then
-			color, status = COLOR_LIVE, "LIVE"
-		elseif position then
-			color, status = COLOR_ENGAGED, `ENGAGED {position}/{#panels}`
-		else
-			color, status = COLOR_OFF, "OFF"
-		end
-		panel.part.Color = color
-		panel.part.Material = if color == COLOR_OFF
-			then Enum.Material.SmoothPlastic
-			else Enum.Material.Neon
-		WorldProps.setLabel(panel.part, `{panel.name}\n{status}`, color)
-	end
+    for _, panel in panels do
+        local position = table.find(engaged, panel.id)
+        local color, status, artState
+        if powerOn then
+            color, status, artState = COLOR_LIVE, "LIVE", "Online"
+        elseif position then
+            color, status, artState = COLOR_ENGAGED, "ENGAGED " .. tostring(position) .. "/" .. tostring(#panels), "Engaged"
+        else
+            color, status, artState = COLOR_OFF, "OFF", "Off"
+        end
+        panel.part:SetAttribute("BreakerState", if powerOn then "Online" elseif position then "Engaged" else "Default")
+        panel.part.Color = color
+        panel.part.Material = if color == COLOR_OFF
+            then Enum.Material.SmoothPlastic
+            else Enum.Material.Neon
+        PowerArtController.setIndicators(panel.part, color, artState)
+        PowerArtController.setHandle(panel.part, false, position ~= nil or powerOn)
+        WorldProps.setLabel(panel.part, panel.name .. "\n" .. status, color)
+    end
 
-	local leverPart = lever and WorldProps.partOf(lever)
-	if lever and leverPart then
-		local ready = #engaged == #panels
-		local color = if powerOn then COLOR_LIVE elseif ready then COLOR_ENGAGED else COLOR_OFF
-		local status = if powerOn
-			then "ON"
-			elseif ready then "READY"
-			else `{#engaged}/{#panels} BREAKERS`
-		leverPart.Color = color
-		leverPart.Material = if color == COLOR_OFF
-			then Enum.Material.SmoothPlastic
-			else Enum.Material.Neon
-		WorldProps.setLabel(lever, `EMERGENCY POWER\n{status}`, color)
-	end
-	publish()
+    local leverPart = lever and WorldProps.partOf(lever)
+    if lever and leverPart then
+        local ready = #engaged == #panels
+        lever:SetAttribute(
+            "LeverState",
+            if powerOn then "On" elseif starting then "Restoring" elseif ready then "Ready" else "NotReady"
+        )
+        local color = if powerOn then COLOR_LIVE elseif ready then COLOR_ENGAGED else COLOR_OFF
+        local status = if powerOn
+            then "ON"
+            elseif ready then "READY"
+            else tostring(#engaged) .. "/" .. tostring(#panels) .. " BREAKERS"
+        leverPart.Color = color
+        leverPart.Material = if color == COLOR_OFF
+            then Enum.Material.SmoothPlastic
+            else Enum.Material.Neon
+        PowerArtController.setIndicators(leverPart, color, if powerOn then "Online" elseif ready then "Ready" else "Off")
+        PowerArtController.setHandle(leverPart, true, powerOn)
+        WorldProps.setLabel(lever, "EMERGENCY POWER\n" .. status, color)
+    end
+    publish()
 end
-
 local function restore(player: Player)
 	starting = true
 	log:info(`Lever thrown by {player.Name}: start-up sequence begins`)
 	if lever then
 		lever:SetAttribute("InteractEnabled", false)
+		lever:SetAttribute("LeverState", "Restoring")
 	end
 
 	local leverPart = lever and WorldProps.partOf(lever)
@@ -153,19 +163,24 @@ end
 
 -- The breaker refuses: it flashes, makes noise and stays out. Nothing else changes.
 local function reject(player: Player, panel: Panel)
-	log:info(
-		`{player.Name} threw {panel.name} out of turn ({#engaged}/{#panels} engaged); it tripped back out`
-	)
-	notify(player, "notify.power.breaker_tripped", "warning", { breakerName = panel.name })
-	AudioService.onBreakerTripped(panel.part.Position)
-	NoiseService.emit(panel.part.Position, PowerConfig.FailureNoiseRadius)
+    log:info(
+        player.Name .. " threw " .. panel.name .. " out of turn (" .. tostring(#engaged) .. "/" .. tostring(#panels) .. " engaged); it tripped back out"
+    )
+    notify(player, "notify.power.breaker_tripped", "warning", { breakerName = panel.name })
+    AudioService.onBreakerTripped(panel.part.Position)
+    NoiseService.emit(panel.part.Position, PowerConfig.FailureNoiseRadius)
 
-	panel.part.Color = COLOR_REJECT
-	panel.part.Material = Enum.Material.Neon
-	WorldProps.setLabel(panel.part, `{panel.name}\nTRIPPED`, COLOR_REJECT)
-	task.delay(0.9, refresh)
+    panel.part:SetAttribute("BreakerState", "Tripped")
+    PowerArtController.setHandle(panel.part, false, true)
+    PowerArtController.setIndicators(panel.part, COLOR_REJECT, "Tripped")
+    panel.part.Color = COLOR_REJECT
+    panel.part.Material = Enum.Material.Neon
+    WorldProps.setLabel(panel.part, panel.name .. "\nTRIPPED", COLOR_REJECT)
+    task.delay(0.28, function()
+        PowerArtController.setHandle(panel.part, false, false)
+    end)
+    task.delay(0.9, refresh)
 end
-
 local function onPanel(player: Player, _target: Instance, id: string)
 	local panel = panelById(tonumber(id) or -1)
 	if not panel or not SessionService.isPlaying() or starting then
@@ -178,6 +193,7 @@ local function onPanel(player: Player, _target: Instance, id: string)
 	elseif table.find(engaged, panel.id) then
 		notify(player, "notify.power.breaker_already_engaged", "info", { breakerName = panel.name })
 	elseif solution[#engaged + 1] == panel.id then
+        PowerArtController.setHandle(panel.part, false, true)
 		table.insert(engaged, panel.id)
 		log:info(`{player.Name} engaged {panel.name} ({#engaged}/{#panels})`)
 		AudioService.onBreakerEngaged(panel.part.Position)
@@ -201,10 +217,15 @@ local function onLever(player: Player, _target: Instance, _id: string)
 		return
 	end
 	PowerSystem.controlsUsed:Fire(player)
+	local leverPart = lever and WorldProps.partOf(lever)
 
 	if powerOn then
 		notify(player, "notify.power.already_on", "info")
 	elseif #engaged < #panels then
+        PowerArtController.setHandle(leverPart, true, true)
+        task.delay(0.28, function()
+            PowerArtController.setHandle(leverPart, true, false)
+        end)
 		log:info(`{player.Name} tried the lever with {#engaged}/{#panels} breakers engaged`)
 		notify(
 			player,
@@ -213,7 +234,8 @@ local function onLever(player: Player, _target: Instance, _id: string)
 			{ current = tostring(#engaged), total = tostring(#panels) }
 		)
 	else
-		restore(player)
+	    PowerArtController.setHandle(leverPart, true, true)
+	    restore(player)
 	end
 end
 
@@ -284,3 +306,4 @@ function PowerSystem.Start(_self: any)
 end
 
 return PowerSystem
+

@@ -65,9 +65,9 @@ local brainConfig: Brain.Config = {
 	PursueStartDistance = WardenConfig.PursueStartDistance,
 	ChaseWarningTime = WardenConfig.ChaseWarningTime,
 	LoseIntruderTime = WardenConfig.LoseIntruderTime,
-	MaxPursuitDuration = WardenConfig.MaxPursuitDuration,
-	PatrolDuration = WardenConfig.ObserveDuration,
-	PatrolFleeDistance = WardenConfig.ObserveFleeDistance,
+	MaxPursuitDuration = WardenConfig.PersistentMaxPursuitDuration,
+	PatrolDuration = WardenConfig.PersistentPatrolDuration,
+	PatrolFleeDistance = WardenConfig.PersistentPatrolFleeDistance,
 	SearchDuration = WardenConfig.SearchDuration,
 	InvestigateTimeout = WardenConfig.InvestigateTimeout,
 	FadeTime = WardenConfig.FadeTime,
@@ -77,32 +77,25 @@ local brainConfig: Brain.Config = {
 
 local brain = Brain.new(brainConfig)
 local model: Model = Body.build()
--- Warden is ~7.2 studs tall (EYE_HEIGHT = 6.8 + head), ~2.2 wide at shoulders
--- Agent height must be >= actual height to avoid ceiling penetration
--- Agent radius must cover the widest point
-local WARDEN_AGENT = {
-	AgentRadius = 1.5,
-	AgentHeight = 7.5,
-	AgentCanJump = false,
-	WaypointSpacing = 6,
-}
-local WARDEN_SENSOR_HEIGHT = 7
-local nav = Navigator.new(Vector3.zero, WARDEN_AGENT, WARDEN_SENSOR_HEIGHT)
+local nav = Navigator.new(Vector3.zero)
 local escalation = Escalation.new()
 local settings: WardenConfig.StageSettings = WardenConfig.Stages.Dormant
 
 local running = true
-local lastEncounter = os.clock()
-local lastFailureLog = 0
-
 local pendingNoise: Vector3? = nil
-local appearPoint: Vector3? = nil
 local target: Player? = nil
 local lastKnown: Vector3? = nil
 local searchQueue: { Vector3 } = {}
 local closeTime = 0
 local nextRepath = 0
 local thinkTimer = 0
+local patrolPoints: { Vector3 } = {}
+local lastPatrolPoint = 0
+local nextPatrolAt = 0
+local nextPatrolStartRetry = 0
+local scriptedDestination: Vector3? = nil
+local scriptedHoldDuration = 0
+local scriptedHoldUntil: number? = nil
 
 -- Footstep sound timers
 local footstepTimer = 0
@@ -121,31 +114,119 @@ local function place()
 	model:PivotTo(CFrame.lookAt(nav.position, nav.position + nav.facing))
 end
 
-local function appearAt(point: Vector3)
+local function chooseStartPoint(): Vector3?
+	patrolPoints = Senses.vantagePoints()
+	if #patrolPoints == 0 then
+		return nil
+	end
+
+	local living = Senses.livingPlayers()
+	local bestPoint = patrolPoints[1]
+	local bestScore = -math.huge
+	local foundSafePoint = false
+	for index, point in patrolPoints do
+		local score = if #living == 0
+			then (if Senses.inRestrictedZone(point) then 1000 else 0) - index
+			else math.huge
+		local safe = true
+		for _, entry in living do
+			local distance = (entry.root.Position - point).Magnitude
+			local head = entry.root.Position + Vector3.new(0, 1.5, 0)
+			local chest = point + Vector3.new(0, 4, 0)
+			if distance < WardenConfig.MinAppearDistance or Senses.clearLine(head, chest, nil) then
+				safe = false
+				break
+			end
+			score = math.min(score, distance)
+		end
+		if safe and score > bestScore then
+			bestPoint = point
+			bestScore = score
+			foundSafePoint = true
+		end
+	end
+	return if foundSafePoint then bestPoint else nil
+end
+
+local function startPersistentPatrol(): boolean
+	if model:IsDescendantOf(game) then
+		return true
+	end
+	local point = chooseStartPoint()
+	if not point then
+		log:info("Patrol waiting: no authored point is safely out of the players' sight")
+		return false
+	end
+
 	nav = Navigator.new(point)
+	for index, candidate in patrolPoints do
+		if (candidate - point).Magnitude < 0.1 then
+			lastPatrolPoint = index
+			break
+		end
+	end
 	Body.setTransparency(model, 0)
 	place()
 	model.Parent = WorldService.runtimeFolder()
-	-- Start animation
+	Brain.stage(
+		brain,
+		WardenConfig.PersistentPatrolDuration,
+		WardenConfig.PersistentPatrolFleeDistance
+	)
 	AnimationController.start(model, "Warden")
 	AnimationController.setState(model, "Idle")
-	log:info(`Spawn successful: {roomAt(point)}`)
+	nextPatrolAt = os.clock() + 1
+	log:info(`Persistent patrol started in {roomAt(point)}`)
+	return true
 end
 
-local function hide()
-	-- Stop animation
-	AnimationController.stop(model)
-	AudioService.onWardenDisappear(nav.position)
-	model.Parent = nil
-	Navigator.stop(nav)
-	target = nil
-	lastKnown = nil
-	appearPoint = nil
-	lastEncounter = os.clock()
+local function walkTo(point: Vector3): boolean
+	return Navigator.goTo(nav, Senses.ground(point), { model })
 end
 
-local function walkTo(point: Vector3)
-	Navigator.goTo(nav, Senses.ground(point), { model })
+local function choosePatrolIndex(): number?
+	local bestIndex: number? = nil
+	local bestDistance = math.huge
+	for index, point in patrolPoints do
+		if #patrolPoints > 1 and index == lastPatrolPoint then
+			continue
+		end
+		local distance = (point - nav.position).Magnitude
+		if distance < bestDistance then
+			bestDistance = distance
+			bestIndex = index
+		end
+	end
+	return bestIndex
+end
+
+local function updatePatrolRoute()
+	if scriptedDestination then
+		if nav.failed then
+			log:warn(`Scripted patrol route failed near {roomAt(scriptedDestination)}`)
+			scriptedDestination = nil
+			scriptedHoldUntil = nil
+		elseif not nav.hasRoute then
+			if not scriptedHoldUntil then
+				scriptedHoldUntil = os.clock() + scriptedHoldDuration
+			elseif os.clock() >= scriptedHoldUntil then
+				scriptedDestination = nil
+				scriptedHoldUntil = nil
+				nextPatrolAt = 0
+			end
+		end
+		return
+	end
+
+	if nav.hasRoute or os.clock() < nextPatrolAt then
+		return
+	end
+	local index = choosePatrolIndex()
+	local point = index and patrolPoints[index]
+	if point and walkTo(point) then
+		lastPatrolPoint = index :: number
+		nextPatrolAt = os.clock() + WardenConfig.PatrolPauseSeconds
+	end
 end
 
 local function setDread(player: Player, value: number)
@@ -206,20 +287,19 @@ local function catch(player: Player)
 end
 
 local function onEnter(state: Brain.State, previous: Brain.State, seen: Senses.Seen?)
+	if state ~= "Patrolling" then
+		scriptedDestination = nil
+		scriptedHoldUntil = nil
+	end
 	log:info(`State: {previous} -> {state}`)
 
-	if previous == "Dormant" then
-		appearAt(appearPoint or nav.position)
-		AudioService.onDistantMetal(nav.position)
-		Body.pulseGlow(model, 2)
-	end
-
 	-- Map brain states to animation states
-	if state == "Dormant" then
-		hide()
-	elseif state == "Patrolling" then
+	if state == "Patrolling" then
 		Navigator.stop(nav)
-		AnimationController.setState(model, "Patrolling")
+		target = nil
+		closeTime = 0
+		nextPatrolAt = os.clock() + WardenConfig.PatrolPauseSeconds
+		AnimationController.setState(model, "Idle")
 	elseif state == "Investigating" then
 		walkTo(lastKnown or nav.position)
 		AnimationController.setState(model, "Walking", lastKnown)
@@ -237,31 +317,13 @@ local function onEnter(state: Brain.State, previous: Brain.State, seen: Senses.S
 			notifyPlayer(seen.player, "warning.warden_detected", "warning")
 		end
 		NetService.fireAll("Effect", "Interference", WardenConfig.ChaseWarningTime)
-		AudioService.onCopyAlert(nav.position)
+		AudioService.onWardenAlert(nav.position)
 		local room = WorldService.zoneAt(nav.position + Vector3.new(0, 3, 0))
 		if room then
 			FacilityLights.flickerRooms({ room }, WardenConfig.ChaseWarningTime)
 		end
 		AnimationController.setState(model, "Running", lastKnown)
-	elseif state == "Disappearing" then
-		AnimationController.setState(model, "Disappearing")
 	end
-end
-
-local function requestAppearance(interest: Vector3, reason: string): Vector3?
-	local point = Senses.pickAppearPoint(interest)
-	local now = os.clock()
-	if point then
-		log:info(`Spawn requested ({reason}) near {roomAt(interest)}`)
-	elseif now - lastFailureLog >= FAILURE_LOG_INTERVAL then
-		lastFailureLog = now
-		log:info(
-			`Spawn failed: {reason} near {roomAt(interest)}, but no observation point is both `
-				.. `out of sight and at least {WardenConfig.MinAppearDistance} studs from every player. `
-				.. "It will keep trying."
-		)
-	end
-	return point
 end
 
 local function think(dt: number)
@@ -271,6 +333,15 @@ local function think(dt: number)
 		living = Senses.livingPlayers()
 	end
 	local present = brain.state ~= "Dormant"
+	if
+		not present
+		and playing
+		and Escalation.stage(escalation) ~= "Dormant"
+		and os.clock() >= nextPatrolStartRetry
+	then
+		nextPatrolStartRetry = os.clock() + 5
+		present = startPersistentPatrol()
+	end
 
 	-- Vision: keep the current target if it is still seen, otherwise the closest intruder.
 	local seen: Senses.Seen? = nil
@@ -282,6 +353,10 @@ local function think(dt: number)
 				settings.PatrolVisionRange / WardenConfig.PatrolVisionDistance
 			)
 		do
+			-- Once the Warden is allowed to hunt, visible players are valid targets anywhere.
+			if settings.Pursues then
+				candidate.inRestrictedZone = true
+			end
 			if candidate.player == target then
 				seen = candidate
 				break
@@ -300,16 +375,6 @@ local function think(dt: number)
 		end
 	end
 
-	local nearest = math.huge
-	local nearestPosition: Vector3? = nil
-	for _, entry in living do
-		local distance = (entry.root.Position - nav.position).Magnitude
-		if distance < nearest then
-			nearest = distance
-			nearestPosition = entry.root.Position
-		end
-	end
-
 	-- Sound from NoiseService.
 	local noise = pendingNoise
 	pendingNoise = nil
@@ -318,21 +383,7 @@ local function think(dt: number)
 		lastKnown = noise
 	end
 
-	-- Coming out needs a fair place to appear.
-	local interval = settings.VisitInterval
-	local wake = interval ~= nil and os.clock() - lastEncounter >= interval
-	if not present then
-		appearPoint = nil
-		local interest = noise or nearestPosition
-		if interest and (sawIntruder or wake) and brain.cooldown <= 0 and #living > 0 then
-			appearPoint = requestAppearance(
-				interest,
-				if sawIntruder then "it detected an intruder" else "a patrol"
-			)
-		end
-	end
-
-	-- Catching: the target has to stay within reach, in view, in restricted zone, for a moment.
+	-- Catching: the target has to stay within reach and in view for a moment.
 	local caught = false
 	if
 		brain.state == "Pursuing"
@@ -352,19 +403,36 @@ local function think(dt: number)
 
 	local previous: Brain.State = brain.state
 	local state: Brain.State = Brain.update(brain, dt, {
-		playersPresent = #living > 0,
-		canAppear = appearPoint ~= nil,
+		playersPresent = #living > 0 or present,
+		canAppear = false,
 		sawIntruder = sawIntruder,
-		wakeRequested = wake,
+		wakeRequested = false,
 		seesTarget = seen ~= nil,
 		targetDistance = if seen then seen.distance else math.huge,
 		inRestrictedZone = if seen then seen.inRestrictedZone else false,
-		nearestDistance = nearest,
+		nearestDistance = math.huge,
 		arrived = Navigator.hasArrived(nav),
 		pathFailed = nav.failed,
 		pursuitArmed = settings.Pursues,
 		caught = caught,
 	})
+	if state == "Disappearing" then
+		-- The legacy brain may request a fade after a long chase or a caught player.
+		-- Keep the same in-world model and resume the authored patrol instead.
+		Brain.stage(
+			brain,
+			WardenConfig.PersistentPatrolDuration,
+			WardenConfig.PersistentPatrolFleeDistance
+		)
+		state = brain.state
+		target = nil
+		lastKnown = nil
+		Navigator.stop(nav)
+		scriptedDestination = nil
+		scriptedHoldUntil = nil
+		nextPatrolAt = os.clock() + WardenConfig.PatrolPauseSeconds
+		log:info("Pursuit ended; returning to patrol without despawning")
+	end
 	if state ~= previous then
 		onEnter(state, previous, seen)
 	end
@@ -379,11 +447,12 @@ local function think(dt: number)
 			nextRepath = now + REPATH_INTERVAL
 			walkTo(lastKnown)
 		end
-	elseif state == "Patrolling" and nearestPosition then
-		Navigator.face(nav, nearestPosition)
-		Body.pulseGlow(model, 0.5)
-	elseif state == "Disappearing" then
-		Body.setTransparency(model, math.clamp(brain.stateTime / WardenConfig.FadeTime, 0, 1))
+	elseif state == "Patrolling" then
+		if seen then
+			Navigator.face(nav, seen.root.Position)
+			AnimationController.setLookTarget(model, seen.root.Position)
+		end
+		updatePatrolRoute()
 	end
 
 	updateDread()
@@ -415,12 +484,17 @@ local function move(dt: number)
 			AudioService.onWardenArmorClank(nav.position)
 		end
 	elseif state == "Patrolling" then
-		AnimationController.setState(model, "Patrolling")
-		footstepTimer += dt
-		if footstepTimer >= FOOTSTEP_INTERVAL_WALK then
-			footstepTimer = 0
-			AudioService.onWardenPatrol(nav.position)
-			AudioService.onWardenArmorClank(nav.position)
+		Navigator.step(nav, dt, WardenConfig.WalkSpeed)
+		if nav.hasRoute then
+			AnimationController.setState(model, "Walking")
+			footstepTimer += dt
+			if footstepTimer >= FOOTSTEP_INTERVAL_WALK then
+				footstepTimer = 0
+				AudioService.onWardenPatrol(nav.position)
+				AudioService.onWardenArmorClank(nav.position)
+			end
+		else
+			AnimationController.setState(model, "Idle")
 		end
 	end
 	place()
@@ -443,9 +517,8 @@ function WardenAI.setStage(stage: string)
 	ReplicatedStorage:SetAttribute(GameState.COPY_STAGE_ATTRIBUTE, current)
 
 	Brain.clearCooldown(brain)
-	local interval = settings.VisitInterval
-	if interval then
-		lastEncounter = os.clock() - interval * 0.6
+	if brain.state == "Dormant" then
+		startPersistentPatrol()
 	end
 end
 
@@ -461,20 +534,41 @@ function WardenAI.shutdown()
 	running = false
 end
 
-function WardenAI.stageSighting(position: Vector3, seconds: number, fleeDistance: number): boolean
-	log:info(`Spawn requested (scripted sighting) in {roomAt(position)}`)
+function WardenAI.stageSighting(position: Vector3, seconds: number, _fleeDistance: number): boolean
+	log:info(`Scripted patrol route requested toward {roomAt(position)}`)
 	if not WardenConfig.Enabled then
-		log:info("Spawn failed: WardenConfig.Enabled is false")
+		log:info("Patrol route refused: WardenConfig.Enabled is false")
 		return false
-	elseif brain.state ~= "Dormant" then
-		log:info(`Spawn failed: it is already in the world ({brain.state})`)
+	elseif brain.state == "Dormant" or not model:IsDescendantOf(game) then
+		log:info("Patrol route refused: the Warden has not entered the station yet")
+		return false
+	elseif brain.state == "Pursuing" then
+		log:info("Patrol route deferred while the Warden is pursuing a player")
 		return false
 	end
-	appearAt(Senses.ground(position))
-	Brain.stage(brain, seconds, fleeDistance)
-	log:info("State: Dormant -> Patrolling (scripted sighting)")
-	AudioService.onDistantMetal(position)
+
+	local destination = Senses.ground(position)
+	Brain.stage(
+		brain,
+		WardenConfig.PersistentPatrolDuration,
+		WardenConfig.PersistentPatrolFleeDistance
+	)
+	Navigator.stop(nav)
+	target = nil
+	lastKnown = nil
+	scriptedDestination = destination
+	scriptedHoldDuration = math.max(seconds, 0)
+	scriptedHoldUntil = nil
+	local routeStarted = walkTo(destination)
+	if not routeStarted then
+		scriptedDestination = nil
+		log:warn(`Scripted patrol route could not reach {roomAt(destination)}`)
+		return false
+	end
+	AnimationController.setState(model, "Walking", destination)
+	AudioService.onDistantMetal(nav.position)
 	Body.pulseGlow(model, 2)
+	log:info(`Warden walking toward scripted sighting in {roomAt(destination)}`)
 	return true
 end
 
@@ -483,6 +577,7 @@ function WardenAI.getState(): Brain.State
 end
 
 function WardenAI.Start(_self: any)
+	log:info(`Body art source: {model:GetAttribute("ArtSource") or "CodeFallback"}`)
 	ReplicatedStorage:SetAttribute(GameState.COPY_STAGE_ATTRIBUTE, Escalation.stage(escalation))
 
 	NoiseService.heard:Connect(function(position: Vector3, radius: number)
@@ -495,16 +590,15 @@ function WardenAI.Start(_self: any)
 	end)
 
 	WorldService.onReady(function()
-		local points = #Senses.vantagePoints()
+		patrolPoints = Senses.vantagePoints()
+		local points = #patrolPoints
 		if points == 0 then
 			log:warn(
-				"Spawn failed: the map has no TLS_CopyVantage markers, so it has nowhere to appear. "
+				"Patrol unavailable: the map has no TLS_CopyVantage markers for navigation. "
 					.. "Regenerate the map (docs/MAP_GENERATOR.md)."
 			)
 		else
-			log:info(
-				`AI initialized: {points} observation points, stage {Escalation.stage(escalation)}`
-			)
+			log:info(`AI initialized: {points} patrol points, stage {Escalation.stage(escalation)}`)
 		end
 	end)
 

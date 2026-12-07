@@ -11,6 +11,8 @@ local LocalizationManager = require(ReplicatedStorage.Shared.LocalizationManager
 export type Context = {
 	-- The breaker start-up order for this session, one line per step.
 	breakerSteps: { string },
+	archiveCode: string,
+	player: Player,
 }
 
 export type Document = {
@@ -112,6 +114,18 @@ local documents: { [string]: Document } = {
 		title = "document.backup_tape.title",
 		date = "document.backup_tape.date",
 		body = "document.backup_tape.body",
+	},
+
+	ArchiveCodeNote = {
+		title = "document.archive_code_note.title",
+		date = "document.archive_code_note.date",
+		body = function(context: Context): string
+			return LocalizationManager.translate(
+				"document.archive_code_note.body",
+				{ code = context.archiveCode },
+				context.player
+			)
+		end,
 	},
 
 	OperatorLog = {

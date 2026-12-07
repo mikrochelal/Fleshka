@@ -25,9 +25,29 @@ return table.freeze({
 	LockedColor = Color3.fromRGB(140, 44, 44),
 	UnlockedColor = Color3.fromRGB(96, 102, 108),
 
-	-- Doors (by `DoorId`) that unlock when an objective is completed. Temporary: it keeps the
-	-- mission passable until the security-code puzzle exists and unlocks them itself.
+	-- Doors forced locked for this server session, including on older generated maps.
+	LockedAtStart = table.freeze({
+		Door_A_AccessControl_H_CargoCorridor = true,
+		Door_D_Antechamber_D_CommCenter = true,
+		Door_F_DocumentArchive_F_RestrictedArchive = true,
+		Door_F_RestrictedArchive_F_DeepArchive = true,
+		Door_F_TapeStorage_F_DeepArchive = true,
+		Door_G_GeneratorHall_G_PipeTunnel = true,
+		Door_G_PipeTunnel_H_CargoCorridor = true,
+		Door_H_Checkpoint_H_ObservationChamber = true,
+	}),
+
+	-- Doors (by `DoorId`) that unlock when an objective is completed.
 	UnlockedByObjective = table.freeze({
-		TraceSignal = table.freeze({ "Door_D_Antechamber_D_CommCenter" }),
+		RestoreSystems = table.freeze({ "Door_D_Antechamber_D_CommCenter" }),
+		UnlockAccessControl = table.freeze({ "Door_A_AccessControl_H_CargoCorridor" }),
+		CheckVentilation = table.freeze({ "Door_G_GeneratorHall_G_PipeTunnel" }),
+		EngageTransformerBreaker = table.freeze({ "Door_G_PipeTunnel_H_CargoCorridor" }),
+		TraceSignal = table.freeze({ "Door_H_Checkpoint_H_ObservationChamber" }),
 	} :: { [string]: { string } }),
+
+	-- Doors that should visibly open as soon as their objective unlocks them.
+	OpenOnUnlock = table.freeze({
+		UnlockAccessControl = table.freeze({ Door_A_AccessControl_H_CargoCorridor = true }),
+	} :: { [string]: { [string]: boolean } }),
 })

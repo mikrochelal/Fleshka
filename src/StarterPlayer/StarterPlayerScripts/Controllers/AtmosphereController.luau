@@ -26,7 +26,8 @@ local currentAreaId: string? = nil
 local currentProfile: any = nil
 local transitionTween: Tween? = nil
 local effectEmitters: { [string]: { ParticleEmitter } } = {}
-local flickerConnections: { RBXScriptConnection } = {}
+local flickerGeneration = 0
+local flickerTween: Tween? = nil
 local machineryConnection: RBXScriptConnection? = nil
 
 -- Lighting instances (created once, updated per area)
@@ -228,45 +229,59 @@ local function applyFogEffect(config: any)
 end
 
 -- Light flicker effect
+local function cancelFlickerEffect()
+	flickerGeneration += 1
+	if flickerTween then
+		flickerTween:Cancel()
+		flickerTween = nil
+	end
+end
+
 local function startFlickerEffect(config: any)
 	if not config.Enabled then
 		return
 	end
 
-	-- Create a flicker loop for emergency lights
-	local function flickerLoop()
-		while true do
+	local generation = flickerGeneration
+	task.spawn(function()
+		while generation == flickerGeneration and currentProfile do
 			task.wait(math.random(config.MinInterval, config.MaxInterval))
-
-			if not currentProfile then
+			if generation ~= flickerGeneration or not currentProfile then
 				break
 			end
 
-			-- Briefly reduce ambient light
 			local originalAmbient = Lighting.Ambient
 			local flickerColor = Color3.new(
 				originalAmbient.R * config.IntensityMultiplier,
 				originalAmbient.G * config.IntensityMultiplier,
 				originalAmbient.B * config.IntensityMultiplier
 			)
-
 			local tweenInfo =
 				TweenInfo.new(config.Duration, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)
+
 			local downTween = TweenService:Create(Lighting, tweenInfo, { Ambient = flickerColor })
+			flickerTween = downTween
 			downTween:Play()
-			downTween.Completed:Wait()
+			local downResult = downTween.Completed:Wait()
+			if flickerTween == downTween then
+				flickerTween = nil
+			end
+			if generation ~= flickerGeneration or downResult ~= Enum.PlaybackState.Completed then
+				break
+			end
 
 			local upTween = TweenService:Create(Lighting, tweenInfo, { Ambient = originalAmbient })
+			flickerTween = upTween
 			upTween:Play()
+			local upResult = upTween.Completed:Wait()
+			if flickerTween == upTween then
+				flickerTween = nil
+			end
+			if generation ~= flickerGeneration or upResult ~= Enum.PlaybackState.Completed then
+				break
+			end
 		end
-	end
-
-	local conn = RunService.Heartbeat:Connect(function()
-		-- This runs once to start the loop
-		conn:Disconnect()
-		task.spawn(flickerLoop)
 	end)
-	table.insert(flickerConnections, conn)
 end
 
 -- Machinery vibration/subtle screen shake
@@ -313,10 +328,7 @@ local function updateEnvironmentalEffects(areaId: string?)
 	effectEmitters = {}
 
 	-- Clean up flicker connections
-	for _, conn in flickerConnections do
-		conn:Disconnect()
-	end
-	flickerConnections = {}
+	cancelFlickerEffect()
 
 	-- Clean up machinery
 	if machineryConnection then

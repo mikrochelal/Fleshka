@@ -80,8 +80,10 @@ local WorldService = require(script.Parent.Parent.Services.WorldService)
 local CopyAI = require(script.Parent.CopyAI)
 local HorrorDirector = require(script.Parent.HorrorDirector)
 local InteractionSystem = require(script.Parent.InteractionSystem)
+local DoorSystem = require(script.Parent.DoorSystem)
 local PowerSystem = require(script.Parent.PowerSystem)
 local RadioSystem = require(script.Parent.RadioSystem)
+local SecurityPuzzle = require(script.Parent.SecurityPuzzle)
 local WorldProps = require(script.Parent.WorldProps)
 local AudioService = require(script.Parent.AudioService)
 local DocumentSystem = require(script.Parent.DocumentSystem)
@@ -148,8 +150,7 @@ local function reconcile()
 	end
 end
 
--- Records a milestone. Only marks the specific objective as reached.
--- Prerequisites are enforced by the ObjectiveConfig order and reconcile() logic.
+-- Records a milestone. Prerequisites are enforced by the ObjectiveConfig order and reconcile().
 local function reach(id: string)
 	reached[id] = true
 	reconcile()
@@ -263,20 +264,23 @@ local function onConsole(player: Player, target: Instance, _id: string)
 	end
 end
 
-local function finish()
+local function finish(origin: Vector3?)
 	finishing = true
-	log:info("Escape sequence begins")
+	log:info("Freight elevator extraction begins")
 	reach("Escape")
 	ReplicatedStorage:SetAttribute(GameState.DURATION_ATTRIBUTE, math.floor(os.clock() - startedAt))
 	CopyAI.shutdown()
 	SessionService.setPhase(GameState.Phase.Finale)
-	notifyAll("notify.elevator_doors_close", "info")
+	notifyAll("notify.freight_elevator_close", "info")
 
-	local panel = WorldProps.get("ElevatorPanel")
-	local part = panel and WorldProps.partOf(panel)
-	local elevatorPos = if part then part.Position else nil
-	AudioService.onFinalSignal(elevatorPos or Vector3.zero)
-	RadioSystem.play(Transmissions.FinalWords, elevatorPos, nil)
+	local finalPosition = origin
+	if not finalPosition then
+		local platform = WorldProps.get("FreightPlatform_FreightElevator")
+		local part = platform and WorldProps.partOf(platform)
+		finalPosition = if part then part.Position else Vector3.zero
+	end
+	AudioService.onFinalSignal(finalPosition)
+	RadioSystem.play(Transmissions.FinalWords, finalPosition, nil)
 	SessionService.setPhase(GameState.Phase.Ending)
 	log:info("Mission complete")
 end
@@ -286,7 +290,7 @@ local function onElevator(player: Player, _target: Instance, _id: string)
 		return
 	end
 	if ObjectiveService.isActive("Escape") then
-		finish()
+		notify(player, "notify.use_freight_elevator", "info")
 	else
 		notify(player, "notify.interaction_blocked", "info")
 	end
@@ -345,6 +349,17 @@ end
 
 local function onAccessTerminal(player: Player, target: Instance, _id: string)
 	if not SessionService.isPlaying() then
+		return
+	end
+	if ObjectiveService.isCompleted("UnlockAccessControl") then
+		local doorId = "Door_A_AccessControl_H_CargoCorridor"
+		if DoorSystem.hasDoor(doorId) then
+			DoorSystem.unlockAndOpen(doorId)
+		end
+		notify(player, "notify.door_unlocked", "info")
+		return
+	elseif not ObjectiveService.isActive("UnlockAccessControl") then
+		notify(player, "notify.interaction_blocked", "info")
 		return
 	end
 	local part = WorldProps.partOf(target)
@@ -584,28 +599,6 @@ local function onFileCabinets(player: Player, _target: Instance, _id: string)
 	reach("CheckPersonnelRecords")
 end
 
-local function onArchiveTerminal(player: Player, target: Instance, _id: string)
-	if not SessionService.isPlaying() then
-		return
-	end
-	if not PowerSystem.isOn() then
-		notify(player, "notify.interaction_requires_power", "info")
-		return
-	end
-	if ObjectiveService.isCompleted("AccessRestrictedArchive") then
-		notify(player, "notify.interaction_blocked", "info")
-		return
-	end
-	local part = WorldProps.partOf(target)
-	if part then
-		part.Color = COLOR_ONLINE
-		WorldProps.setLabel(target, "RESTRICTED\nACCESS GRANTED", COLOR_ONLINE)
-		AudioService.onBreakerEngaged(part.Position)
-	end
-	notifyAll("notify.archive_unlocked", "info")
-	reach("AccessRestrictedArchive")
-end
-
 -- NEW: Archives Expansion
 local function onSecurityTerminal(player: Player, target: Instance, _id: string)
 	if not SessionService.isPlaying() then
@@ -733,11 +726,16 @@ local function onTransformerBreaker(player: Player, target: Instance, _id: strin
 end
 
 -- H. Freight / Containment
-local function onFreightPlatform(player: Player, _target: Instance, _id: string)
-	if not SessionService.isPlaying() then
+local function onFreightPlatform(player: Player, target: Instance, _id: string)
+	if finishing or not SessionService.isPlaying() then
 		return
 	end
-	reach("CheckFreightElevator")
+	if ObjectiveService.isActive("Escape") then
+		local part = WorldProps.partOf(target)
+		finish(if part then part.Position else nil)
+	else
+		reach("CheckFreightElevator")
+	end
 end
 
 local function onObservationWindow(player: Player, _target: Instance, _id: string)
@@ -980,7 +978,6 @@ function SliceDirector.Start(_self: any)
 	InteractionSystem.registerKind("AnesthesiaMachine", onAnesthesiaMachine)
 
 	-- F. Archives
-	InteractionSystem.registerKind("ArchiveTerminal", onArchiveTerminal)
 	InteractionSystem.registerKind("FileCabinets", onFileCabinets)
 
 	-- Archives Expansion
@@ -1053,6 +1050,9 @@ function SliceDirector.Start(_self: any)
 		reach("InvestigateRadio")
 		HorrorDirector.armCopySighting()
 	end)
+	SecurityPuzzle.solved:Connect(function(_player: Player)
+		reach("AccessRestrictedArchive")
+	end)
 
 	-- Listen for document opens to complete document-based objectives
 	DocumentSystem.opened:Connect(function(player: Player, documentId: string)
@@ -1074,6 +1074,7 @@ function SliceDirector.Start(_self: any)
 			ClassifiedDoc_DeepArchive = "AccessDeepArchive",
 			BackupTape_ServerBackup = "RecoverServerBackup",
 			OperatorLog = "CheckOperatorOffice",
+			ArchiveCodeNote = "FindArchiveCode",
 		}
 		local objectiveId = docToObjective[documentId]
 		if objectiveId then

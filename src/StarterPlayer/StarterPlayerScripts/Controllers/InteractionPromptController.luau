@@ -6,7 +6,6 @@
 local CollectionService = game:GetService("CollectionService")
 local TweenService = game:GetService("TweenService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
-local RunService = game:GetService("RunService")
 local UserInputService = game:GetService("UserInputService")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
@@ -24,9 +23,12 @@ local InteractionPromptController = {}
 
 -- Tracked interactable objects with enhanced visual state
 type TrackedPrompt = {
-	model: Model,
+	model: Instance,
+	anchor: BasePart,
 	kind: string,
 	id: string,
+	connections: { RBXScriptConnection },
+	baseOffsetY: number,
 	-- UI elements
 	billboard: BillboardGui?,
 	label: TextLabel?,
@@ -41,7 +43,7 @@ type TrackedPrompt = {
 	pulseTween: Tween?,
 }
 
-local tracked: { [Model]: TrackedPrompt } = {}
+local tracked: { [Instance]: TrackedPrompt } = {}
 
 -- Kind-specific state configurations
 local KIND_STATE_CONFIG = {
@@ -75,7 +77,15 @@ local KIND_STATE_CONFIG = {
 	Breaker = {
 		Default = { text = "Toggle Breaker", color = Theme.Color.Text, icon = "rbxassetid://0" },
 		Engaged = { text = "Breaker Engaged", color = Theme.Color.Accent, icon = "rbxassetid://0" },
+		Online = { text = "Power restored", color = Theme.Color.Accent, icon = "rbxassetid://0" },
 		Tripped = { text = "Breaker Tripped", color = Theme.Color.Warning, icon = "rbxassetid://0" },
+	},
+	MainLever = {
+		Default = { text = "Throw the main lever", color = Theme.Color.Text, icon = "rbxassetid://0" },
+		NotReady = { text = "Engage the breakers first", color = Theme.Color.Warning, icon = "rbxassetid://0" },
+		Ready = { text = "Pull to restore power", color = Theme.Color.Accent, icon = "rbxassetid://0" },
+		Restoring = { text = "Restoring power...", color = Theme.Color.Accent, icon = "rbxassetid://0" },
+		On = { text = "Power restored", color = Theme.Color.Accent, icon = "rbxassetid://0" },
 	},
 	Keypad = {
 		Default = { text = "Enter Code", color = Theme.Color.Text, icon = "rbxassetid://0" },
@@ -101,18 +111,33 @@ local KIND_STATE_CONFIG = {
 	},
 }
 
--- Creates the billboard UI for an interactable
-local function createBillboard(model: Model, kind: string): TrackedPrompt
-	local primary = model.PrimaryPart or model:FindFirstChildWhichIsA("BasePart", true)
+local function isTrackable(target: Instance): boolean
+	return target:IsA("Model") or target:IsA("BasePart")
+end
+
+local function anchorPart(target: Instance): BasePart?
+	if target:IsA("BasePart") then
+		return target
+	end
+	if target:IsA("Model") then
+		return target.PrimaryPart or target:FindFirstChildWhichIsA("BasePart", true)
+	end
+	return nil
+end
+
+-- Creates the billboard UI for an interactable.
+local function createBillboard(target: Instance, kind: string): TrackedPrompt?
+	local primary = anchorPart(target)
 	if not primary then
-		return {} :: TrackedPrompt
+		return nil
 	end
 
+	local offsetY = math.max(1.35, math.min(3.2, primary.Size.Y * 0.5 + 0.9))
 	local billboard = Instance.new("BillboardGui")
 	billboard.Name = "TLS_InteractionPrompt"
 	billboard.Adornee = primary
 	billboard.Size = UDim2.fromOffset(280, 70)
-	billboard.StudsOffset = Vector3.new(0, 5, 3)
+	billboard.StudsOffset = Vector3.new(0, offsetY, 0)
 	billboard.AlwaysOnTop = true
 	billboard.MaxDistance = 15
 	billboard.LightInfluence = 0
@@ -129,7 +154,7 @@ local function createBillboard(model: Model, kind: string): TrackedPrompt
 	Theme.corner(frame, 8)
 	Theme.border(frame, Theme.Color.Accent, 0.6)
 
-	local layout = Theme.make("UIListLayout", {
+	Theme.make("UIListLayout", {
 		FillDirection = Enum.FillDirection.Horizontal,
 		HorizontalAlignment = Enum.HorizontalAlignment.Center,
 		VerticalAlignment = Enum.VerticalAlignment.Center,
@@ -158,9 +183,12 @@ local function createBillboard(model: Model, kind: string): TrackedPrompt
 	}, frame)
 
 	return {
-		model = model,
+		model = target,
+		anchor = primary,
 		kind = kind,
-		id = model:GetAttribute("Id") or "",
+		id = tostring(target:GetAttribute("Id") or ""),
+		connections = {},
+		baseOffsetY = offsetY,
 		billboard = billboard,
 		label = label,
 		icon = icon,
@@ -171,8 +199,8 @@ local function createBillboard(model: Model, kind: string): TrackedPrompt
 	}
 end
 
--- Gets the current state key for a model based on its attributes
-local function getCurrentState(model: Model, kind: string): string
+-- Gets the current state key for an interactable based on its attributes
+local function getCurrentState(model: Instance, kind: string): string
 	if kind == "Door" then
 		if model:GetAttribute("Sealed") == true then
 			return "Sealed"
@@ -213,6 +241,12 @@ local function getCurrentState(model: Model, kind: string): string
 			return "Active"
 		end
 		return "Default"
+	elseif kind == "MainLever" then
+		local state = model:GetAttribute("LeverState")
+		if state == "On" or state == "Ready" or state == "Restoring" or state == "NotReady" then
+			return state
+		end
+		return "Default"
 	elseif kind:find("Breaker") then
 		local state = model:GetAttribute("BreakerState")
 		if state == "Engaged" then
@@ -220,6 +254,9 @@ local function getCurrentState(model: Model, kind: string): string
 		end
 		if state == "Tripped" then
 			return "Tripped"
+		end
+		if state == "Online" then
+			return "Online"
 		end
 		return "Default"
 	elseif kind == "Keypad" then
@@ -261,6 +298,9 @@ end
 -- Gets the config for the current state
 local function getStateConfig(kind: string, state: string)
 	local kindConfig = KIND_STATE_CONFIG[kind]
+	if not kindConfig and kind:find("Breaker") then
+		kindConfig = KIND_STATE_CONFIG.Breaker
+	end
 	if not kindConfig then
 		return { text = "Interact", color = Theme.Color.Text, icon = "" }
 	end
@@ -276,13 +316,15 @@ local function updatePrompt(data: TrackedPrompt)
 	end
 
 	local enabled = data.model:GetAttribute("InteractEnabled") ~= false
-	local actionText = data.model:GetAttribute("ActionText")
-	local objectText = data.model:GetAttribute("ObjectText")
+	local actionValue = data.model:GetAttribute("ActionText")
+	local objectValue = data.model:GetAttribute("ObjectText")
+	local actionText = if type(actionValue) == "string" then actionValue else nil
+	local objectText = if type(objectValue) == "string" then objectValue else nil
 	local state = getCurrentState(data.model, data.kind)
 	local config = getStateConfig(data.kind, state)
 
-	-- Use server-provided text if available, otherwise use state config
-	local displayText = actionText or config.text
+	-- State text takes over once the object changes state; default actions can be localized by the server.
+	local displayText = if state == "Default" then actionText or config.text else config.text
 	if objectText and #objectText > 0 then
 		displayText = objectText .. "\n" .. displayText
 	end
@@ -327,12 +369,12 @@ local function updatePrompt(data: TrackedPrompt)
 			data.fadeTween:Cancel()
 		end
 		data.billboard.Enabled = true
-		data.billboard.StudsOffset = Vector3.new(0, 5, 3)
+		data.billboard.StudsOffset = Vector3.new(0, data.baseOffsetY, 0)
 		data.fadeTween = TweenService:Create(
 			data.billboard,
 			TweenInfo.new(0.2, Enum.EasingStyle.Quad, Enum.EasingDirection.Out),
 			{
-				StudsOffset = Vector3.new(0, 5, 2.5),
+				StudsOffset = Vector3.new(0, data.baseOffsetY + 0.12, 0),
 			}
 		)
 		data.fadeTween:Play()
@@ -364,7 +406,7 @@ local function updatePrompt(data: TrackedPrompt)
 			data.billboard,
 			TweenInfo.new(0.15, Enum.EasingStyle.Quad, Enum.EasingDirection.In),
 			{
-				StudsOffset = Vector3.new(0, 5, 4),
+				StudsOffset = Vector3.new(0, data.baseOffsetY + 0.35, 0),
 			}
 		)
 		data.fadeTween:Play()
@@ -383,7 +425,7 @@ local function updatePrompt(data: TrackedPrompt)
 	end
 end
 
--- Watch for attribute changes
+-- Watch state and text changes so each prompt stays in sync with its server-owned target.
 local function watchAttributes(data: TrackedPrompt)
 	local attrs = {
 		"ActionText",
@@ -399,6 +441,7 @@ local function watchAttributes(data: TrackedPrompt)
 		"ScreenState",
 		"RadioState",
 		"BreakerState",
+		"LeverState",
 		"KeypadState",
 		"ValveState",
 		"LockerState",
@@ -409,37 +452,32 @@ local function watchAttributes(data: TrackedPrompt)
 		local conn = data.model:GetAttributeChangedSignal(attr):Connect(function()
 			updatePrompt(data)
 		end)
-		-- Store connection for cleanup (could add to data.connections if needed)
+		table.insert(data.connections, conn)
 	end
 end
 
--- Starts tracking an interactable
-local function track(model: Model)
-	if tracked[model] then
+local function track(target: Instance)
+	if not isTrackable(target) or tracked[target] then
 		return
 	end
 
-	local kind = model:GetAttribute("Kind")
-	if not kind then
+	local kindValue = target:GetAttribute("Kind")
+	if type(kindValue) ~= "string" then
 		return
 	end
 
-	local data = createBillboard(model, kind)
-	if not data.billboard then
+	local data = createBillboard(target, kindValue)
+	if not data then
 		return
 	end
 
-	tracked[model] = data
-
+	tracked[target] = data
 	watchAttributes(data)
-
-	-- Initial update
 	updatePrompt(data)
 end
 
--- Stops tracking
-local function untrack(model: Model)
-	local data = tracked[model]
+local function untrack(target: Instance)
+	local data = tracked[target]
 	if not data then
 		return
 	end
@@ -450,73 +488,42 @@ local function untrack(model: Model)
 	if data.pulseTween then
 		data.pulseTween:Cancel()
 	end
+	for _, conn in data.connections do
+		conn:Disconnect()
+	end
 	if data.billboard then
 		data.billboard:Destroy()
 	end
 
-	tracked[model] = nil
-end
-
--- Handles proximity-based fading (optional enhancement)
-local function updateProximity()
-	local player = game.Players.LocalPlayer
-	local character = player.Character
-	local root = character and character:FindFirstChild("HumanoidRootPart")
-	if not root then
-		return
-	end
-
-	for model, data in tracked do
-		if data.billboard and data.billboard.Enabled then
-			local primary = model.PrimaryPart or model:FindFirstChildWhichIsA("BasePart", true)
-			if primary then
-				local dist = (primary.Position - root.Position).Magnitude
-				local maxDist = 15
-				local alpha = math.clamp(1 - (dist / maxDist), 0, 1)
-				data.billboard.StudsOffset = Vector3.new(0, 5, 2.5 + (1 - alpha) * 0.5)
-			end
-		end
-	end
+	tracked[target] = nil
 end
 
 function InteractionPromptController.Start(_self: any)
-	-- Track existing interactables
-	for _, model in CollectionService:GetTagged(INTERACTABLE_TAG) do
-		if model:IsA("Model") and model:IsDescendantOf(workspace) then
-			track(model)
+	for _, target in CollectionService:GetTagged(INTERACTABLE_TAG) do
+		if isTrackable(target) and target:IsDescendantOf(workspace) then
+			track(target)
 		end
 	end
 
-	-- Also track doors
-	for _, model in CollectionService:GetTagged(DOOR_TAG) do
-		if model:IsA("Model") and model:IsDescendantOf(workspace) then
-			track(model)
+	for _, target in CollectionService:GetTagged(DOOR_TAG) do
+		if isTrackable(target) and target:IsDescendantOf(workspace) then
+			track(target)
 		end
 	end
 
-	-- Watch for new/removed
-	CollectionService:GetInstanceAddedSignal(INTERACTABLE_TAG):Connect(function(model)
-		if model:IsA("Model") and model:IsDescendantOf(workspace) then
-			track(model)
+	CollectionService:GetInstanceAddedSignal(INTERACTABLE_TAG):Connect(function(target)
+		if isTrackable(target) and target:IsDescendantOf(workspace) then
+			track(target)
 		end
 	end)
+	CollectionService:GetInstanceRemovedSignal(INTERACTABLE_TAG):Connect(untrack)
 
-	CollectionService:GetInstanceRemovedSignal(INTERACTABLE_TAG):Connect(function(model)
-		untrack(model)
-	end)
-
-	CollectionService:GetInstanceAddedSignal(DOOR_TAG):Connect(function(model)
-		if model:IsA("Model") and model:IsDescendantOf(workspace) then
-			track(model)
+	CollectionService:GetInstanceAddedSignal(DOOR_TAG):Connect(function(target)
+		if isTrackable(target) and target:IsDescendantOf(workspace) then
+			track(target)
 		end
 	end)
-
-	CollectionService:GetInstanceRemovedSignal(DOOR_TAG):Connect(function(model)
-		untrack(model)
-	end)
-
-	-- Update proximity-based effects
-	RunService.RenderStepped:Connect(updateProximity)
+	CollectionService:GetInstanceRemovedSignal(DOOR_TAG):Connect(untrack)
 
 	log:info("InteractionPromptController started")
 end

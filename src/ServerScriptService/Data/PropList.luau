@@ -594,7 +594,7 @@ return {
 	{
 		id = "ArchiveTerminal_RestrictedArchive",
 		kind = "ArchiveTerminal",
-		room = "F_RestrictedArchive",
+		room = "F_DocumentArchive",
 		reuse = "Placeholder_ArchiveTerminal",
 		fx = 0.5,
 		fz = 0.3,
@@ -615,6 +615,18 @@ return {
 		look = "panel",
 		action = "Search",
 		object = "File cabinets",
+	},
+	{
+		id = "ArchiveCodeNote",
+		kind = "Document",
+		room = "F_PersonnelRecords",
+		fx = 0.75,
+		fz = 0.25,
+		y = 1,
+		size = { 1, 1.5, 1 },
+		look = "paper",
+		action = "Read",
+		object = "Archive access note",
 	},
 	-- Archives Expansion (NEW)
 	{

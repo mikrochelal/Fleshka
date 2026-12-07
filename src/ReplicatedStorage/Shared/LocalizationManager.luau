@@ -8,6 +8,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 
 local LocalizationConfig = require(ReplicatedStorage.Config.LocalizationConfig)
+local TranslationCatalog = require(ReplicatedStorage.Config.TranslationCatalog)
 local TranslationLoader = require(ReplicatedStorage.Shared.TranslationLoader)
 local Logger = require(ReplicatedStorage.Shared.Logger)
 local GameState = require(ReplicatedStorage.Shared.GameState)
@@ -34,16 +35,16 @@ function LocalizationManager.Init(_self: any)
 	if isServer then
 		-- Server: detect player locale on join
 		Players.PlayerAdded:Connect(function(player: Player)
-			LocalizationManager.setPlayerLocale(
-				player,
-				LocalizationManager.detectPlayerLocale(player)
-			)
+			local locale = LocalizationManager.detectPlayerLocale(player)
+			LocalizationManager.setPlayerLocale(player, locale)
+			TranslationLoader.loadLocale(locale)
 		end)
 
 		-- Listen for client language change requests
 		local NetService = require(script.Parent.Parent.Services.NetService)
 		NetService.on("SetLanguage", function(player: Player, locale: string)
 			if LocalizationManager.isValidLocale(locale) then
+				TranslationLoader.loadLocale(locale)
 				LocalizationManager.setPlayerLocale(player, locale)
 			end
 		end)
@@ -51,6 +52,7 @@ function LocalizationManager.Init(_self: any)
 		-- Client: set up automatic locale detection for local player
 		local localPlayer = Players.LocalPlayer
 		local detected = LocalizationManager.detectPlayerLocale(localPlayer)
+		TranslationLoader.loadLocale(detected)
 		LocalizationManager.setPlayerLocale(localPlayer, detected)
 	end
 end
@@ -142,6 +144,9 @@ function LocalizationManager.translate(
 	player: Player?
 ): string
 	params = params or {}
+	if not player and not isServer then
+		player = Players.LocalPlayer
+	end
 
 	-- Try player-specific translator first
 	local translator: LocalizationService.Translator?
@@ -154,19 +159,13 @@ function LocalizationManager.translate(
 		translator = LocalizationManager.getDefaultTranslator()
 	end
 
-	-- If no translator available, return key as last resort
-	if not translator then
-		log:warn(`No translator available for key "{key}", returning key`)
-		return LocalizationManager.applyParams(key, params)
-	end
-
-	-- Translate using Roblox's LocalizationService
-	local success, result = pcall(function()
-		return translator:FormatByKey(key, params)
-	end)
-
-	if success and result and result ~= key then
-		return result
+	if translator then
+		local success, result = pcall(function()
+			return translator:FormatByKey(key, params)
+		end)
+		if success and result and result ~= key then
+			return result
+		end
 	end
 
 	-- Fallback: try default locale if player locale failed
@@ -182,12 +181,20 @@ function LocalizationManager.translate(
 		end
 	end
 
-	-- Final fallback: return key with params applied manually
-	log:warn(
-		`Translation missing for key "{key}" (locale: {player and LocalizationManager.getPlayerLocale(
-			player
-		) or "default"})`
-	)
+	local sourceText = TranslationCatalog[key]
+	if sourceText then
+		if translator then
+			local ok, translated = pcall(function()
+				return translator:Translate(game, sourceText)
+			end)
+			if ok and translated and translated ~= sourceText then
+				return LocalizationManager.applyParams(translated, params)
+			end
+		end
+		return LocalizationManager.applyParams(sourceText, params)
+	end
+
+	log:warn(`Translation key "{key}" is missing from the catalog`)
 	return LocalizationManager.applyParams(key, params)
 end
 
@@ -220,20 +227,28 @@ function LocalizationManager.translateForLocale(
 	locale: Locale
 ): string
 	params = params or {}
-	local translator = TranslationLoader.getTranslator(locale)
-	if not translator then
-		return LocalizationManager.applyParams(key, params)
+	local translator = TranslationLoader.getTranslator(locale) or TranslationLoader.loadLocale(locale).translator
+
+	if translator then
+		local success, result = pcall(function()
+			return translator:FormatByKey(key, params)
+		end)
+
+		if success and result and result ~= key then
+			return result
+		end
 	end
 
-	local success, result = pcall(function()
-		return translator:FormatByKey(key, params)
-	end)
-
-	if success and result and result ~= key then
-		return result
+	local sourceText = TranslationCatalog[key]
+	if sourceText and translator then
+		local success, result = pcall(function()
+			return translator:Translate(game, sourceText)
+		end)
+		if success and result and result ~= sourceText then
+			return LocalizationManager.applyParams(result, params)
+		end
 	end
-
-	return LocalizationManager.applyParams(key, params)
+	return LocalizationManager.applyParams(sourceText or key, params)
 end
 
 -- Gets all supported locales
@@ -262,6 +277,7 @@ function LocalizationManager.setLocalLanguage(locale: Locale)
 		log:warn(`Invalid locale "{locale}"`)
 		return
 	end
+	TranslationLoader.loadLocale(locale)
 
 	local player = Players.LocalPlayer
 	LocalizationManager.setPlayerLocale(player, locale)

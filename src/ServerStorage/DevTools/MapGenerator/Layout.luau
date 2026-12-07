@@ -327,7 +327,7 @@ return {
 		{ a = "E_Pharmacy", b = "E_Surgery", at = 372, width = 8, door = true },
 
 		-- F. Archives expansion connections (north of restricted archive & tape storage).
-		{ a = "F_TapeStorage", b = "F_DeepArchive", at = 168, width = 5, door = true },
+		{ a = "F_TapeStorage", b = "F_DeepArchive", at = 168, width = 5, door = true, locked = true },
 		{
 			a = "F_RestrictedArchive",
 			b = "F_DeepArchive",
@@ -404,7 +404,7 @@ return {
 		{ name = "Placeholder_Shelves_2", room = "F_DocumentArchive", x = 144, z = -56, sx = 3, sy = 8, sz = 14, look = FURNITURE },
 		{ name = "Placeholder_TapeRacks", room = "F_TapeStorage", x = 168, z = -63.6, sx = 22, sy = 8, sz = 2, look = FURNITURE },
 		{ name = "Placeholder_FileCabinets", room = "F_PersonnelRecords", x = 95, z = -40, sx = 2, sy = 6, sz = 16, look = FURNITURE },
-		{ name = "Placeholder_ArchiveTerminal", room = "F_RestrictedArchive", x = 136, z = -89, sx = 8, sy = 4, sz = 3, look = PUZZLE },
+		{ name = "Placeholder_ArchiveTerminal", room = "F_DocumentArchive", x = 136, z = -58, sx = 8, sy = 4, sz = 3, look = PUZZLE },
 
 		{ name = "Placeholder_MainGenerator", room = "G_GeneratorHall", x = 100, z = 72, sx = 20, sy = 10, sz = 14, look = WALL },
 		{ name = "Placeholder_SwitchGear", room = "G_ElectricalControl", x = 140, z = 73.6, sx = 20, sy = 7, sz = 2, look = PUZZLE },

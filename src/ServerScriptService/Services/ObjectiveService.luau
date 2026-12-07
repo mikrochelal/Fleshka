@@ -30,6 +30,13 @@ local function indexOf(id: string): number?
 	return nil
 end
 
+local function objectiveTranslationKey(id: string, field: string): string
+	local snakeCaseId = string.gsub(id, "(%u)", "_%1")
+	snakeCaseId = string.gsub(snakeCaseId, "(%d+)", "_%1")
+	snakeCaseId = string.lower(string.sub(snakeCaseId, 2))
+	return "objective." .. snakeCaseId .. "." .. field
+end
+
 function ObjectiveService.Init(_self: any)
 	ReplicatedStorage:SetAttribute(GameState.OBJECTIVE_ATTRIBUTE, index)
 end
@@ -46,7 +53,7 @@ function ObjectiveService.getCurrentObjectiveText(player: Player?): string
 	if not objective then
 		return ""
 	end
-	local key = `objective.{string.lower(objective.id)}.text`
+	local key = objectiveTranslationKey(objective.id, "text")
 	return LocalizationManager.translate(key, nil, player)
 end
 
@@ -56,7 +63,7 @@ function ObjectiveService.getCurrentObjectiveHint(player: Player?): string
 	if not objective or not objective.hint then
 		return ""
 	end
-	local key = `objective.{string.lower(objective.id)}.hint`
+	local key = objectiveTranslationKey(objective.id, "hint")
 	return LocalizationManager.translate(key, nil, player)
 end
 
@@ -67,7 +74,7 @@ function ObjectiveService.getObjectiveText(id: string, player: Player?): string
 		return id
 	end
 	local objective = ObjectiveConfig.List[position]
-	local key = `objective.{string.lower(objective.id)}.text`
+	local key = objectiveTranslationKey(objective.id, "text")
 	return LocalizationManager.translate(key, nil, player)
 end
 
@@ -81,7 +88,7 @@ function ObjectiveService.getObjectiveHint(id: string, player: Player?): string
 	if not objective.hint then
 		return ""
 	end
-	local key = `objective.{string.lower(objective.id)}.hint`
+	local key = objectiveTranslationKey(objective.id, "hint")
 	return LocalizationManager.translate(key, nil, player)
 end
 

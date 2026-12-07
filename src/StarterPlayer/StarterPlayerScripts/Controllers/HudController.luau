@@ -58,6 +58,7 @@ local flashlightButton: TextButton?
 -- Objective HUD (Stage 8 visual style) references
 local objectiveLabelNew: TextLabel?
 local hintLabelNew: TextLabel?
+local objectiveChainLabel: TextLabel?
 local categoryIndicatorNew: Frame?
 local progressBarNew: Frame?
 local progressFillNew: Frame?
@@ -68,6 +69,13 @@ local objectiveFrameNew: Frame?
 local currentObjectiveIndex = 0
 local isObjectiveHUDVisible = false
 local fadeTween: Tween?
+
+local function getObjectiveTranslationKey(objectiveId: string, field: string): string
+	local snakeCaseId = string.gsub(objectiveId, "(%u)", "_%1")
+	snakeCaseId = string.gsub(snakeCaseId, "(%d+)", "_%1")
+	snakeCaseId = string.lower(string.sub(snakeCaseId, 2))
+	return `objective.{snakeCaseId}.{field}`
+end
 
 -- ============================================================================
 -- UI BUILDING (merges old Theme-based layout with new visual style)
@@ -176,13 +184,18 @@ local function createObjectiveHUD()
 	-- Main container (top-left, slightly inset) - Stage 8 style
 	local frame = Instance.new("Frame")
 	frame.Name = "ObjectiveFrame"
-	frame.Size = UDim2.fromOffset(420, 120)
+	frame.Size = UDim2.new(0.42, 0, 0, 166)
 	frame.Position = UDim2.fromOffset(24, 64)
 	frame.BackgroundColor3 = Color3.fromRGB(10, 10, 12)
 	frame.BackgroundTransparency = 0.15
 	frame.BorderSizePixel = 0
 	frame.Visible = false
 	frame.Parent = gui
+
+	local sizeConstraint = Instance.new("UISizeConstraint")
+	sizeConstraint.MinSize = Vector2.new(280, 166)
+	sizeConstraint.MaxSize = Vector2.new(420, 166)
+	sizeConstraint.Parent = frame
 
 	local corner = Instance.new("UICorner")
 	corner.CornerRadius = UDim.new(0, 8)
@@ -226,12 +239,11 @@ local function createObjectiveHUD()
 	label.BackgroundTransparency = 1
 	label.Text = ""
 	label.TextColor3 = Color3.fromRGB(230, 230, 235)
-	label.TextSize = 16
+	label.TextSize = 17
 	label.Font = Enum.Font.GothamMedium
 	label.TextXAlignment = Enum.TextXAlignment.Left
 	label.TextYAlignment = Enum.TextYAlignment.Top
 	label.TextWrapped = true
-	label.TextTruncate = Enum.TextTruncate.AtEnd
 	label.Parent = frame
 
 	-- Hint text
@@ -241,13 +253,27 @@ local function createObjectiveHUD()
 	hint.Position = UDim2.fromOffset(50, 44)
 	hint.BackgroundTransparency = 1
 	hint.Text = ""
-	hint.TextColor3 = Color3.fromRGB(150, 150, 160)
-	hint.TextSize = 13
+	hint.TextColor3 = Color3.fromRGB(184, 189, 201)
+	hint.TextSize = 14
 	hint.Font = Enum.Font.Gotham
 	hint.TextXAlignment = Enum.TextXAlignment.Left
 	hint.TextYAlignment = Enum.TextYAlignment.Top
 	hint.TextWrapped = true
 	hint.Parent = frame
+
+	local chain = Instance.new("TextLabel")
+	chain.Name = "ObjectiveChainLabel"
+	chain.Size = UDim2.new(1, -60, 0, 48)
+	chain.Position = UDim2.fromOffset(50, 88)
+	chain.BackgroundTransparency = 1
+	chain.Text = ""
+	chain.TextColor3 = Color3.fromRGB(198, 202, 212)
+	chain.TextSize = 13
+	chain.Font = Enum.Font.Gotham
+	chain.TextXAlignment = Enum.TextXAlignment.Left
+	chain.TextYAlignment = Enum.TextYAlignment.Top
+	chain.TextWrapped = true
+	chain.Parent = frame
 
 	-- Progress bar (bottom)
 	local pbar = Instance.new("Frame")
@@ -278,6 +304,7 @@ local function createObjectiveHUD()
 	objectiveFrameNew = frame
 	objectiveLabelNew = label
 	hintLabelNew = hint
+	objectiveChainLabel = chain
 	categoryIndicatorNew = catIndicator
 	progressBarNew = pbar
 	progressFillNew = pfill
@@ -408,6 +435,9 @@ local function updateObjectiveHUD()
 		objectiveLabelNew.Text = LocalizationManager.translate("hud.mission_complete")
 		objectiveLabelNew.TextColor3 = Color3.fromRGB(80, 255, 120)
 		hintLabelNew.Text = LocalizationManager.translate("hud.escape_facility")
+		if objectiveChainLabel then
+			objectiveChainLabel.Text = ""
+		end
 		hintLabelNew.TextColor3 = Color3.fromRGB(150, 200, 160)
 		if categoryIndicatorNew then
 			categoryIndicatorNew.BackgroundColor3 = Color3.fromRGB(80, 255, 120)
@@ -445,15 +475,32 @@ local function updateObjectiveHUD()
 
 	-- Update objective text with state prefix
 	local prefix = getStatePrefix(state)
-	objectiveLabelNew.Text = prefix .. objective.text
+	objectiveLabelNew.Text = prefix
+		.. LocalizationManager.translate(getObjectiveTranslationKey(objective.id, "text"))
 	objectiveLabelNew.TextColor3 = getStateColor(state)
 
 	-- Update hint
 	if objective.hint and #objective.hint > 0 then
-		hintLabelNew.Text = objective.hint
-		hintLabelNew.TextColor3 = Color3.fromRGB(150, 150, 160)
+		hintLabelNew.Text = LocalizationManager.translate(
+			getObjectiveTranslationKey(objective.id, "hint")
+		)
+		hintLabelNew.TextColor3 = Color3.fromRGB(184, 189, 201)
 	else
 		hintLabelNew.Text = ""
+	end
+
+	if objectiveChainLabel then
+		local upcoming = {}
+		for index = currentObjectiveIndex + 1, math.min(currentObjectiveIndex + 2, total) do
+			local nextObjective = objectives[index]
+			if nextObjective then
+				local text = LocalizationManager.translate(
+					getObjectiveTranslationKey(nextObjective.id, "text")
+				)
+				table.insert(upcoming, `› {index}/{total}  {text}`)
+			end
+		end
+		objectiveChainLabel.Text = table.concat(upcoming, "\n")
 	end
 
 	-- Update progress bar
@@ -656,6 +703,10 @@ function HudController.Start(_self: any)
 	for _, attribute in ATTRIBUTE do
 		Players.LocalPlayer:GetAttributeChangedSignal(attribute):Connect(renderBars)
 	end
+	Players.LocalPlayer:GetAttributeChangedSignal("TLS_Locale"):Connect(function()
+		renderBars()
+		updateObjectiveHUD()
+	end)
 	Players.LocalPlayer.CharacterAdded:Connect(function()
 		task.defer(renderBars)
 	end)

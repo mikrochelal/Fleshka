@@ -23,6 +23,13 @@ export type AnimationState =
 	| "Alert"
 	| "HeavyIdle"
 
+type ArtGroupBinding = {
+	model: Model,
+	bone: BasePart,
+	originalBoneCFrame: CFrame,
+	originalPivot: CFrame,
+}
+
 export type AnimationConfig = {
 	-- Base animation speeds (cycles per second)
 	idleSpeed: number,
@@ -51,6 +58,8 @@ export type AnimationConfig = {
 	},
 	-- Original CFrames for each part (relative to root)
 	originalCFrames: { [string]: CFrame },
+	-- Detailed anchored art groups that follow the procedural animation bones
+	artGroups: { ArtGroupBinding },
 }
 
 local AnimationController = {}
@@ -82,6 +91,7 @@ function AnimationController.new(model: Model, monsterType: string): AnimationCo
 		{
 			root = root,
 			torso = (model:FindFirstChild("Torso") or model:FindFirstChild("Body")) :: BasePart?,
+			body = model:FindFirstChild("Body") :: BasePart?,
 			head = model:FindFirstChild("Head") :: BasePart?,
 			leftArm = model:FindFirstChild("ArmLeft") :: BasePart?,
 			rightArm = model:FindFirstChild("ArmRight") :: BasePart?,
@@ -111,8 +121,10 @@ function AnimationController.new(model: Model, monsterType: string): AnimationCo
 				parts.pauldrons = child
 			elseif name:match("^Plate") then
 				table.insert(parts.plates, child)
-			elseif name:match("^Leg") and not parts.leftLeg and not parts.rightLeg then
-				table.insert(parts.legs, child)
+			elseif name:match("^Leg") then
+				if monsterType == "Crawler" or (not parts.leftLeg and not parts.rightLeg) then
+					table.insert(parts.legs, child)
+				end
 			end
 		end
 	end
@@ -131,6 +143,30 @@ function AnimationController.new(model: Model, monsterType: string): AnimationCo
 		end
 	end
 
+	local artGroups: { ArtGroupBinding } = {}
+	for _, definition in {
+		{ "ArtTorso", "Torso" },
+		{ "ArtHead", "Head" },
+		{ "ArtArmLeft", "ArmLeft" },
+		{ "ArtArmRight", "ArmRight" },
+		{ "ArtLegLeft", "LegLeft" },
+		{ "ArtLegRight", "LegRight" },
+	} do
+		local group = model:FindFirstChild(definition[1])
+		local bone = model:FindFirstChild(definition[2])
+		if group and group:IsA("Model") and bone and bone:IsA("BasePart") then
+			table.insert(artGroups, {
+				model = group,
+				bone = bone,
+				originalBoneCFrame = bone.CFrame,
+				originalPivot = group:GetPivot(),
+			})
+		end
+	end
+	if #artGroups > 0 and #artGroups ~= 6 then
+		error(`Warden art rig needs six model/bone pairs; found {#artGroups}`)
+	end
+
 	-- Monster-specific configs
 	local configs: { [string]: AnimationConfig } = {
 		Copy = {
@@ -141,6 +177,7 @@ function AnimationController.new(model: Model, monsterType: string): AnimationCo
 			runIntensity = 1.5,
 			parts = parts,
 			originalCFrames = originalCFrames,
+			artGroups = artGroups,
 		},
 		Listener = {
 			idleSpeed = 0.25,
@@ -150,6 +187,7 @@ function AnimationController.new(model: Model, monsterType: string): AnimationCo
 			runIntensity = 1.3,
 			parts = parts,
 			originalCFrames = originalCFrames,
+			artGroups = artGroups,
 		},
 		Crawler = {
 			idleSpeed = 0.4,
@@ -159,6 +197,7 @@ function AnimationController.new(model: Model, monsterType: string): AnimationCo
 			runIntensity = 1.8,
 			parts = parts,
 			originalCFrames = originalCFrames,
+			artGroups = artGroups,
 		},
 		Warden = {
 			idleSpeed = 0.15,
@@ -168,6 +207,7 @@ function AnimationController.new(model: Model, monsterType: string): AnimationCo
 			runIntensity = 1.2,
 			parts = parts,
 			originalCFrames = originalCFrames,
+			artGroups = artGroups,
 		},
 	}
 
@@ -780,6 +820,13 @@ local function updateAnimation(anim: AnimationInstance, dt: number)
 		animateEmerging(anim, dt)
 	elseif state == "Alert" then
 		animateAlert(anim, dt)
+	end
+
+	for _, binding in anim.config.artGroups do
+		if binding.model.Parent and binding.bone.Parent then
+			local motion = binding.bone.CFrame * binding.originalBoneCFrame:Inverse()
+			binding.model:PivotTo(motion * binding.originalPivot)
+		end
 	end
 end
 

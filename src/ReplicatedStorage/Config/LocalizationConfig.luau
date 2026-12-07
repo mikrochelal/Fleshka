@@ -13,6 +13,7 @@ export type SupportedLocale =
 	| "ja"
 	| "ko"
 	| "it"
+	| "hi"
 	| "ru"
 	| "pl"
 	| "tr"
@@ -35,7 +36,7 @@ export type LocalizationConfig = {
 	automaticByDefault: boolean,
 }
 
--- 18 Roblox-supported languages (ISO 639-1 codes with region where applicable)
+-- Roblox automatic-translation locales, with English as the source language.
 local SUPPORTED_LOCALES: { SupportedLocale } = {
 	"en", -- English (source)
 	"es", -- Spanish
@@ -46,10 +47,10 @@ local SUPPORTED_LOCALES: { SupportedLocale } = {
 	"ja", -- Japanese
 	"ko", -- Korean
 	"it", -- Italian
+	"hi", -- Hindi
 	"ru", -- Russian
 	"pl", -- Polish
 	"tr", -- Turkish
-	"nl", -- Dutch
 	"vi", -- Vietnamese
 	"th", -- Thai
 	"id", -- Indonesian
@@ -72,10 +73,10 @@ local config: LocalizationConfig = {
 		["ja"] = "",
 		["ko"] = "",
 		["it"] = "",
+		["hi"] = "",
 		["ru"] = "",
 		["pl"] = "",
 		["tr"] = "",
-		["nl"] = "",
 		["vi"] = "",
 		["th"] = "",
 		["id"] = "",
