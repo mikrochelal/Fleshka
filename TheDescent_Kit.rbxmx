@@ -1,0 +1,2989 @@
+<roblox xmlns:xmime="http://www.w3.org/2005/05/xmlmime" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://www.roblox.com/roblox.xsd" version="4"><Item class="Folder" referent="RBX0008"><Properties><string name="Name">TheDescent_Kit</string></Properties><Item class="ModuleScript" referent="RBX0001"><Properties><string name="Name">Builder</string><ProtectedString name="Source"><![CDATA[--!nonstrict
+--[[
+	THE DESCENT · Builder (ModuleScript)
+	Запуск в Roblox Studio (вкладка View -> Command Bar), одна строка:
+
+		require(workspace.TheDescent_Kit.Builder:Clone())
+
+	Что делает:
+	  1) раскладывает скрипты из папки TheDescent_Kit по сервисам;
+	  2) строит Workspace/TheDescent: SurfaceSite, Cabin_Surface, Cabin_Station, Station09, Holding;
+	  3) строит клиентские сеты (VoidSet, ShaftRig, SnowVolume) в ReplicatedStorage/TheDescent/ClientSets;
+	  4) настраивает Lighting, SoundGroup "Corridor", StreamingEnabled, CharacterAutoLoads и т.д.
+	Повторный запуск безопасен: старые сеты удаляются и строятся заново. Ctrl+Z откатывает всё разом.
+]]
+
+local OPTIONS = {
+	INSTALL_SCRIPTS = true,      -- переложить скрипты из TheDescent_Kit по местам
+	DELETE_BASEPLATE = true,     -- удалить стандартный Baseplate
+	DELETE_OTHER_SPAWNS = true,  -- StationSpawn должен быть единственным SpawnLocation
+	SET_GAME_PROPERTIES = true,  -- CharacterAutoLoads, CameraMode, StreamingEnabled, Technology
+	BUILD_TERRAIN = true,        -- снег во дворе
+}
+
+local CollectionService = game:GetService("CollectionService")
+local Lighting = game:GetService("Lighting")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local ServerScriptService = game:GetService("ServerScriptService")
+local ServerStorage = game:GetService("ServerStorage")
+local StarterPlayer = game:GetService("StarterPlayer")
+local Players = game:GetService("Players")
+local SoundService = game:GetService("SoundService")
+local ChangeHistoryService = game:GetService("ChangeHistoryService")
+
+local recording = nil
+pcall(function() recording = ChangeHistoryService:TryBeginRecording("TheDescent · Build") end)
+
+local V, CF, C = Vector3.new, CFrame.new, Color3.fromRGB
+local M = Enum.Material
+local rad = math.rad
+local rng = Random.new(1998)
+
+local FONT_STENCIL = Font.new(Font.fromEnum(Enum.Font.Oswald).Family, Enum.FontWeight.Bold)
+local FONT_PLATE = Font.new(Font.fromEnum(Enum.Font.Arimo).Family, Enum.FontWeight.Bold)
+local FONT_SMALL = Font.new(Font.fromEnum(Enum.Font.Arimo).Family, Enum.FontWeight.Medium)
+
+local okRubber, RUBBER = pcall(function() return Enum.Material.Rubber end)
+if not okRubber then RUBBER = Enum.Material.Plastic end
+
+local INV = { Transparency = 1, CanCollide = false, CanQuery = false, CanTouch = false, CastShadow = false }
+local NOCOL = { CanCollide = false }
+
+-- ============================================================
+-- ПОМОЩНИКИ
+-- ============================================================
+local count = 0
+local function newPart(parent, name, size, cf, color, mat, extra)
+	local p = Instance.new("Part")
+	p.Name = name
+	p.Anchored = true
+	p.Size = size
+	p.CFrame = cf
+	p.Color = color or C(128, 128, 128)
+	p.Material = mat or M.SmoothPlastic
+	p.TopSurface = Enum.SurfaceType.Smooth
+	p.BottomSurface = Enum.SurfaceType.Smooth
+	if extra then for k, v in extra do p[k] = v end end
+	p.Parent = parent
+	count += 1
+	return p
+end
+
+local function Kit(model, pivot)
+	local K = { model = model, pivot = pivot }
+	function K.box(name, size, pos, color, mat, extra, rot, parent)
+		return newPart(parent or model, name, size, pivot * CF(pos) * (rot or CFrame.identity), color, mat, extra)
+	end
+	function K.cyl(name, len, dia, pos, axis, color, mat, extra, parent)
+		local rot = CFrame.identity
+		if axis == "Y" then rot = CFrame.Angles(0, 0, rad(90)) elseif axis == "Z" then rot = CFrame.Angles(0, rad(90), 0) end
+		local p = newPart(parent or model, name, V(len, dia, dia), pivot * CF(pos) * rot, color, mat, extra)
+		p.Shape = Enum.PartType.Cylinder
+		return p
+	end
+	function K.ball(name, d, pos, color, mat, extra, parent)
+		local p = newPart(parent or model, name, V(d, d, d), pivot * CF(pos), color, mat, extra)
+		p.Shape = Enum.PartType.Ball
+		return p
+	end
+	function K.beam(name, p0, p1, th, color, mat, extra, parent)
+		local w0, w1 = pivot * p0, pivot * p1
+		local dir = w1 - w0
+		local up = if math.abs(dir.Unit.Y) > 0.98 then Vector3.xAxis else Vector3.yAxis
+		return newPart(parent or model, name, V(th, th, dir.Magnitude), CFrame.lookAt((w0 + w1) / 2, w1, up), color, mat, extra)
+	end
+	function K.anchor(name, pos)
+		return K.box(name, V(0.5, 0.1, 0.5), pos, C(255, 0, 255), M.SmoothPlastic, INV)
+	end
+	function K.mark(anchorPart, name, pos, yawDeg)
+		local a = Instance.new("Attachment")
+		a.Name = name
+		local anchorLocal = pivot:ToObjectSpace(anchorPart.CFrame)
+		a.CFrame = anchorLocal:ToObjectSpace(CF(pos) * CFrame.Angles(0, rad(yawDeg or 0), 0))
+		a.Parent = anchorPart
+		return a
+	end
+	return K
+end
+
+local function sign(p, face, text, opt)
+	opt = opt or {}
+	local g = Instance.new("SurfaceGui")
+	g.Name = "Sign"
+	g.Face = face
+	g.SizingMode = Enum.SurfaceGuiSizingMode.PixelsPerStud
+	g.PixelsPerStud = opt.ppu or 60
+	g.LightInfluence = opt.light or 1
+	g.Brightness = opt.brightness or 1
+	g.ClipsDescendants = true
+	g.Parent = p
+	local l = Instance.new("TextLabel")
+	l.Name = "Text"
+	l.Size = opt.size or UDim2.fromScale(1, 1)
+	l.Position = opt.pos or UDim2.fromScale(0, 0)
+	l.BackgroundTransparency = 1
+	l.Text = text
+	l.TextScaled = true
+	l.TextWrapped = true
+	l.FontFace = opt.font or FONT_STENCIL
+	l.TextColor3 = opt.color or C(30, 30, 28)
+	l.TextTransparency = opt.fade or 0
+	l.TextXAlignment = opt.align or Enum.TextXAlignment.Center
+	l.Parent = g
+	return l
+end
+
+local function light(parent, class, props)
+	local l = Instance.new(class)
+	for k, v in props do l[k] = v end
+	l.Parent = parent
+	return l
+end
+
+local function emitter(parent, props)
+	local e = Instance.new("ParticleEmitter")
+	e.Shape = Enum.ParticleEmitterShape.Box
+	e.ShapeStyle = Enum.ParticleEmitterShapeStyle.Volume
+	for k, v in props do e[k] = v end
+	e.Parent = parent
+	return e
+end
+
+local function NS(a, b) return NumberSequence.new(a, b or a) end
+local function NR(a, b) return NumberRange.new(a, b or a) end
+local SMOKE = "rbxasset://textures/particles/smoke_main.dds"
+
+local function newModel(name, parent, pivot, persistent)
+	local m = Instance.new("Model")
+	m.Name = name
+	m.Parent = parent
+	m.WorldPivot = pivot
+	if persistent then pcall(function() m.ModelStreamingMode = Enum.ModelStreamingMode.Persistent end) end
+	return m
+end
+
+local function tag(inst, t) CollectionService:AddTag(inst, t) end
+
+-- ============================================================
+-- ПОЗИЦИИ СЕТОВ (мир)
+-- ============================================================
+local SURFACE_PIVOT = CF(0, 0, 0)                 -- центр пола у ворот лифта
+local CABIN_S_PIVOT = SURFACE_PIVOT * CF(0, 0, 7) -- кабина на поверхности
+local SHAFT_DEPTH = 284.4                         -- = shaftTravel(67.4): кабина реально «приезжает» вниз
+local CABIN_D_PIVOT = CABIN_S_PIVOT * CF(0, -SHAFT_DEPTH, 0)
+local STATION_PIVOT = CABIN_D_PIVOT               -- Station09 в пространстве Cabin_Station
+local HOLDING_PIVOT = CF(0, -SHAFT_DEPTH, 420)
+local VOID_PIVOT = CF(0, 1500, 0)
+
+-- ============================================================
+-- УСТАНОВКА СКРИПТОВ
+-- ============================================================
+local function folder(parent, name, class)
+	local f = parent:FindFirstChild(name)
+	if not f then
+		f = Instance.new(class or "Folder")
+		f.Name = name
+		f.Parent = parent
+	end
+	return f
+end
+
+local function place(src, parent)
+	if not src then return nil end
+	local old = parent:FindFirstChild(src.Name)
+	if old and old ~= src then old:Destroy() end
+	local c = src:Clone()
+	if c:IsA("Script") or c:IsA("LocalScript") then c.Enabled = true end
+	c.Parent = parent
+	return c
+end
+
+local pkg = folder(ReplicatedStorage, "TheDescent")
+folder(pkg, "State", "Configuration")
+local remotes = folder(pkg, "Remotes")
+folder(remotes, "ClientAck", "RemoteEvent")
+
+local kit = workspace:FindFirstChild("TheDescent_Kit")
+if OPTIONS.INSTALL_SCRIPTS then
+	if kit then
+		place(kit:FindFirstChild("Timeline"), pkg)
+		local sss = folder(ServerScriptService, "TheDescent")
+		place(kit:FindFirstChild("ObjectiveService"), sss)
+		place(kit:FindFirstChild("Director"), sss)
+		local sps = StarterPlayer:FindFirstChildOfClass("StarterPlayerScripts")
+		place(kit:FindFirstChild("TheDescentClient"), sps)
+		place(kit:FindFirstChild("ObjectiveHUD"), sps)
+		print("[TheDescent] Скрипты установлены.")
+	else
+		warn("[TheDescent] Папка workspace.TheDescent_Kit не найдена — скрипты не установлены (поставь их вручную).")
+	end
+end
+folder(ServerStorage, "TheDescent_Cancel", "BindableEvent")
+
+local corridorGroup = SoundService:FindFirstChild("Corridor")
+if not corridorGroup then
+	corridorGroup = Instance.new("SoundGroup")
+	corridorGroup.Name = "Corridor"
+	corridorGroup.Volume = 1
+	corridorGroup.Parent = SoundService
+end
+
+-- ============================================================
+-- ОЧИСТКА
+-- ============================================================
+local old = workspace:FindFirstChild("TheDescent")
+if old then old:Destroy() end
+local oldSets = pkg:FindFirstChild("ClientSets")
+if oldSets then oldSets:Destroy() end
+if OPTIONS.DELETE_BASEPLATE then
+	local b = workspace:FindFirstChild("Baseplate")
+	if b then b:Destroy() end
+end
+if OPTIONS.DELETE_OTHER_SPAWNS then
+	for _, d in workspace:GetDescendants() do
+		if d:IsA("SpawnLocation") then d:Destroy() end
+	end
+end
+
+local root = Instance.new("Folder")
+root.Name = "TheDescent"
+root.Parent = workspace
+local clientSets = Instance.new("Folder")
+clientSets.Name = "ClientSets"
+clientSets.Parent = pkg
+
+-- ============================================================
+-- КАБИНА (две одинаковые копии)
+-- ============================================================
+local WALL_LOW, WALL_HIGH = C(110, 112, 108), C(186, 182, 170)
+local STEEL = C(120, 118, 112)
+local DOOR_GRAY = C(128, 130, 128)
+
+local function buildIndicator(windowPart)
+	local g = Instance.new("SurfaceGui")
+	g.Name = "IndicatorGui"
+	g.Face = Enum.NormalId.Back
+	g.SizingMode = Enum.SurfaceGuiSizingMode.PixelsPerStud
+	g.PixelsPerStud = 100
+	g.LightInfluence = 0
+	g.Brightness = 2.2
+	g.Parent = windowPart
+	local bg = Instance.new("Frame")
+	bg.Size = UDim2.fromScale(1, 1)
+	bg.BackgroundColor3 = C(14, 9, 5)
+	bg.BorderSizePixel = 0
+	bg.Parent = g
+	local AMBER = C(255, 160, 40)
+	local segs = {
+		a = { 0.15, 0.0, 0.7, 0.1 }, g = { 0.15, 0.45, 0.7, 0.1 }, d = { 0.15, 0.9, 0.7, 0.1 },
+		f = { 0.03, 0.06, 0.12, 0.4 }, b = { 0.85, 0.06, 0.12, 0.4 },
+		e = { 0.03, 0.54, 0.12, 0.4 }, c = { 0.85, 0.54, 0.12, 0.4 },
+	}
+	local lit00 = "abcdef"
+	for i, x in { 0.18, 0.56 } do
+		local digit = Instance.new("Frame")
+		digit.Name = "Digit" .. i
+		digit.BackgroundTransparency = 1
+		digit.Position = UDim2.fromScale(x, 0.1)
+		digit.Size = UDim2.fromScale(0.26, 0.8)
+		digit.Parent = bg
+		for name, r in segs do
+			local s = Instance.new("Frame")
+			s.Name = name
+			s.BorderSizePixel = 0
+			s.BackgroundColor3 = AMBER
+			s.Position = UDim2.fromScale(r[1], r[2])
+			s.Size = UDim2.fromScale(r[3], r[4])
+			s.BackgroundTransparency = if string.find(lit00, name, 1, true) then 0 else 0.92
+			s.Parent = digit
+		end
+		for j, rot in { 32, -32 } do -- две скрытые диагонали для «невозможного» глифа (песочные часы)
+			local s = Instance.new("Frame")
+			s.Name = "x" .. j
+			s.BorderSizePixel = 0
+			s.BackgroundColor3 = AMBER
+			s.AnchorPoint = Vector2.new(0.5, 0.5)
+			s.Position = UDim2.fromScale(0.5, 0.5)
+			s.Size = UDim2.fromScale(0.1, 1.05)
+			s.Rotation = rot
+			s.BackgroundTransparency = 0.92
+			s.Parent = digit
+		end
+	end
+end
+
+local function buildCabin(name, pivot, isStation)
+	local m = newModel(name, root, pivot, true)
+	local K = Kit(m, pivot)
+	local panelTag = if isStation then "TLS_StationDoorPanel" else "TLS_SurfaceDoorPanel"
+
+	-- пол / потолок
+	K.box("Floor", V(17, 0.5, 15), V(0, -0.25, 0), C(110, 112, 110), M.DiamondPlate)
+	K.box("WornPath", V(4, 0.02, 7.5), V(0, 0.011, -3.4), C(88, 90, 88), M.DiamondPlate, NOCOL)
+	K.box("Ceiling", V(17, 0.5, 15), V(0, 12.25, 0), C(150, 148, 140), M.Metal)
+
+	-- стены: серый низ до 4 studs, грязно-белый верх
+	local function wall(n, size, pos, split)
+		local lowH = math.min(4, size.Y)
+		local yb = pos.Y - size.Y / 2
+		if split and yb < 4 then
+			local lowTop = math.min(4, yb + size.Y)
+			local lh = lowTop - yb
+			if lh > 0 then K.box(n .. "_Low", V(size.X, lh, size.Z), V(pos.X, yb + lh / 2, pos.Z), WALL_LOW, M.Metal) end
+			local hh = size.Y - lh
+			if hh > 0 then K.box(n .. "_High", V(size.X, hh, size.Z), V(pos.X, lowTop + hh / 2, pos.Z), WALL_HIGH, M.Metal) end
+		else
+			K.box(n, size, pos, if yb >= 4 then WALL_HIGH else WALL_LOW, M.Metal)
+		end
+		return lowH
+	end
+	wall("RearWall", V(16, 12, 0.5), V(0, 6, 7.25), true)
+	wall("RightWall", V(0.5, 12, 14), V(8.25, 6, 0), true)
+	-- левая стена со служебной щелью (z −4.6..−3.4, y 2.5..8)
+	wall("LeftWallA", V(0.5, 12, 2.4), V(-8.25, 6, -5.8), true)
+	wall("LeftWallB", V(0.5, 12, 10.4), V(-8.25, 6, 1.8), true)
+	wall("LeftWallC", V(0.5, 2.5, 1.2), V(-8.25, 1.25, -4.0), true)
+	wall("LeftWallD", V(0.5, 4, 1.2), V(-8.25, 10, -4.0), true)
+	for i = 1, 4 do
+		K.box("SlotBar", V(0.08, 5.5, 0.08), V(-8.1, 5.25, -4.6 + 0.24 * i), C(60, 62, 60), M.Metal)
+	end
+	K.box("SlotFrameTop", V(0.15, 0.15, 1.5), V(-8.0, 8.05, -4.0), C(70, 72, 70), M.Metal)
+	K.box("SlotFrameBot", V(0.15, 0.15, 1.5), V(-8.0, 2.45, -4.0), C(70, 72, 70), M.Metal)
+	-- передняя стена с проёмом 10 × 9
+	wall("FrontWallL", V(3.5, 12, 0.5), V(-6.75, 6, -7.25), true)
+	wall("FrontWallR", V(3.5, 12, 0.5), V(6.75, 6, -7.25), true)
+	wall("FrontHeader", V(10, 3, 0.5), V(0, 10.5, -7.25), false)
+
+	-- рёбра каждые 3 studs и ~60 болтов
+	local BOLT = C(96, 96, 92)
+	for _, x in { -6, -3, 0, 3, 6 } do
+		K.box("Rib", V(0.3, 12, 0.2), V(x, 6, 6.9), C(170, 166, 156), M.Metal)
+		for _, y in { 1, 4, 7, 10 } do K.cyl("Bolt", 0.1, 0.25, V(x, y, 6.75), "Z", BOLT, M.Metal) end
+	end
+	for _, side in { -1, 1 } do
+		for _, z in { -6, -3, 0, 3, 6 } do
+			K.box("Rib", V(0.2, 12, 0.3), V(side * 7.9, 6, z), C(170, 166, 156), M.Metal)
+			for _, y in { 1, 4, 7, 10 } do K.cyl("Bolt", 0.1, 0.25, V(side * 7.75, y, z), "X", BOLT, M.Metal) end
+		end
+	end
+	-- ржавчина только по низу
+	local RUST = C(112, 80, 58)
+	K.box("Rust", V(16, 0.4, 0.05), V(0, 0.2, 6.97), RUST, M.CorrodedMetal, NOCOL)
+	K.box("Rust", V(0.05, 0.4, 14), V(7.97, 0.2, 0), RUST, M.CorrodedMetal, NOCOL)
+	K.box("Rust", V(0.05, 0.35, 10), V(-7.97, 0.18, 2), RUST, M.CorrodedMetal, NOCOL)
+
+	-- поручни y 3.2
+	local function rail(len, pos, axis, n)
+		K.cyl("Handrail", len, 0.35, pos, axis, STEEL, M.Metal)
+		for i = 0, n do
+			local k = -len / 2 + len * i / math.max(n, 1)
+			local bp = if axis == "Z" then pos + V(0, 0, k) else pos + V(k, 0, 0)
+			local towall = if axis == "Z" then V(math.sign(pos.X) * 0.35, 0, 0) else V(0, 0, 0.35)
+			K.box("RailBracket", if axis == "Z" then V(0.7, 0.2, 0.2) else V(0.2, 0.2, 0.7), bp + towall, STEEL, M.Metal)
+		end
+	end
+	rail(12.5, V(7.45, 3.2, 0.25), "Z", 4)
+	rail(9, V(-7.45, 3.2, 2.0), "Z", 3)
+	rail(14, V(0, 3.2, 6.45), "X", 4)
+
+	-- пульт на правой стене
+	local PANEL = C(96, 98, 94)
+	K.box("ControlPanel", V(0.5, 3.2, 2.4), V(7.75, 5.25, -4.5), PANEL, M.Metal)
+	K.cyl("Btn_Up", 0.2, 0.45, V(7.42, 6.1, -5.1), "X", C(64, 66, 64), M.Metal)
+	K.cyl("Btn_Down", 0.2, 0.45, V(7.42, 5.4, -5.1), "X", C(64, 66, 64), M.Metal)
+	K.cyl("Btn_StopStem", 0.2, 0.35, V(7.42, 5.0, -4.0), "X", C(50, 50, 48), M.Metal)
+	K.cyl("Btn_Stop", 0.25, 0.8, V(7.28, 5.0, -4.0), "X", C(150, 32, 26), M.SmoothPlastic)
+	K.cyl("KeySwitch", 0.12, 0.4, V(7.44, 4.2, -4.0), "X", C(150, 130, 72), M.Metal)
+	K.box("Key", V(0.25, 0.08, 0.3), V(7.3, 4.2, -4.0), C(170, 160, 120), M.Metal)
+	local lampPower = K.ball("Lamp_Power", 0.25, V(7.45, 6.55, -5.4), C(70, 200, 110), M.Neon)
+	light(lampPower, "PointLight", { Range = 2, Brightness = 0.4, Color = C(70, 200, 110), Shadows = false })
+	local lampCall = K.ball("Lamp_Call", 0.25, V(7.45, 6.55, -4.6), C(70, 50, 22), M.Neon)
+	light(lampCall, "PointLight", { Range = 2, Brightness = 0.5, Color = C(255, 160, 40), Shadows = false, Enabled = false })
+	K.ball("Lamp_Alarm", 0.25, V(7.45, 6.55, -3.8), C(60, 18, 15), M.SmoothPlastic)
+	local function label(text, pos, w)
+		local p = K.box("Label", V(0.02, 0.18, w or 0.6), pos, C(200, 196, 184), M.SmoothPlastic, NOCOL)
+		sign(p, Enum.NormalId.Left, text, { font = FONT_SMALL, color = C(30, 30, 28), ppu = 200 })
+	end
+	label("ВВЕРХ", V(7.49, 6.1, -4.55))
+	label("ВНИЗ", V(7.49, 5.4, -4.55))
+	label("СТОП", V(7.49, 5.55, -3.5), 0.5)
+	label("СЕТЬ", V(7.49, 6.82, -5.4), 0.5)
+	label("ВЫЗОВ", V(7.49, 6.82, -4.6), 0.55)
+	label("АВАРИЯ", V(7.49, 6.82, -3.75), 0.6)
+
+	-- табло этажа над дверью
+	K.box("Indicator", V(3.2, 1.4, 0.5), V(0, 10.2, -6.75), C(70, 72, 70), M.Metal)
+	local window = K.box("IndicatorWindow", V(2.8, 1.0, 0.04), V(0, 10.2, -6.49), C(25, 18, 12), M.SmoothPlastic, NOCOL)
+	buildIndicator(window)
+
+	-- рация
+	K.box("Radio", V(0.5, 1.2, 1.6), V(7.75, 6.6, -2.0), C(78, 84, 78), M.Metal)
+	for i = 0, 4 do K.box("Grille", V(0.04, 0.06, 0.8), V(7.49, 6.35 + i * 0.12, -2.25), C(25, 26, 24), M.Metal, NOCOL) end
+	K.cyl("Toggle", 0.25, 0.12, V(7.42, 6.95, -1.75), "X", C(180, 180, 175), M.Metal)
+	local radioLamp = K.ball("RadioLamp", 0.15, V(7.46, 6.95, -1.4), C(18, 40, 24), M.Neon)
+	light(radioLamp, "PointLight", { Range = 1.5, Brightness = 0.7, Color = C(70, 200, 110), Shadows = false, Enabled = false })
+	label("СВЯЗЬ", V(7.49, 6.12, -1.7), 0.55)
+
+	-- потолочный светильник в решётке
+	K.cyl("LampBase", 0.2, 1.6, V(0, 11.9, 0), "Y", C(70, 70, 68), M.Metal)
+	K.ball("CabinBulb", 0.7, V(0, 11.45, 0), C(210, 170, 120), M.Neon, { CastShadow = false })
+	for i = 0, 3 do
+		local a = rad(45 + 90 * i)
+		K.box("LampCage", V(0.06, 0.8, 0.06), V(math.cos(a) * 0.5, 11.4, math.sin(a) * 0.5), C(50, 50, 48), M.Metal)
+	end
+	K.cyl("LampCageRing", 0.06, 1.1, V(0, 11.0, 0), "Y", C(50, 50, 48), M.Metal, { CastShadow = false })
+	local lampLight = K.box("CabinLampLight", V(0.2, 0.2, 0.2), V(0, 11.0, 0), C(0, 0, 0), M.SmoothPlastic, INV)
+	light(lampLight, "SpotLight", { Name = "CabinLampSpot", Face = Enum.NormalId.Bottom, Angle = 115, Range = 20, Brightness = 1.6, Color = C(255, 212, 165), Shadows = true })
+	light(lampLight, "PointLight", { Name = "CabinLampFill", Range = 12, Brightness = 0.12, Color = C(255, 212, 165), Shadows = false })
+
+	-- эмалированная табличка
+	local plate = K.box("EnamelPlate", V(6.5, 0.9, 0.05), V(0, 6.5, 6.96), C(188, 194, 190), M.SmoothPlastic, NOCOL)
+	sign(plate, Enum.NormalId.Front, "ГРУЗОВОЙ ЛИФТ № 2 · СТАНЦИЯ 09 · Q = 2000 КГ · 1974",
+		{ font = FONT_PLATE, color = C(38, 56, 86), fade = 0.3, ppu = 80 })
+	K.box("PlateChip", V(0.35, 0.25, 0.06), V(-3.05, 6.8, 6.955), C(60, 58, 54), M.SmoothPlastic, NOCOL)
+	K.box("PlateChip", V(0.25, 0.2, 0.06), V(2.95, 6.18, 6.955), C(60, 58, 54), M.SmoothPlastic, NOCOL)
+
+	-- двери кабины (центральное открывание)
+	local doorL = K.box("DoorPanel_L", V(5.1, 9, 0.4), V(-2.55, 4.5, -7.25), DOOR_GRAY, M.Metal, NOCOL)
+	local doorR = K.box("DoorPanel_R", V(5.1, 9, 0.4), V(2.55, 4.5, -7.25), DOOR_GRAY, M.Metal, NOCOL)
+	doorL:SetAttribute("OpenOffset", V(-5.1, 0, 0))
+	doorR:SetAttribute("OpenOffset", V(5.1, 0, 0))
+	tag(doorL, panelTag); tag(doorR, panelTag)
+	K.box("Latch", V(1.6, 0.3, 0.2), V(-0.4, 5, -6.95), C(60, 60, 58), M.Metal, NOCOL)
+
+	-- метки игроков (−Z = куда смотреть), чуть развёрнуты к центру
+	local anchor = K.anchor("MarkAnchor", V(0, 0.05, 0))
+	K.mark(anchor, "Mark_A", V(2.5, 0, -1.5), 10)
+	K.mark(anchor, "Mark_B", V(-2.5, 0, -1.5), -10)
+	K.mark(anchor, "Mark_C", V(3.5, 0, 3.0), 10)
+	K.mark(anchor, "Mark_D", V(-3.5, 0, 3.0), -10)
+	if isStation then
+		K.mark(anchor, "Late_A", V(1, 0, 5.5), 0)
+		K.mark(anchor, "Late_B", V(-1, 0, 5.5), 0)
+		K.mark(anchor, "Late_C", V(3, 0, 5.5), 0)
+		K.mark(anchor, "Late_D", V(-3, 0, 5.5), 0)
+	end
+	K.box("Bounds", V(16, 12, 14), V(0, 6, 0), C(0, 255, 0), M.SmoothPlastic, INV)
+
+	-- пыль в конусе света
+	local dust = K.box("Dust", V(8, 8, 8), V(0, 6, 0), C(0, 0, 0), M.SmoothPlastic, INV)
+	emitter(dust, { Name = "DustEmitter", Texture = SMOKE, Rate = 8, Lifetime = NR(10, 16), Speed = NR(0.05, 0.15),
+		SpreadAngle = Vector2.new(180, 180), Size = NS(0.07), Transparency = NS(0.35, 0.6), LightInfluence = 1,
+		LightEmission = 0, Color = ColorSequence.new(C(255, 236, 210)), Drag = 0.5, RotSpeed = NR(-20, 20) })
+	return m
+end
+
+-- ============================================================
+-- ДВОР (SurfaceSite)
+-- ============================================================
+local function buildSurface()
+	local m = newModel("SurfaceSite", root, SURFACE_PIVOT, true)
+	local K = Kit(m, SURFACE_PIVOT)
+	local CONC = C(128, 126, 120)
+
+	if OPTIONS.BUILD_TERRAIN then
+		local terr = workspace.Terrain
+		terr:FillBlock(SURFACE_PIVOT * CF(0, -6, -40), V(420, 12, 420), M.Snow)
+		pcall(function() terr:SetMaterialColor(M.Snow, C(205, 212, 222)) end)
+		for i = 1, 30 do
+			local x, z = rng:NextNumber(-120, 120), rng:NextNumber(-190, 60)
+			local onPath = math.abs(x - 4) < 12 and z > -105 and z < -10
+			local onTruck = math.abs(x - 12) < 8 and math.abs(z + 84) < 12
+			local inHouse = math.abs(x) < 23 and z > -19 and z < 21
+			if not (onPath or onTruck or inHouse) then
+				terr:FillBall((SURFACE_PIVOT * CF(x, -rng:NextNumber(2.5, 4.5), z)).Position, rng:NextNumber(4, 8), M.Snow)
+			end
+		end
+		for _, x in { -24, 24 } do
+			for z = -14, 14, 7 do terr:FillBall((SURFACE_PIVOT * CF(x, -2.5, z)).Position, 5, M.Snow) end
+		end
+		for _, h in { { -160, -260, 70 }, { 40, -300, 90 }, { 220, -220, 60 }, { -260, -80, 60 } } do
+			terr:FillBall((SURFACE_PIVOT * CF(h[1], -h[3] * 0.55, h[2])).Position, h[3], M.Snow)
+		end
+	end
+	K.box("PlowedTrack", V(9, 0.06, 66), V(3, 0.03, -50), C(176, 182, 190), M.Snow, NOCOL)
+
+	-- копровое здание (подъёмная машина) 40 × 24 × 34
+	K.box("LandingFloor", V(38, 0.3, 15), V(0, -0.15, -8.5), C(108, 106, 102), M.Concrete)
+	K.box("FrontWallL", V(13, 24, 1), V(-13.5, 12, -16), CONC, M.Concrete)
+	K.box("FrontWallR", V(13, 24, 1), V(13.5, 12, -16), CONC, M.Concrete)
+	K.box("FrontWallTop", V(14, 12, 1), V(0, 18, -16), CONC, M.Concrete)
+	K.box("BackWall", V(40, 24, 1), V(0, 12, 18), CONC, M.Concrete)
+	K.box("SideWallL", V(1, 24, 34), V(-20, 12, 1), CONC, M.Concrete)
+	K.box("SideWallR", V(1, 24, 34), V(20, 12, 1), CONC, M.Concrete)
+	K.box("Roof", V(42, 1, 36), V(0, 24.5, 1), C(96, 94, 90), M.Concrete)
+	K.box("RoofSnow", V(41, 0.6, 35), V(0, 25.3, 1), C(228, 233, 240), M.Snow)
+	K.box("Plinth", V(13, 1, 1.4), V(-13.5, 0.5, -16.7), C(100, 98, 94), M.Concrete)
+	K.box("Plinth", V(13, 1, 1.4), V(13.5, 0.5, -16.7), C(100, 98, 94), M.Concrete)
+	-- рулонные ворота 14 × 12, подняты до 8
+	K.box("RollingDoor", V(14, 4, 0.3), V(0, 10, -16.4), C(108, 110, 104), M.CorrodedMetal)
+	for y = 8.4, 11.8, 0.5 do K.box("RollRib", V(14, 0.08, 0.05), V(0, y, -16.58), C(80, 82, 78), M.Metal, NOCOL) end
+	K.box("RollHousing", V(15, 1.6, 1.4), V(0, 12.8, -17.1), C(90, 92, 88), M.Metal)
+	-- узкие высокие окна (одно тёплое)
+	for i, x in { -16, -10, 10, 16 } do
+		local warm = i == 3
+		local w = K.box("Window", V(1.5, 4, 0.1), V(x, 18, -16.55), if warm then C(120, 86, 48) else C(22, 25, 29),
+			if warm then M.Neon else M.Glass, { Reflectance = if warm then 0 else 0.15, CastShadow = false })
+		if warm then light(w, "PointLight", { Range = 8, Brightness = 0.25, Color = C(255, 190, 120), Shadows = false }) end
+	end
+	-- надписи
+	local st1 = K.box("Stencil_Station", V(12, 2.4, 0.05), V(-13, 13.5, -16.55), C(0, 0, 0), M.SmoothPlastic, INV)
+	sign(st1, Enum.NormalId.Front, "СТАНЦИЯ 09", { color = C(206, 202, 192), fade = 0.25, ppu = 40 })
+	local warnPlate = K.box("Sign_NoEntry", V(5.2, 1.5, 0.05), V(11.6, 6, -16.55), C(200, 196, 186), M.SmoothPlastic, NOCOL)
+	sign(warnPlate, Enum.NormalId.Front, "ПОСТОРОННИМ ВХОД ВОСПРЕЩЁН", { font = FONT_PLATE, color = C(32, 30, 28), ppu = 60 })
+	-- натриевый фонарь над воротами (0, 13, −17)
+	K.box("SodiumArm", V(0.3, 0.3, 1.5), V(0, 13.35, -17.2), C(60, 62, 60), M.Metal)
+	K.box("SodiumHousing", V(1.3, 0.5, 0.9), V(0, 13.05, -17.75), C(70, 72, 70), M.Metal)
+	K.box("SodiumBulb", V(0.9, 0.12, 0.55), V(0, 12.75, -17.75), C(255, 170, 90), M.Neon, { CastShadow = false })
+	local sodium = K.box("SodiumLight", V(0.2, 0.2, 0.2), V(0, 12.6, -17.75), C(0, 0, 0), M.SmoothPlastic, INV)
+	light(sodium, "SpotLight", { Face = Enum.NormalId.Bottom, Brightness = 2.0, Range = 42, Angle = 75, Color = C(255, 168, 88), Shadows = true })
+
+	-- внутренняя стена шахты с воротами лифта
+	K.box("LandingWallL", V(15, 24, 0.5), V(-12.5, 12, -0.85), C(118, 116, 110), M.Concrete)
+	K.box("LandingWallR", V(15, 24, 0.5), V(12.5, 12, -0.85), C(118, 116, 110), M.Concrete)
+	K.box("LandingWallTop", V(10, 15, 0.5), V(0, 16.5, -0.85), C(118, 116, 110), M.Concrete)
+	local lpL = K.box("LandingPanel_L", V(5.1, 9, 0.4), V(-2.55, 4.5, -0.85), DOOR_GRAY, M.Metal, NOCOL)
+	local lpR = K.box("LandingPanel_R", V(5.1, 9, 0.4), V(2.55, 4.5, -0.85), DOOR_GRAY, M.Metal, NOCOL)
+	lpL:SetAttribute("OpenOffset", V(-5.1, 0, 0)); lpR:SetAttribute("OpenOffset", V(5.1, 0, 0))
+	tag(lpL, "TLS_SurfaceDoorPanel"); tag(lpR, "TLS_SurfaceDoorPanel")
+	sign(lpL, Enum.NormalId.Front, "0", { color = C(225, 222, 210), fade = 0.3, size = UDim2.fromScale(0.4, 0.14), pos = UDim2.fromScale(0.05, 0.25), align = Enum.TextXAlignment.Left })
+	sign(lpR, Enum.NormalId.Front, "0", { color = C(225, 222, 210), fade = 0.3, size = UDim2.fromScale(0.4, 0.14), pos = UDim2.fromScale(0.55, 0.25), align = Enum.TextXAlignment.Right })
+	local col = K.box("DoorCollider", V(10, 9, 1), V(0, 4.5, -0.85), C(255, 0, 0), M.SmoothPlastic,
+		{ Transparency = 1, CanCollide = true, CanQuery = false, CanTouch = false, CastShadow = false })
+	tag(col, "TLS_SurfaceDoorCollider")
+	local liftPlate = K.box("LiftPlate", V(6.4, 0.8, 0.05), V(0, 10.1, -1.13), C(176, 178, 170), M.SmoothPlastic, NOCOL)
+	sign(liftPlate, Enum.NormalId.Front, "ЛИФТ ГРУЗОВОЙ · СТАНЦИЯ 09", { font = FONT_PLATE, color = C(40, 44, 48), fade = 0.35, ppu = 80 })
+	for i = 0, 9 do -- выцветшая жёлто-чёрная полоса на пороге
+		K.box("SillStripe", V(1, 0.03, 0.5), V(-4.5 + i, 0.015, -1.45), if i % 2 == 0 then C(176, 152, 64) else C(34, 34, 32), M.SmoothPlastic, NOCOL)
+	end
+	for i = 1, 5 do -- солевые разводы
+		K.box("Salt", V(rng:NextNumber(1.5, 4), 0.02, rng:NextNumber(1, 3)), V(rng:NextNumber(-12, 12), 0.012, rng:NextNumber(-14, -3)),
+			C(170, 170, 166), M.Concrete, { CanCollide = false, Transparency = 0.55 }, CFrame.Angles(0, rng:NextNumber(0, 3), 0))
+	end
+	-- рабочая лампа в решётке на площадке
+	K.box("WorkLampHousing", V(0.8, 1.0, 0.5), V(-6.6, 7.6, -1.35), C(60, 62, 58), M.Metal)
+	K.ball("WorkLampBulb", 0.5, V(-6.6, 7.4, -1.7), C(255, 210, 160), M.Neon, { CastShadow = false })
+	for i = -1, 1 do K.box("WorkLampCage", V(0.05, 0.7, 0.05), V(-6.6 + i * 0.22, 7.4, -1.95), C(40, 40, 38), M.Metal) end
+	local wl = K.box("LandingLamp", V(0.2, 0.2, 0.2), V(-6.6, 7.2, -2.0), C(0, 0, 0), M.SmoothPlastic, INV)
+	light(wl, "PointLight", { Range = 14, Brightness = 0.8, Color = C(255, 210, 160), Shadows = true })
+
+	-- копёр: решётчатая башня над стволом (x 0, z 7)
+	local STEEL_HF, RUSTY = C(72, 78, 74), C(66, 64, 60)
+	local base, top, y0, y1 = 6, 3.5, 25.6, 66
+	local function corner(h, sx, sz)
+		local k = (h - y0) / (y1 - y0)
+		local s = base + (top - base) * k
+		return V(sx * s, h, 7 + sz * s)
+	end
+	local CORNERS = { { 1, 1 }, { -1, 1 }, { -1, -1 }, { 1, -1 } }
+	for _, c in CORNERS do K.beam("HF_Leg", corner(y0, c[1], c[2]), corner(y1, c[1], c[2]), 0.8, STEEL_HF, M.Metal) end
+	local levels = { 25.6, 33.7, 41.8, 49.9, 58.0, 66.0 }
+	for li = 1, #levels do
+		local h = levels[li]
+		for ci = 1, 4 do
+			local a, b = CORNERS[ci], CORNERS[ci % 4 + 1]
+			K.beam("HF_Strut", corner(h, a[1], a[2]), corner(h, b[1], b[2]), 0.45, STEEL_HF, M.Metal)
+			if li < #levels then
+				local h2 = levels[li + 1]
+				K.beam("HF_Brace", corner(h, a[1], a[2]), corner(h2, b[1], b[2]), 0.3, if (li + ci) % 3 == 0 then RUSTY else STEEL_HF, M.Metal)
+				K.beam("HF_Brace", corner(h, b[1], b[2]), corner(h2, a[1], a[2]), 0.3, STEEL_HF, M.Metal)
+			end
+		end
+	end
+	K.box("HF_Deck", V(8, 0.4, 8), V(0, 66.2, 7), RUSTY, M.CorrodedMetal)
+	for _, sx in { -1, 1 } do -- откосы (подкосы) к земле за зданием
+		K.beam("HF_BackLeg", V(sx * 3.5, 62, 10), V(sx * 5, 0, 40), 0.9, STEEL_HF, M.Metal)
+		K.beam("HF_BackBrace", V(sx * 4.2, 31, 25), V(sx * 6, 25.6, 18), 0.5, STEEL_HF, M.Metal)
+	end
+	K.beam("HF_BackTie", V(-4.2, 31, 25), V(4.2, 31, 25), 0.4, STEEL_HF, M.Metal)
+	-- два шкива Ø12
+	for _, x in { -1.4, 1.4 } do
+		local c0 = V(x, 72.2, 7)
+		K.cyl("SheaveHub", 0.7, 1.4, c0, "X", RUSTY, M.CorrodedMetal)
+		local N = 16
+		for i = 0, N - 1 do
+			local a0, a1 = 2 * math.pi * i / N, 2 * math.pi * (i + 1) / N
+			K.beam("SheaveRim", c0 + V(0, math.cos(a0) * 6, math.sin(a0) * 6), c0 + V(0, math.cos(a1) * 6, math.sin(a1) * 6), 0.45, RUSTY, M.CorrodedMetal)
+		end
+		for i = 0, 3 do
+			local a = math.pi / 4 + math.pi / 2 * i
+			K.beam("SheaveSpoke", c0, c0 + V(0, math.cos(a) * 5.8, math.sin(a) * 5.8), 0.25, RUSTY, M.CorrodedMetal)
+		end
+		K.box("SheaveBearing", V(0.6, 0.8, 1.2), V(x, 71.6, 7), STEEL_HF, M.Metal)
+	end
+	K.box("HF_Mast", V(0.2, 12, 0.2), V(0, 72, 3.5), STEEL_HF, M.Metal)
+	local obs = K.ball("ObstructionLamp", 0.5, V(0, 78.2, 3.5), C(190, 40, 30), M.Neon, { CastShadow = false })
+	light(obs, "PointLight", { Range = 10, Brightness = 0.8, Color = C(190, 40, 30), Shadows = false })
+	K.beam("HoistRope", V(-1.4, 72.2, 1), V(-1.4, 26, 1.2), 0.12, C(40, 40, 38), M.Metal)
+	K.beam("HoistRope", V(1.4, 72.2, 13), V(1.4, 26, 12.8), 0.12, C(40, 40, 38), M.Metal)
+
+	-- ЛЭП: 6 опор по 22, пролёт 40, входят слева по диагонали к трансформатору
+	local dir = V(0.865, 0, 0.5016).Unit
+	local perp = V(-dir.Z, 0, dir.X)
+	local poles = {}
+	for i = 0, 5 do
+		local p0 = V(36, 0, -36) + dir * (40 * i)
+		K.cyl("Pole", 22, 1.0, p0 + V(0, 11, 0), "Y", CONC, M.Concrete)
+		local topc = p0 + V(0, 21.4, 0)
+		K.beam("Crossarm", topc - perp * 3, topc + perp * 3, 0.4, C(90, 88, 82), M.Concrete)
+		local ins = {}
+		for j = -1, 1 do
+			local ip = topc + perp * (2.4 * j) + V(0, 0.45, 0)
+			local insPart = K.cyl("Insulator", 0.6, 0.32, ip, "Y", C(204, 198, 182), M.SmoothPlastic)
+			local att = Instance.new("Attachment")
+			att.Name = "Wire"
+			att.Position = V(0.3, 0, 0) -- верх изолятора (ось X цилиндра повернута вверх)
+			att.Parent = insPart
+			ins[j] = att
+		end
+		poles[i] = ins
+	end
+	local function wire(a0, a1, sag)
+		local r = Instance.new("RopeConstraint")
+		r.Attachment0, r.Attachment1 = a0, a1
+		r.Visible = true
+		r.Thickness = 0.08
+		r.Color = BrickColor.new("Really black")
+		r.Length = (a0.WorldPosition - a1.WorldPosition).Magnitude * (sag or 1.03)
+		r.Parent = a0.Parent
+	end
+	for i = 0, 4 do
+		for j = -1, 1 do wire(poles[i][j], poles[i + 1][j]) end
+	end
+	-- трансформаторная площадка с забором
+	local TX, TZ = 44, -24
+	K.box("TransformerPad", V(10, 0.4, 10), V(TX, 0.2, TZ), C(110, 108, 104), M.Concrete)
+	K.box("Transformer", V(3.2, 4, 2.6), V(TX, 2.4, TZ), C(80, 86, 80), M.Metal)
+	for i = -3, 3 do K.box("Fin", V(0.1, 3, 0.6), V(TX + i * 0.45, 2.3, TZ - 1.6), C(70, 76, 70), M.Metal) end
+	local bush = {}
+	for j = -1, 1 do
+		local b = K.cyl("Bushing", 1.0, 0.3, V(TX + j * 0.9, 4.9, TZ), "Y", C(204, 198, 182), M.SmoothPlastic)
+		local a = Instance.new("Attachment"); a.Name = "Wire"; a.Position = V(0.5, 0, 0); a.Parent = b
+		bush[j] = a
+	end
+	for j = -1, 1 do wire(poles[0][j], bush[j], 1.06) end
+	local function fenceSide(a, b)
+		local len = (b - a).Magnitude
+		local n = math.max(1, math.floor(len / 2.5))
+		for i = 0, n do K.cyl("FencePost", 3.4, 0.15, a:Lerp(b, i / n) + V(0, 1.7, 0), "Y", C(90, 92, 90), M.Metal) end
+		for _, y in { 0.4, 1.6, 2.8, 3.3 } do K.beam("FenceRail", a + V(0, y, 0), b + V(0, y, 0), 0.07, C(100, 102, 100), M.Metal) end
+		for i = 0, n * 4 do K.beam("FenceWire", a:Lerp(b, i / (n * 4)) + V(0, 0.4, 0), a:Lerp(b, i / (n * 4)) + V(0, 2.8, 0), 0.03, C(110, 112, 110), M.Metal) end
+	end
+	local f0, f1, f2, f3 = V(TX - 5, 0, TZ - 5), V(TX + 5, 0, TZ - 5), V(TX + 5, 0, TZ + 5), V(TX - 5, 0, TZ + 5)
+	fenceSide(f0, f1); fenceSide(f1, f2); fenceSide(f2, f3); fenceSide(f3, f0)
+	local hv = K.box("Sign_HighVoltage", V(3.2, 1.1, 0.05), V(TX, 2.0, TZ - 5.1), C(212, 182, 52), M.SmoothPlastic, NOCOL)
+	sign(hv, Enum.NormalId.Front, "ВЫСОКОЕ НАПРЯЖЕНИЕ", { font = FONT_PLATE, color = C(20, 20, 18), ppu = 80 })
+
+	-- грузовик 6×6 (12, 0, −84), смотрит на +Z, фары включены
+	local GRAY, DARK = C(88, 92, 84), C(36, 36, 34)
+	local tx, tz = 12, -84
+	K.box("Truck_Chassis", V(5.6, 0.8, 14), V(tx, 1.9, tz), C(48, 50, 48), M.Metal)
+	for _, wz in { 4.2, -2.0, -4.6 } do
+		for _, sx in { -1, 1 } do
+			K.cyl("Truck_Wheel", 1.2, 3.4, V(tx + sx * 3.2, 1.7, tz + wz), "X", C(28, 28, 28), RUBBER)
+			K.cyl("Truck_Hub", 1.25, 1.4, V(tx + sx * 3.2, 1.7, tz + wz), "X", C(70, 72, 68), M.Metal)
+		end
+	end
+	K.box("Truck_Cab", V(6.6, 4, 4.2), V(tx, 4.6, tz + 4.6), GRAY, M.Metal)
+	K.box("Truck_Hood", V(6.2, 2.2, 1.8), V(tx, 3.7, tz + 7.6), GRAY, M.Metal)
+	K.box("Truck_Grille", V(4.6, 1.4, 0.1), V(tx, 3.4, tz + 8.55), DARK, M.Metal)
+	K.box("Truck_Bumper", V(6.8, 0.6, 0.6), V(tx, 2.3, tz + 8.7), DARK, M.Metal)
+	K.box("Truck_Windshield", V(6.0, 1.7, 0.1), V(tx, 5.6, tz + 6.72), C(18, 22, 26), M.Glass, { Reflectance = 0.2 })
+	for _, sx in { -1, 1 } do K.box("Truck_SideWindow", V(0.1, 1.5, 2.2), V(tx + sx * 3.31, 5.6, tz + 4.9), C(18, 22, 26), M.Glass, { Reflectance = 0.2 }) end
+	K.box("Truck_Box", V(6.8, 4.6, 8), V(tx, 4.7, tz - 2.5), GRAY, M.Metal)
+	K.box("Truck_BoxSnow", V(6.6, 0.3, 7.8), V(tx, 7.15, tz - 2.5), C(225, 230, 236), M.Snow)
+	K.box("Truck_CabSnow", V(6.2, 0.25, 3.8), V(tx, 6.72, tz + 4.6), C(225, 230, 236), M.Snow)
+	for i, sx in { -1, 1 } do
+		K.box("Truck_Headlight", V(0.9, 0.6, 0.1), V(tx + sx * 2.3, 3.5, tz + 8.58), C(255, 240, 212), M.Neon, { CastShadow = false })
+		local lp = newPart(m, "Truck_HeadlightBeam", V(0.2, 0.2, 0.2), SURFACE_PIVOT * CFrame.lookAt(V(tx + sx * 2.3, 3.5, tz + 8.8), V(tx + sx * 2.3, 2.6, tz + 30)), C(0, 0, 0), M.SmoothPlastic, INV)
+		light(lp, "SpotLight", { Face = Enum.NormalId.Front, Brightness = 2.6, Range = 55, Angle = 40, Color = C(255, 238, 210), Shadows = i == 1 })
+	end
+
+	-- метки во дворе: смотрят на здание (+Z)
+	local anchor = K.anchor("MarkAnchor", V(0, 0.05, -40))
+	for _, d in {
+		{ "Start_A", 2, -70 }, { "Start_B", -2, -70 }, { "Start_C", 2.5, -74 }, { "Start_D", -2.5, -74 },
+		{ "Door_A", 2, -14 }, { "Door_B", -2, -14 }, { "Door_C", 2.5, -17.5 }, { "Door_D", -2.5, -17.5 },
+		{ "PreBoard_A", 2, -8 }, { "PreBoard_B", -2, -8 }, { "PreBoard_C", 3, -4 }, { "PreBoard_D", -3, -4 },
+	} do
+		K.mark(anchor, d[1], V(d[2], 0, d[3]), 180)
+	end
+	return m
+end
+
+-- ============================================================
+-- СТАНЦИЯ 09 (в пространстве Cabin_Station)
+-- ============================================================
+local function buildStation()
+	local m = newModel("Station09", root, STATION_PIVOT, true)
+	local K = Kit(m, STATION_PIVOT)
+	local LOW, HIGH = C(92, 100, 94), C(178, 174, 162)
+	local Z0, Z1 = -7.6, -148.6
+	local L = Z0 - Z1
+	local ZC = (Z0 + Z1) / 2
+
+	-- торцевая стена площадки с дверями лифта
+	K.box("LandingWallL", V(1, 10, 0.5), V(-5.5, 5, -7.85), HIGH, M.Concrete)
+	K.box("LandingWallR", V(1, 10, 0.5), V(5.5, 5, -7.85), HIGH, M.Concrete)
+	K.box("LandingWallTop", V(10, 1, 0.5), V(0, 9.5, -7.85), HIGH, M.Concrete)
+	local lpL = K.box("LandingPanel_L", V(5.1, 9, 0.4), V(-2.55, 4.5, -7.85), DOOR_GRAY, M.Metal, NOCOL)
+	local lpR = K.box("LandingPanel_R", V(5.1, 9, 0.4), V(2.55, 4.5, -7.85), DOOR_GRAY, M.Metal, NOCOL)
+	lpL:SetAttribute("OpenOffset", V(-5.1, 0, 0)); lpR:SetAttribute("OpenOffset", V(5.1, 0, 0))
+	tag(lpL, "TLS_StationDoorPanel"); tag(lpR, "TLS_StationDoorPanel")
+	local col = K.box("DoorCollider", V(10, 9, 1), V(0, 4.5, -7.85), C(255, 0, 0), M.SmoothPlastic,
+		{ Transparency = 1, CanCollide = true, CanQuery = false, CanTouch = false, CastShadow = false })
+	tag(col, "TLS_StationDoorCollider")
+	for i = 0, 9 do
+		K.box("SillStripe", V(1, 0.03, 0.5), V(-4.5 + i, 0.015, -8.4), if i % 2 == 0 then C(176, 152, 64) else C(34, 34, 32), M.SmoothPlastic, NOCOL)
+	end
+
+	-- коридор 12 × 10, 140 studs
+	K.box("Floor", V(12.5, 0.5, L), V(0, -0.25, ZC), C(120, 118, 112), M.Concrete)
+	K.box("Ceiling", V(12.5, 0.5, L), V(0, 10.25, ZC), C(100, 100, 96), M.Concrete)
+	local function sideWall(x, za, zb)
+		local len, zc = za - zb, (za + zb) / 2
+		K.box("WallLow", V(0.5, 3.5, len), V(x, 1.75, zc), LOW, M.Concrete)
+		K.box("WallHigh", V(0.5, 6.5, len), V(x, 6.75, zc), HIGH, M.Concrete)
+		K.box("WallStripe", V(0.06, 0.12, len), V(x - math.sign(x) * 0.27, 3.5, zc), C(70, 76, 70), M.SmoothPlastic, NOCOL)
+	end
+	sideWall(-6.25, Z0, Z1)
+	sideWall(6.25, Z0, -48)
+	sideWall(6.25, -56, Z1)
+	K.box("EndWall", V(12.5, 10, 0.5), V(0, 5, Z1 - 0.25), HIGH, M.Concrete)
+	-- боковое ответвление справа (44 studs от площадки)
+	K.box("J_Floor", V(12, 0.5, 8.5), V(12.25, -0.25, -52), C(118, 116, 110), M.Concrete)
+	K.box("J_Ceiling", V(12, 0.5, 8.5), V(12.25, 10.25, -52), C(100, 100, 96), M.Concrete)
+	for _, z in { -47.75, -56.25 } do
+		K.box("J_WallLow", V(12, 3.5, 0.5), V(12.25, 1.75, z), LOW, M.Concrete)
+		K.box("J_WallHigh", V(12, 6.5, 0.5), V(12.25, 6.75, z), HIGH, M.Concrete)
+	end
+	K.box("J_End", V(0.5, 10, 8.5), V(18.5, 5, -52), HIGH, M.Concrete)
+	local jf = K.box("J_Fill", V(0.2, 0.2, 0.2), V(12, 8, -52), C(0, 0, 0), M.SmoothPlastic, INV)
+	light(jf, "PointLight", { Range = 12, Brightness = 0.3, Color = C(170, 180, 195), Shadows = false })
+
+	-- пол: выцветшая линия прохода и решётка стока
+	for _, x in { -4.2, 4.2 } do K.box("WalkLine", V(0.15, 0.02, L - 2), V(x, 0.011, ZC), C(150, 140, 90), M.SmoothPlastic, { CanCollide = false, Transparency = 0.45 }) end
+	K.box("DrainGrate", V(1.6, 0.03, 1.6), V(0, 0.015, -27), C(48, 50, 48), M.DiamondPlate, NOCOL)
+
+	-- трубы, кабельный лоток, вентиляционный короб
+	K.cyl("Pipe", L, 0.5, V(-5.45, 8.95, ZC), "Z", C(90, 92, 88), M.Metal)
+	K.cyl("Pipe", L, 0.7, V(-5.3, 8.1, ZC), "Z", C(104, 82, 64), M.CorrodedMetal)
+	K.cyl("PipeInsulated", L, 1.1, V(-5.15, 6.95, ZC), "Z", C(170, 165, 150), M.Fabric)
+	for z = -12, -146, -10 do K.box("PipeBracket", V(1.4, 0.15, 0.3), V(-5.4, 7.55, z), C(70, 72, 70), M.Metal) end
+	K.box("CableTray", V(0.9, 0.15, L), V(5.45, 9.3, ZC), C(110, 112, 108), M.Metal)
+	K.box("Cables", V(0.6, 0.2, L), V(5.45, 9.45, ZC), C(30, 30, 30), M.Plastic)
+	K.box("VentDuct", V(2.2, 1.2, L), V(-1.8, 9.4, ZC), C(130, 132, 128), M.Metal)
+
+	-- светильники каждые 14 studs с z −10; на −66 мёртвый; дальний «дышащий» на −120
+	local lampZ = { -10, -24, -38, -52, -66, -80, -94, -108 }
+	for _, z in lampZ do
+		K.box("LampHousing", V(1.2, 0.3, 0.8), V(1.5, 9.85, z), C(60, 60, 58), M.Metal)
+		for _, dx in { -0.45, 0, 0.45 } do K.box("LampCage", V(0.05, 0.4, 0.75), V(1.5 + dx, 9.55, z), C(40, 40, 38), M.Metal) end
+		if z == -66 then
+			K.box("DeadLamp", V(0.6, 0.35, 0.45), V(1.5, 9.55, z), C(52, 48, 42), M.SmoothPlastic, { CastShadow = false })
+		else
+			local b = K.box("CorridorLamp", V(0.6, 0.35, 0.45), V(1.5, 9.55, z), C(255, 220, 180), M.Neon, { CastShadow = false })
+			b:SetAttribute("Z", z)
+			light(b, "SpotLight", { Name = "Spot", Face = Enum.NormalId.Bottom, Angle = 100, Range = 16, Brightness = 1.1,
+				Color = C(255, 220, 180), Shadows = (z == -10 or z == -38) })
+		end
+	end
+	for _, z in { -15, -35, -55, -75, -95, -115, -135 } do
+		local f = K.box("CoolFill", V(0.2, 0.2, 0.2), V(0, 8, z), C(0, 0, 0), M.SmoothPlastic, INV)
+		light(f, "PointLight", { Range = 18, Brightness = 0.15, Color = C(170, 180, 195), Shadows = false })
+	end
+	K.box("LampHousing", V(1.2, 0.3, 0.8), V(1.5, 9.85, -120), C(60, 60, 58), M.Metal)
+	local far = K.box("FarLamp", V(0.6, 0.35, 0.45), V(1.5, 9.55, -120), C(255, 205, 150), M.Neon, { CastShadow = false })
+	light(far, "SpotLight", { Face = Enum.NormalId.Bottom, Angle = 100, Range = 22, Brightness = 0.8, Color = C(255, 205, 150), Shadows = false })
+
+	-- двери 09-1xx со статус-лампами (красная сверху = заперто, зелёная снизу = открыто)
+	local function door(sx, z, number, green)
+		local wx = 6 * sx
+		local face = if sx < 0 then Enum.NormalId.Right else Enum.NormalId.Left
+		K.box("DoorLeaf", V(0.2, 7.6, 4.4), V(wx - sx * 0.1, 3.8, z), C(124, 126, 124), M.Metal)
+		for _, dz in { -2.4, 2.4 } do K.box("DoorJamb", V(0.3, 8, 0.4), V(wx - sx * 0.15, 4, z + dz), C(96, 98, 96), M.Metal) end
+		K.box("DoorHeader", V(0.3, 0.4, 5.2), V(wx - sx * 0.15, 7.8, z), C(96, 98, 96), M.Metal)
+		K.cyl("DoorHandle", 0.25, 0.18, V(wx - sx * 0.3, 3.6, z + (if sx < 0 then -1.6 else 1.6)), "X", C(150, 148, 140), M.Metal)
+		local plate = K.box("DoorNumber", V(0.03, 0.5, 1.6), V(wx - sx * 0.22, 6.7, z), C(196, 192, 180), M.SmoothPlastic, NOCOL)
+		sign(plate, face, number, { font = FONT_STENCIL, color = C(30, 30, 28), ppu = 100 })
+		local lz = z + (if sx < 0 then 3.0 else -3.0) -- «слева от рамы» для смотрящего на дверь
+		local lamp = K.ball("StatusLamp", 0.25, V(wx - sx * 0.15, if green then 4.5 else 6.5, lz),
+			if green then C(60, 190, 90) else C(190, 40, 30), M.Neon, { CastShadow = false })
+		light(lamp, "PointLight", { Range = 2.5, Brightness = 0.6, Color = lamp.Color, Shadows = false })
+		K.box("StatusLampPlate", V(0.05, 2.6, 0.45), V(wx - sx * 0.03, 5.5, lz), C(70, 72, 70), M.Metal, NOCOL)
+	end
+	door(-1, -40, "09-101", false); door(-1, -62, "09-103", true); door(-1, -84, "09-105", false); door(-1, -112, "09-107", false)
+	door(1, -20, "09-102", false); door(1, -70, "09-104", false); door(1, -100, "09-106", true); door(1, -130, "09-108", false)
+	-- дверь в торце ответвления и дверь радиоузла в конце коридора
+	K.box("J_DoorLeaf", V(0.2, 7.6, 4.4), V(18.15, 3.8, -52), C(124, 126, 124), M.Metal)
+	local jn = K.box("J_DoorNumber", V(0.03, 0.5, 1.6), V(18.05, 6.7, -52), C(196, 192, 180), M.SmoothPlastic, NOCOL)
+	sign(jn, Enum.NormalId.Left, "09-114", { ppu = 100 })
+	K.box("EndDoorLeaf", V(4.4, 7.6, 0.2), V(0, 3.8, Z1 + 0.1), C(124, 126, 124), M.Metal)
+	local en = K.box("EndDoorPlate", V(3.2, 0.6, 0.03), V(0, 8.2, Z1 + 0.22), C(196, 192, 180), M.SmoothPlastic, NOCOL)
+	sign(en, Enum.NormalId.Back, "09-120 · РАДИОУЗЕЛ", { ppu = 100 })
+
+	-- надписи на стенах
+	for _, sx in { -1, 1 } do
+		local p = K.box("Marking_Level", V(0.04, 1.0, 6.5), V(sx * 5.97, 4.6, -11.5), C(0, 0, 0), M.SmoothPlastic, INV)
+		sign(p, if sx < 0 then Enum.NormalId.Right else Enum.NormalId.Left, "СТАНЦИЯ 09 · УРОВЕНЬ 09", { color = C(58, 64, 58), fade = 0.3, ppu = 60 })
+	end
+	local radio = K.box("Sign_RadioRoom", V(0.08, 1.0, 3.8), V(5.94, 6.2, -30), C(216, 210, 194), M.SmoothPlastic, NOCOL)
+	sign(radio, Enum.NormalId.Left, "← РАДИОУЗЕЛ", { font = FONT_PLATE, color = C(28, 32, 28), ppu = 100 })
+	-- план эвакуации, пожарный шкаф, телефон, коробка связи с зелёным диодом
+	local evac = K.box("EvacBoard", V(0.06, 2.2, 3.0), V(-5.95, 5.4, -22), C(190, 186, 170), M.SmoothPlastic, NOCOL)
+	sign(evac, Enum.NormalId.Right, "ПЛАН ЭВАКУАЦИИ", { font = FONT_PLATE, color = C(40, 70, 46), size = UDim2.fromScale(0.9, 0.16), pos = UDim2.fromScale(0.05, 0.04), ppu = 100 })
+	for i = 0, 4 do K.box("EvacLine", V(0.02, 0.05, rng:NextNumber(1.2, 2.4)), V(-5.91, 4.6 + i * 0.25, -22 + rng:NextNumber(-0.3, 0.3)), C(60, 90, 60), M.SmoothPlastic, NOCOL) end
+	K.box("HoseCabinet", V(0.5, 2.4, 1.8), V(-5.75, 3.0, -30), C(118, 44, 36), M.Metal)
+	local hose = K.box("HoseLabel", V(0.03, 0.4, 0.8), V(-5.48, 3.9, -30), C(220, 216, 204), M.SmoothPlastic, NOCOL)
+	sign(hose, Enum.NormalId.Right, "ПК", { ppu = 100 })
+	K.box("WallPhone", V(0.35, 0.9, 0.6), V(-5.82, 4.8, -34), C(50, 52, 48), M.Plastic)
+	K.box("Handset", V(0.15, 0.7, 0.18), V(-5.6, 4.85, -33.8), C(30, 30, 28), M.Plastic)
+	K.box("RadioJunction", V(0.4, 1.0, 1.2), V(-5.8, 6.0, -48), C(110, 114, 108), M.Metal)
+	local led = K.ball("JunctionLED", 0.15, V(-5.58, 6.3, -47.7), C(60, 190, 90), M.Neon, { CastShadow = false })
+	light(led, "PointLight", { Range = 1.2, Brightness = 0.5, Color = C(60, 190, 90), Shadows = false })
+	local jl = K.box("JunctionLabel", V(0.03, 0.25, 0.7), V(-5.58, 5.75, -48), C(200, 196, 184), M.SmoothPlastic, NOCOL)
+	sign(jl, Enum.NormalId.Right, "СВЯЗЬ", { font = FONT_SMALL, ppu = 150 })
+
+	-- дымка и пыль
+	for _, z in { -30, -70, -110 } do
+		local h = K.box("Haze", V(10, 1, 40), V(0, 8.2, z), C(0, 0, 0), M.SmoothPlastic, INV)
+		emitter(h, { Texture = SMOKE, Rate = 1.5, Lifetime = NR(12, 18), Speed = NR(0.1, 0.3), SpreadAngle = Vector2.new(180, 30),
+			Size = NS(8, 12), Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 1), NumberSequenceKeypoint.new(0.3, 0.94), NumberSequenceKeypoint.new(1, 1) }),
+			LightInfluence = 1, Color = ColorSequence.new(C(190, 184, 172)), RotSpeed = NR(-6, 6), Rotation = NR(0, 360) })
+	end
+	for _, z in { -10, -24, -38 } do
+		local d = K.box("LampDust", V(3, 6, 3), V(1.5, 5.5, z), C(0, 0, 0), M.SmoothPlastic, INV)
+		emitter(d, { Texture = SMOKE, Rate = 3, Lifetime = NR(8, 12), Speed = NR(0.05, 0.12), SpreadAngle = Vector2.new(180, 180),
+			Size = NS(0.06), Transparency = NS(0.4, 0.7), LightInfluence = 1, Color = ColorSequence.new(C(255, 232, 205)), Drag = 0.5 })
+	end
+
+	-- геймплейный эмбиент (SoundGroup "Corridor"; ID ставит клиент из Timeline.Audio)
+	for _, e in { { "AMB_VentHum", V(-1.8, 9, -20), 0.35, 6, 50 }, { "AMB_Drip", V(-4, 1, -40), 0.4, 3, 30 },
+		{ "AMB_BallastTick", V(1.5, 9.5, -52), 0.25, 3, 25 }, { "AMB_TransformerBuzz", V(5, 6, -90), 0.35, 6, 50 } } do
+		local p = K.box("Emitter_" .. e[1], V(0.2, 0.2, 0.2), e[2], C(0, 0, 0), M.SmoothPlastic, INV)
+		local s = Instance.new("Sound")
+		s.Name = e[1]
+		s:SetAttribute("Cue", e[1])
+		s.Volume = e[3]
+		s.Looped = true
+		s.RollOffMode = Enum.RollOffMode.InverseTapered
+		s.RollOffMinDistance = e[4]
+		s.RollOffMaxDistance = e[5]
+		s.SoundGroup = corridorGroup
+		s.Parent = p
+	end
+
+	-- метки выхода, спавн, границы
+	local anchor = K.anchor("ExitAnchor", V(0, 0.05, -13))
+	K.mark(anchor, "Exit_A", V(2.5, 0, -15), 0)
+	K.mark(anchor, "Exit_B", V(-2.5, 0, -15), 0)
+	K.mark(anchor, "Exit_C", V(3, 0, -11.5), 0)
+	K.mark(anchor, "Exit_D", V(-3, 0, -11.5), 0)
+	local spawn = Instance.new("SpawnLocation")
+	spawn.Name = "StationSpawn"
+	spawn.Anchored = true
+	spawn.Size = V(6, 0.2, 6)
+	spawn.CFrame = STATION_PIVOT * CF(0, 0.1, -20)
+	spawn.Transparency = 1
+	spawn.CanCollide = false
+	spawn.CanQuery = false
+	spawn.CastShadow = false
+	spawn.Neutral = true
+	spawn.Duration = 0
+	spawn.Parent = m
+	K.box("Bounds", V(16, 12, 35), V(0, 6, -10.5), C(0, 255, 0), M.SmoothPlastic, INV)
+	return m
+end
+
+-- ============================================================
+-- HOLDING: запечатанная чёрная комната для опоздавших
+-- ============================================================
+local function buildHolding()
+	local m = newModel("Holding", root, HOLDING_PIVOT, true)
+	local K = Kit(m, HOLDING_PIVOT)
+	local BLACK = C(4, 4, 4)
+	K.box("Floor", V(30, 1, 30), V(0, -0.5, 0), BLACK)
+	K.box("Ceiling", V(30, 1, 30), V(0, 12.5, 0), BLACK)
+	K.box("Wall", V(30, 13, 1), V(0, 6, 15.5), BLACK); K.box("Wall", V(30, 13, 1), V(0, 6, -15.5), BLACK)
+	K.box("Wall", V(1, 13, 30), V(15.5, 6, 0), BLACK); K.box("Wall", V(1, 13, 30), V(-15.5, 6, 0), BLACK)
+	local anchor = K.anchor("HoldAnchor", V(0, 0.05, 0))
+	K.mark(anchor, "Hold_A", V(3, 0, -3), 0); K.mark(anchor, "Hold_B", V(-3, 0, -3), 0)
+	K.mark(anchor, "Hold_C", V(3, 0, 3), 0); K.mark(anchor, "Hold_D", V(-3, 0, 3), 0)
+	return m
+end
+
+-- ============================================================
+-- КЛИЕНТСКИЕ СЕТЫ
+-- ============================================================
+local function buildVoid()
+	local m = newModel("VoidSet", clientSets, VOID_PIVOT, false)
+	local K = Kit(m, VOID_PIVOT)
+	local BLACK = C(2, 2, 2)
+	K.box("Floor", V(12, 0.5, 12), V(0, -3, 0), BLACK); K.box("Ceiling", V(12, 0.5, 12), V(0, 5, 0), BLACK)
+	K.box("Wall", V(12, 8.5, 0.5), V(0, 1, 6), BLACK); K.box("Wall", V(12, 8.5, 0.5), V(0, 1, -6), BLACK)
+	K.box("Wall", V(0.5, 8.5, 12), V(6, 1, 0), BLACK); K.box("Wall", V(0.5, 8.5, 12), V(-6, 1, 0), BLACK)
+	K.box("ReceiverFace", V(1.8, 0.9, 0.3), V(0.35, -0.15, -0.3), C(10, 11, 10), M.Metal)
+	local lamp = K.ball("Lamp", 0.15, V(0, 0, 0), C(8, 20, 12), M.Neon, { CastShadow = false })
+	light(lamp, "PointLight", { Range = 1.5, Brightness = 0, Color = C(70, 200, 110), Shadows = false })
+	return m
+end
+
+local function buildShaftRig()
+	local m = newModel("ShaftRig", clientSets, CFrame.identity, false)
+	local K = Kit(m, CFrame.identity)
+	local RIG = { CanCollide = false, CanQuery = false, CanTouch = false }
+	-- стена шахты за щелью: видна только через щель, поэтому 24 studs по высоте хватает
+	-- (и риг не торчит из крыши здания, пока кабина наверху)
+	K.box("Backing", V(0.5, 24, 4.4), V(-9.75, 6, -4.0), C(80, 78, 74), M.Concrete, RIG)
+	for i = 1, 6 do
+		K.box("Band_" .. i, V(0.1, 2, 4.4), V(-9.45, -9 + 4 * i, -4.0), C(56, 54, 50), M.Concrete, RIG)
+	end
+	local sweep = K.box("SweepLightPart", V(0.2, 0.2, 0.2), V(-8.9, 5.25, -4.0), C(0, 0, 0), M.SmoothPlastic, INV)
+	light(sweep, "PointLight", { Name = "Sweep", Range = 6, Brightness = 0, Color = C(255, 210, 160), Shadows = true })
+	for k = 1, 9 do
+		local lm = newModel("Landing_" .. k, m, CFrame.identity, false)
+		newPart(lm, "Beam", V(0.4, 0.6, 4.4), CF(0, 0, 0), C(70, 72, 68), M.Metal, RIG)
+		newPart(lm, "Lip", V(0.6, 0.15, 4.4), CF(0.1, -0.35, 0), C(60, 62, 58), M.Metal, RIG)
+		local lb = newPart(lm, "LandingLamp", V(0.3, 0.3, 0.3), CF(0.05, 0.75, 1.3), C(255, 200, 140), M.Neon, { CanCollide = false, CanQuery = false, CanTouch = false, CastShadow = false })
+		lb.Shape = Enum.PartType.Ball
+	end
+	local fig = newModel("Figure", m, CFrame.identity, false)
+	local FIG = { CanCollide = false, CanQuery = false, CanTouch = false, CastShadow = false, Transparency = 0.25 }
+	newPart(fig, "F1", V(0.6, 3.8, 0.9), CF(0, 0, 0), C(6, 6, 7), M.SmoothPlastic, FIG)
+	newPart(fig, "F2", V(0.5, 1.4, 0.6), CF(0, 2.6, 0.1) * CFrame.Angles(0.15, 0, 0), C(5, 5, 6), M.SmoothPlastic, FIG)
+	newPart(fig, "F3", V(0.3, 2.4, 0.3), CF(0, -2.9, -0.2), C(6, 6, 7), M.SmoothPlastic, FIG)
+	return m
+end
+
+local function buildSnow()
+	local m = newModel("SnowVolume", clientSets, SURFACE_PIVOT, false)
+	local K = Kit(m, SURFACE_PIVOT)
+	local sky = K.box("SnowSky", V(90, 1, 130), V(8, 40, -55), C(0, 0, 0), M.SmoothPlastic, INV)
+	emitter(sky, { Texture = SMOKE, Rate = 90, Lifetime = NR(5, 6), Speed = NR(7, 10), EmissionDirection = Enum.NormalId.Bottom,
+		SpreadAngle = Vector2.new(8, 8), Acceleration = V(5, -2, 2.5), Size = NS(0.12, 0.18),
+		Squash = NumberSequence.new(-1.2), Transparency = NS(0.1, 0.3), LightInfluence = 1, Color = ColorSequence.new(C(235, 240, 248)) })
+	local ground = K.box("Spindrift", V(80, 1, 110), V(8, 0.6, -55), C(0, 0, 0), M.SmoothPlastic, INV)
+	emitter(ground, { Texture = SMOKE, Rate = 6, Lifetime = NR(3, 5), Speed = NR(4, 7), EmissionDirection = Enum.NormalId.Right,
+		SpreadAngle = Vector2.new(15, 5), Size = NS(1.2, 2.5), Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 1),
+			NumberSequenceKeypoint.new(0.4, 0.85), NumberSequenceKeypoint.new(1, 1) }), LightInfluence = 1, Color = ColorSequence.new(C(220, 226, 236)) })
+	return m
+end
+
+-- ============================================================
+-- LIGHTING / НАСТРОЙКИ ИГРЫ
+-- ============================================================
+local function setupLighting()
+	for _, d in Lighting:GetChildren() do
+		if d:IsA("Sky") or d:IsA("Atmosphere") or d:IsA("BloomEffect") or d:IsA("ColorCorrectionEffect")
+			or d:IsA("SunRaysEffect") or d:IsA("DepthOfFieldEffect") or d:IsA("BlurEffect") then
+			d:Destroy()
+		end
+	end
+	pcall(function() Lighting.Technology = Enum.Technology.Future end)
+	Lighting.GlobalShadows = true
+	Lighting.ShadowSoftness = 0.2
+	Lighting.Brightness = 0
+	Lighting.ClockTime = 0.5
+	Lighting.Ambient = C(16, 17, 20)
+	Lighting.OutdoorAmbient = C(20, 22, 26)
+	Lighting.EnvironmentDiffuseScale = 0.2
+	Lighting.EnvironmentSpecularScale = 0.4
+	Lighting.ExposureCompensation = 0.45
+	local sky = Instance.new("Sky")
+	sky.Name = "TLS_Sky"
+	sky.StarCount = 0
+	sky.CelestialBodiesShown = false
+	sky.Parent = Lighting
+	local atm = Instance.new("Atmosphere")
+	atm.Name = "TLS_Atmosphere"
+	atm.Density, atm.Offset, atm.Haze, atm.Glare = 0.28, 0, 0.4, 0
+	atm.Color, atm.Decay = C(110, 106, 98), C(52, 52, 54)
+	atm.Parent = Lighting
+	local cc = Instance.new("ColorCorrectionEffect")
+	cc.Name = "TLS_Grade"
+	cc.Contrast, cc.Saturation, cc.Brightness, cc.TintColor = 0.08, -0.30, 0.02, C(246, 240, 230)
+	cc.Parent = Lighting
+	local bl = Instance.new("BloomEffect")
+	bl.Name = "TLS_Bloom"
+	bl.Intensity, bl.Size, bl.Threshold = 0.35, 20, 1.8
+	bl.Parent = Lighting
+end
+
+-- ============================================================
+-- СБОРКА
+-- ============================================================
+local t0 = os.clock()
+buildSurface()
+buildCabin("Cabin_Surface", CABIN_S_PIVOT, false)
+buildCabin("Cabin_Station", CABIN_D_PIVOT, true)
+buildStation()
+buildHolding()
+buildVoid()
+buildShaftRig()
+buildSnow()
+setupLighting()
+
+if OPTIONS.SET_GAME_PROPERTIES then
+	Players.CharacterAutoLoads = false
+	StarterPlayer.CameraMode = Enum.CameraMode.LockFirstPerson
+	StarterPlayer.CharacterUseJumpPower = false
+	pcall(function() workspace.StreamingEnabled = true end)
+end
+
+if recording then
+	ChangeHistoryService:FinishRecording(recording, Enum.FinishRecordingOperation.Commit)
+end
+
+print(string.format("[TheDescent] Готово: %d деталей за %.1f c. Теперь: Game Settings -> Max Players = 4, Avatar = R15 (фиксированные пропорции). Затем Play.", count, os.clock() - t0))
+if kit and OPTIONS.INSTALL_SCRIPTS then
+	print("[TheDescent] Папку workspace.TheDescent_Kit можно удалить (или оставить — её скрипты выключены).")
+end
+
+return true
+]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX0002"><Properties><string name="Name">Timeline</string><ProtectedString name="Source"><![CDATA[-- ReplicatedStorage/TheDescent/Timeline  (ModuleScript)
+-- Единый источник правды для сервера и клиентов. Все времена в секундах от t = 0 (первый кадр).
+-- Позиции — в пространстве (pivot) сета: −Z = из лифта наружу, +Y = вверх, +X = вправо, если смотреть наружу.
+local Timeline = {}
+
+Timeline.PREROLL = 2.0
+Timeline.GATHER_TIMEOUT = 20
+Timeline.WALK_SPEED = 5
+Timeline.EYE_HEIGHT = 4.6
+Timeline.Gameplay = { WalkSpeed = 10, JumpHeight = 4, FieldOfView = 70 } -- твои значения геймплея
+
+-- Язык субтитров и текста на экране: "ru" или "en"
+Timeline.Language = "ru"
+-- Субтитры звуков ([помехи] и т.п.) — для слабослышащих. true = показывать
+Timeline.SoundCaptions = false
+
+Timeline.T = {
+	SurfaceWalk = 14.0, PreBoardFreeze = 24.95, PreBoard = 25.05, BoardingWalk = 25.6,
+	SnapToCabin = 30.6, SurfaceDoorsClose = 36.4, SurfaceDoorsShut = 39.0, MotionStart = 41.0,
+	CabinSwapServer = 47.0, CabinSwapClient = 48.5, DecelStart = 65.0, Lock = 67.6, Unlock = 70.6,
+	StationDoorsOpen = 71.2, StationDoorsFull = 77.2, Unanchor = 77.4, LateInsert = 77.6,
+	ExitHold = 81.2, Handoff = 84.8, HandoffTimeout = 87.8,
+}
+
+export type Shot = {
+	id: string, t0: number, t1: number,
+	space: string, -- Void | Surface | CabinS | Active | CabinD | Live
+	kind: string,  -- Path | POV | Blend | FirstPerson
+	from: Vector3?, to: Vector3?, lookFrom: Vector3?, lookTo: Vector3?,
+	fov0: number, fov1: number, ease: Enum.EasingStyle,
+	dof: { focus: number, radius: number, far: number?, near: number? }?,
+}
+
+local V = Vector3.new
+local Sine, Linear = Enum.EasingStyle.Sine, Enum.EasingStyle.Linear
+
+Timeline.Shots = {
+	-- T1: лампа приёмника в темноте. Цель чуть левее-выше лампы, чтобы лампа сидела в правой нижней трети кадра.
+	{ id = "T1", t0 = 0, t1 = 13, space = "Void", kind = "Path", from = V(0, 0.4, 2.2), to = V(0, 0.4, 1.9),
+		lookFrom = V(-0.35, 0.22, 0), lookTo = V(-0.35, 0.22, 0), fov0 = 22, fov1 = 22, ease = Linear,
+		dof = { focus = 1.2, radius = 0.3, far = 0.6, near = 0 } },
+	{ id = "S1", t0 = 13, t1 = 20, space = "Surface", kind = "Path", from = V(24, 3, -98), to = V(20, 4.5, -90),
+		lookFrom = V(0, 24, -4), lookTo = V(0, 14, -24), fov0 = 56, fov1 = 52, ease = Sine },
+	{ id = "S2", t0 = 20, t1 = 25, space = "Surface", kind = "Path", from = V(3, 5.5, -52), to = V(2, 5.0, -27),
+		lookFrom = V(0, 6, -20), lookTo = V(0, 7, -8), fov0 = 50, fov1 = 50, ease = Linear },
+	{ id = "B1", t0 = 25.6, t1 = 30.4, space = "CabinS", kind = "Path", from = V(6.5, 9.5, 6.0), to = V(6.2, 9.2, 5.6),
+		lookFrom = V(-1, 4.5, -8), lookTo = V(-1, 4.5, -8), fov0 = 62, fov1 = 62, ease = Sine },
+	{ id = "B2", t0 = 30.4, t1 = 32.4, space = "CabinS", kind = "Path", from = V(5.4, 5.6, -3.6), to = V(5.6, 5.5, -3.8),
+		lookFrom = V(7.8, 5.0, -4.6), lookTo = V(7.8, 5.0, -4.6), fov0 = 34, fov1 = 34, ease = Sine,
+		dof = { focus = 2.6, radius = 0.8, far = 0.5, near = 0 } },
+	{ id = "B3", t0 = 32.4, t1 = 36.0, space = "CabinS", kind = "POV", fov0 = 60, fov1 = 60, ease = Sine },
+	{ id = "B4", t0 = 36.0, t1 = 39.6, space = "Surface", kind = "Path", from = V(0, 5.2, -13), to = V(0, 5.0, -11.5),
+		lookFrom = V(0, 4.4, 6), lookTo = V(0, 4.4, 6), fov0 = 50, fov1 = 50, ease = Sine },
+	{ id = "D1", t0 = 39.6, t1 = 46.1, space = "Active", kind = "Path", from = V(-6.6, 9.6, -5.8), to = V(-6.2, 9.2, -5.0),
+		lookFrom = V(0.5, 4.2, 1.0), lookTo = V(0.5, 4.2, 1.0), fov0 = 62, fov1 = 60, ease = Sine },
+	{ id = "D2", t0 = 46.1, t1 = 51.1, space = "Active", kind = "Path", from = V(0.6, 7.6, -3.4), to = V(0.5, 7.7, -3.6),
+		lookFrom = V(0, 10.2, -6.9), lookTo = V(0, 10.2, -6.9), fov0 = 30, fov1 = 30, ease = Linear,
+		dof = { focus = 4.3, radius = 1.0, far = 0.5, near = 0 } },
+	{ id = "D3", t0 = 51.1, t1 = 56.6, space = "Active", kind = "Path", from = V(3.2, 6.4, 0.8), to = V(3.6, 6.4, 0.4),
+		lookFrom = V(7.8, 6.6, -2.0), lookTo = V(7.8, 6.6, -2.0), fov0 = 42, fov1 = 42, ease = Sine,
+		dof = { focus = 5.2, radius = 1.5, far = 0.5, near = 0.4 } },
+	{ id = "D4", t0 = 56.6, t1 = 61.6, space = "Active", kind = "POV", fov0 = 50, fov1 = 46, ease = Sine },
+	{ id = "D5", t0 = 61.6, t1 = 67.6, space = "Active", kind = "Path", from = V(6.8, 10.0, 5.8), to = V(6.4, 9.6, 5.0),
+		lookFrom = V(-2.5, 6.0, -5.5), lookTo = V(-2.5, 6.0, -5.5), fov0 = 54, fov1 = 54, ease = Sine },
+	{ id = "A1", t0 = 67.6, t1 = 71.0, space = "CabinD", kind = "Path", from = V(0, 6.2, 5.5), to = V(0, 6.2, 5.5),
+		lookFrom = V(0, 5.0, -6.95), lookTo = V(0, 5.0, -6.95), fov0 = 34, fov1 = 34, ease = Linear,
+		dof = { focus = 11, radius = 3, far = 0.4, near = 0 } },
+	{ id = "A2", t0 = 71.0, t1 = 77.6, space = "CabinD", kind = "Path", from = V(0, 6.8, 6.0), to = V(0, 6.4, 3.5),
+		lookFrom = V(0, 5.0, -30), lookTo = V(0, 5.0, -30), fov0 = 58, fov1 = 62, ease = Sine },
+	{ id = "H1", t0 = 77.6, t1 = 80.6, space = "Live", kind = "Blend", fov0 = 62, fov1 = 70, ease = Sine },
+	{ id = "H2", t0 = 80.6, t1 = 84.8, space = "Live", kind = "FirstPerson", fov0 = 70, fov1 = 70, ease = Linear },
+} :: { Shot }
+
+-- B3: кто на кого смотрит (панорама ~37°)
+Timeline.PovPan = {
+	A = { "B", "D" }, B = { "A", "C" }, C = { "D", "B" }, D = { "C", "A" },
+}
+
+-- ============================================================
+-- ЗВУК. Вставь сюда ID после загрузки .wav (Asset Manager -> Import).
+-- Формат: "rbxassetid://1234567890". Пустая строка = звук пропускается.
+-- ============================================================
+Timeline.Audio = {
+	SFX_RadioStatic = "", SFX_SquelchOpen = "", SFX_SquelchShort = "", SFX_SignalMotif = "",
+	VO_L1 = "", VO_L2 = "", VO_L3 = "", VO_L4 = "", VO_F1 = "",          -- голос: запиши сам (см. инструкцию)
+	AMB_WindExt = "", AMB_PowerHum = "", SFX_TruckIdleOff = "", SFX_TruckDoorSlam = "",
+	AMB_SodiumBuzz = "", SFX_FootSnow = "", SFX_SheaveCreak = "",
+	AMB_WindInt = "", AMB_HoistHouseTone = "", SFX_FootSteel = "", SFX_RailTap = "",
+	SFX_ButtonPress = "", SFX_Relay = "", AMB_MotorStandby = "", SFX_ClothRustle = "", SFX_WindMoan = "",
+	SFX_DoorSlideClose = "", SFX_DoorClunk = "", SFX_Latch = "",
+	SFX_MotorLoop = "", SFX_BrakeRelease = "", SFX_CableStrain = "", SFX_CabinRattle = "",
+	SFX_IndicatorTick = "", SFX_LandingWhoosh = "", SFX_RadioWeak = "", SFX_RadioClickOff = "",
+	SFX_LampFlicker = "", SFX_ShaftImpact = "", SFX_HandrailRattle = "", SFX_IndicatorWrong = "",
+	SFX_CableGroan = "", SFX_CabinLock = "", AMB_CabinRoomTone = "", SFX_CableTick = "",
+	SFX_DoorUnlock = "", SFX_DoorSlideOpen = "", SFX_FootExit = "", SFX_FixtureTick = "",
+	SFX_UI_Objective = "",
+	-- геймплейный эмбиент коридора (SoundGroup "Corridor")
+	AMB_VentHum = "", AMB_Drip = "", AMB_BallastTick = "", AMB_TransformerBuzz = "",
+}
+
+-- Где звучит: "2D" или { set = "Surface"|"CabinS"|"CabinD"|"Active"|"Station", pos = Vector3, min = 5, max = 80 }
+-- Петли (loop = true): vol — либо число, либо огибающая { {t, громкость}, ... } (линейно).
+-- speed — огибающая PlaybackSpeed. eq — огибающие эквалайзера { high = {...}, mid = number }.
+export type Cue = {
+	id: string, t: number, stop: number?, loop: boolean?, where: any, group: string,
+	vol: any, speed: any?, eq: any?, reverb: number?,
+}
+
+local function at(set: string, pos: Vector3, min: number?, max: number?)
+	return { set = set, pos = pos, min = min or 5, max = max or 80 }
+end
+
+local cues: { Cue } = {
+	-- T1 · радио
+	{ id = "SFX_RadioStatic", t = 0.6, stop = 11.2, loop = true, where = "2D", group = "Cin_Radio",
+		vol = { { 0.6, 0 }, { 1.4, 0.35 }, { 1.5, 0.18 }, { 11.2, 0.18 } } },
+	{ id = "SFX_SquelchOpen", t = 1.0, where = "2D", group = "Cin_Radio", vol = 0.4 },
+	{ id = "VO_L1", t = 1.5, where = "2D", group = "Cin_VO", vol = 0.9 },
+	{ id = "SFX_SquelchShort", t = 3.75, where = "2D", group = "Cin_Radio", vol = 0.35 },
+	{ id = "VO_L2", t = 4.3, where = "2D", group = "Cin_VO", vol = 0.9 },
+	{ id = "VO_L3", t = 7.4, where = "2D", group = "Cin_VO", vol = 0.9 },
+	{ id = "VO_L4", t = 9.8, where = "2D", group = "Cin_VO", vol = 0.9 },
+	{ id = "SFX_SignalMotif", t = 11.5, where = "2D", group = "Cin_Radio", vol = 0.18 },
+	-- S1/S2 · поверхность
+	{ id = "AMB_WindExt", t = 13.0, stop = 25.0, loop = true, where = "2D", group = "Cin_Beds",
+		vol = { { 13.0, 0 }, { 15.0, 0.55 }, { 24.6, 0.55 }, { 25.0, 0.15 } } },
+	{ id = "AMB_PowerHum", t = 13.0, stop = 25.0, loop = true, where = at("Surface", V(40, 3, -26), 10, 80), group = "Cin_Beds",
+		vol = { { 13.0, 0.4 }, { 24.6, 0.4 }, { 25.0, 0.11 } } },
+	{ id = "SFX_TruckIdleOff", t = 13.0, where = at("Surface", V(12, 2, -80), 6, 90), group = "Cin_SFX", vol = 0.5 },
+	{ id = "SFX_TruckDoorSlam", t = 13.6, where = at("Surface", V(9, 3, -82), 6, 90), group = "Cin_SFX", vol = 0.45 },
+	{ id = "AMB_SodiumBuzz", t = 13.0, stop = 25.0, loop = true, where = at("Surface", V(0, 13, -17), 4, 30), group = "Cin_Beds",
+		vol = { { 13.0, 0.3 }, { 24.6, 0.3 }, { 25.0, 0.08 } } },
+	{ id = "SFX_FootSnow", t = 14.0, stop = 24.8, loop = true, where = "2D", group = "Cin_SFX",
+		vol = { { 14.0, 0 }, { 14.4, 0.3 }, { 24.5, 0.3 }, { 24.8, 0 } } },
+	{ id = "SFX_SheaveCreak", t = 18.0, where = at("Surface", V(0, 66, 7), 20, 200), group = "Cin_SFX", vol = 0.25 },
+	-- B1–B4 · посадка
+	{ id = "AMB_WindInt", t = 25.6, stop = 47.6, loop = true, where = "2D", group = "Cin_Beds",
+		vol = { { 25.6, 0.35 }, { 39.6, 0.35 }, { 47.6, 0 } },
+		eq = { high = { { 25.6, -30 }, { 39.6, -30 }, { 47.6, -80 } }, mid = -12 } },
+	{ id = "AMB_HoistHouseTone", t = 25.6, stop = 39.0, loop = true, where = "2D", group = "Cin_Beds",
+		vol = { { 25.6, 0.2 }, { 38.6, 0.2 }, { 39.0, 0 } } },
+	{ id = "SFX_FootSteel", t = 25.9, where = "2D", group = "Cin_SFX", vol = 0.35 },
+	{ id = "SFX_RailTap", t = 28.4, where = at("CabinS", V(-7.4, 3.2, 3), 4, 40), group = "Cin_SFX", vol = 0.3 },
+	{ id = "SFX_ButtonPress", t = 31.0, where = at("CabinS", V(7.5, 5.4, -5.0), 3, 40), group = "Cin_SFX", vol = 0.5 },
+	{ id = "SFX_Relay", t = 31.15, where = at("CabinS", V(7.5, 5.0, -4.5), 3, 40), group = "Cin_SFX", vol = 0.6 },
+	{ id = "AMB_MotorStandby", t = 31.3, stop = 40.0, loop = true, where = at("CabinS", V(0, 11.5, 0), 4, 60), group = "Cin_Beds",
+		vol = { { 31.3, 0 }, { 31.8, 0.12 }, { 40.0, 0.12 } } },
+	{ id = "SFX_ClothRustle", t = 32.6, where = "2D", group = "Cin_SFX", vol = 0.25 },
+	{ id = "SFX_WindMoan", t = 34.0, where = at("CabinS", V(0, 22, 0), 10, 120), group = "Cin_SFX", vol = 0.3 },
+	{ id = "SFX_DoorSlideClose", t = 36.4, where = at("Surface", V(0, 4.5, -1), 5, 80), group = "Cin_SFX", vol = 0.55 },
+	{ id = "SFX_DoorClunk", t = 39.0, where = at("Surface", V(0, 4.5, -1), 5, 80), group = "Cin_SFX", vol = 0.8 },
+	{ id = "SFX_Latch", t = 39.2, where = at("Surface", V(0, 5, -0.5), 5, 80), group = "Cin_SFX", vol = 0.5 },
+	-- D1–D5 · спуск
+	{ id = "SFX_Relay", t = 39.9, where = at("Active", V(0, 11.5, 0), 4, 60), group = "Cin_SFX", vol = 0.5 },
+	{ id = "SFX_MotorLoop", t = 40.0, stop = 67.4, loop = true, where = "2D", group = "Cin_Beds",
+		vol = { { 40.0, 0 }, { 41.5, 0.45 }, { 65.0, 0.45 }, { 67.4, 0 } },
+		speed = { { 40.0, 0.6 }, { 41.5, 1.0 }, { 65.0, 1.0 }, { 67.4, 0.55 } } },
+	{ id = "SFX_BrakeRelease", t = 40.8, where = "2D", group = "Cin_SFX", vol = 0.6 },
+	{ id = "SFX_CableStrain", t = 41.0, stop = 67.4, loop = true, where = "2D", group = "Cin_Beds",
+		vol = { { 41.0, 0 }, { 41.6, 0.25 }, { 47.0, 0.35 }, { 48.5, 0.25 }, { 56.0, 0.35 }, { 57.5, 0.25 },
+			{ 61.8, 0.25 }, { 62.0, 0.125 }, { 63.0, 0.125 }, { 63.2, 0.25 }, { 65.0, 0.25 }, { 67.4, 0 } } },
+	{ id = "SFX_CabinRattle", t = 41.0, stop = 67.4, loop = true, where = "2D", group = "Cin_Beds",
+		vol = { { 41.0, 0 }, { 43.0, 0.18 }, { 65.0, 0.18 }, { 67.4, 0 } } },
+	{ id = "SFX_RadioWeak", t = 51.6, stop = 54.8, loop = true, where = at("Active", V(7.8, 6.6, -2.0), 3, 40), group = "Cin_Radio",
+		vol = { { 51.6, 0 }, { 52.8, 0.28 }, { 54.8, 0.28 } } },
+	{ id = "SFX_SignalMotif", t = 53.0, where = at("Active", V(7.8, 6.6, -2.0), 3, 40), group = "Cin_Radio", vol = 0.05 },
+	{ id = "VO_F1", t = 53.2, where = at("Active", V(7.8, 6.6, -2.0), 3, 40), group = "Cin_VO", vol = 0.6 },
+	{ id = "SFX_RadioClickOff", t = 54.8, where = at("Active", V(7.8, 6.6, -2.0), 3, 40), group = "Cin_Radio", vol = 0.3 },
+	{ id = "SFX_LampFlicker", t = 59.0, where = at("Active", V(0, 11.4, 0), 3, 40), group = "Cin_SFX", vol = 0.35 },
+	{ id = "SFX_LampFlicker", t = 59.45, where = at("Active", V(0, 11.4, 0), 3, 40), group = "Cin_SFX", vol = 0.2 },
+	{ id = "SFX_ShaftImpact", t = 60.4, where = at("Active", V(-4, 30, -4), 20, 200), group = "Cin_SFX", vol = 0.7, reverb = 3.5 },
+	{ id = "SFX_HandrailRattle", t = 60.55, where = at("Active", V(-7.4, 3.2, 2), 3, 40), group = "Cin_SFX", vol = 0.15 },
+	{ id = "SFX_IndicatorWrong", t = 64.2, where = at("Active", V(0, 10.2, -6.9), 3, 40), group = "Cin_SFX", vol = 0.25 },
+	{ id = "SFX_CableGroan", t = 65.5, where = "2D", group = "Cin_SFX", vol = 0.35 },
+	-- A1/A2 · прибытие
+	{ id = "SFX_CabinLock", t = 67.6, where = "2D", group = "Cin_SFX", vol = 0.9 },
+	{ id = "SFX_CabinLock", t = 67.6, where = at("Active", V(0, 0, 0), 4, 60), group = "Cin_SFX", vol = 0.5 },
+	{ id = "AMB_CabinRoomTone", t = 67.6, stop = 77.6, loop = true, where = "2D", group = "Cin_Beds",
+		vol = { { 67.6, 0.06 }, { 77.0, 0.06 }, { 77.6, 0 } } },
+	{ id = "SFX_CableTick", t = 69.3, where = at("CabinD", V(0, 14, 0), 4, 60), group = "Cin_SFX", vol = 0.08 },
+	{ id = "SFX_DoorUnlock", t = 70.6, where = at("CabinD", V(0, 5, -7), 3, 50), group = "Cin_SFX", vol = 0.55 },
+	{ id = "SFX_DoorSlideOpen", t = 71.2, where = at("CabinD", V(0, 4.5, -7.5), 5, 80), group = "Cin_SFX", vol = 0.5 },
+	-- H1/H2 · передача управления
+	{ id = "SFX_FootExit", t = 77.6, where = "2D", group = "Cin_SFX", vol = 0.35 },
+	{ id = "SFX_SignalMotif", t = 81.6, where = at("Station", V(0, 9, -120), 30, 300), group = "Cin_SFX", vol = 0.35 },
+}
+-- Тики табло и «пролёты» этажей: 7 раз каждые 2.5 c, затем 08 и 09
+for i = 0, 6 do
+	table.insert(cues, { id = "SFX_IndicatorTick", t = 42.5 + 2.5 * i, where = at("Active", V(0, 10.2, -6.9), 3, 40), group = "Cin_SFX", vol = 0.3 })
+	table.insert(cues, { id = "SFX_LandingWhoosh", t = 42.2 + 2.5 * i, where = at("Active", V(-8.6, 5.2, -4.0), 3, 40), group = "Cin_SFX", vol = 0.15 })
+end
+for _, tt in { 65.05, 66.9 } do
+	table.insert(cues, { id = "SFX_IndicatorTick", t = tt, where = at("Active", V(0, 10.2, -6.9), 3, 40), group = "Cin_SFX", vol = 0.3 })
+end
+for _, tt in { 64.75, 66.6 } do
+	table.insert(cues, { id = "SFX_LandingWhoosh", t = tt, where = at("Active", V(-8.6, 5.2, -4.0), 3, 40), group = "Cin_SFX", vol = 0.15 })
+end
+-- Волна ламп коридора: от дальнего конца к середине
+Timeline.RippleLampsZ = { -108, -94, -80, -66 }
+for i, z in Timeline.RippleLampsZ do
+	table.insert(cues, { id = "SFX_FixtureTick", t = 81.8 + 0.12 * (i - 1), where = at("Station", V(0, 9.6, z), 4, 60), group = "Cin_SFX", vol = 0.08 })
+end
+table.sort(cues, function(a, b) return a.t < b.t end)
+Timeline.Cues = cues
+
+-- Петли коридора (геймплей). Громкость группы "Corridor": 0 до 71.2, 1 к 75.0
+Timeline.CorridorGroupEnv = { { 71.2, 0 }, { 75.0, 1 } }
+
+-- ============================================================
+-- ТЕКСТ
+-- ============================================================
+Timeline.Text = {
+	ru = {
+		Header = "СТАНЦИЯ 09 · РАДИОЖУРНАЛ · 14.11.1998 · 03:12",
+		Card = "61 ЧАС СПУСТЯ",
+		Title = "THE LAST SIGNAL",
+		Held = "Присоединяемся к команде на Станции 09…",
+		ObjectiveHeader = "ЗАДАЧА",
+	},
+	en = {
+		Header = "STATION 09 · RADIO LOG · 14.11.1998 · 03:12",
+		Card = "61 HOURS LATER",
+		Title = "THE LAST SIGNAL",
+		Held = "Joining your team at Station 09…",
+		ObjectiveHeader = "OBJECTIVE",
+	},
+}
+
+-- Радио-субтитры: появляются и исчезают мгновенно
+Timeline.Captions = {
+	{ t0 = 1.5, t1 = 3.9, ru = "СТАНЦИЯ 09: Заря, я Девятая. Заря, ответьте.", en = "STATION 09: Zarya, this is Nine. Zarya, come in." },
+	{ t0 = 4.3, t1 = 7.3, ru = "Сигнал не прекращается. Он идёт на всех частотах…", en = "The signal won't stop. It's on every frequency…" },
+	{ t0 = 7.4, t1 = 9.6, ru = "Даже на тех, что мы… …отключили.", en = "Even the ones we… …disconnected." },
+	{ t0 = 9.8, t1 = 11.2, ru = "Если вы это слышите… не присылайте", en = "If you can hear this… don't send" },
+	{ t0 = 53.2, t1 = 54.8, ru = "[рация, еле слышно] …Заря?..", en = "[radio, faint] …Zarya…?" },
+}
+
+Timeline.SoundCaptionList = {
+	{ t = 0.6, ru = "[радиопомехи]", en = "[radio static]" },
+	{ t = 11.2, ru = "[передача обрывается]", en = "[transmission cuts out]" },
+	{ t = 11.5, ru = "[трёхтональный сигнал]", en = "[three-tone signal]" },
+	{ t = 39.0, ru = "[тяжёлые двери закрываются]", en = "[heavy doors close]" },
+	{ t = 51.6, ru = "[слабые помехи рации]", en = "[weak radio static]" },
+	{ t = 60.4, ru = "[далёкий удар металла сверху]", en = "[distant metal impact above]" },
+	{ t = 67.6, ru = "[кабина встаёт на замок]", en = "[cabin locks into place]" },
+	{ t = 70.6, ru = "[двери разблокированы]", en = "[doors unlock]" },
+	{ t = 81.6, ru = "[тихий трёхтональный сигнал в конце коридора]", en = "[faint three-tone signal down the corridor]" },
+}
+
+Timeline.Objectives = {
+	ReachRadioRoom = {
+		ru = { "Доберись до радиоузла (РАДИОУЗЕЛ)", "Восстанови связь с поверхностью." },
+		en = { "Reach the radio room (РАДИОУЗЕЛ)", "Restore contact with the surface." },
+	},
+}
+
+function Timeline.text(key: string): string
+	local lang = Timeline.Text[Timeline.Language] or Timeline.Text.ru
+	return lang[key] or key
+end
+
+-- ============================================================
+-- СВЕТ (раздел 5.2)
+-- ============================================================
+local C = Color3.fromRGB
+Timeline.Lighting = {
+	Exterior = {
+		Brightness = 0, ClockTime = 0.5, Ambient = C(10, 11, 13), OutdoorAmbient = C(34, 38, 46),
+		EnvironmentDiffuseScale = 0.15, EnvironmentSpecularScale = 0.35, ExposureCompensation = 0.2,
+		AtmDensity = 0.38, AtmOffset = 0.05, AtmHaze = 1.6, AtmGlare = 0, AtmColor = C(150, 158, 170), AtmDecay = C(70, 76, 86),
+		CCContrast = 0.10, CCSaturation = -0.40, CCBrightness = -0.02, CCTint = C(225, 233, 245),
+		BloomIntensity = 0.35, BloomSize = 20, BloomThreshold = 1.8,
+	},
+	Interior = {
+		Brightness = 0, ClockTime = 0.5, Ambient = C(14, 15, 18), OutdoorAmbient = C(20, 22, 26),
+		EnvironmentDiffuseScale = 0.2, EnvironmentSpecularScale = 0.4, ExposureCompensation = 0.35,
+		AtmDensity = 0.30, AtmOffset = 0, AtmHaze = 0.4, AtmGlare = 0, AtmColor = C(110, 106, 98), AtmDecay = C(52, 52, 54),
+		CCContrast = 0.12, CCSaturation = -0.32, CCBrightness = 0, CCTint = C(246, 240, 230),
+		BloomIntensity = 0.35, BloomSize = 20, BloomThreshold = 1.8,
+	},
+	Gameplay = {
+		Brightness = 0, ClockTime = 0.5, Ambient = C(16, 17, 20), OutdoorAmbient = C(20, 22, 26),
+		EnvironmentDiffuseScale = 0.2, EnvironmentSpecularScale = 0.4, ExposureCompensation = 0.45,
+		AtmDensity = 0.28, AtmOffset = 0, AtmHaze = 0.4, AtmGlare = 0, AtmColor = C(110, 106, 98), AtmDecay = C(52, 52, 54),
+		CCContrast = 0.08, CCSaturation = -0.30, CCBrightness = 0.02, CCTint = C(246, 240, 230),
+		BloomIntensity = 0.35, BloomSize = 20, BloomThreshold = 1.8,
+	},
+}
+
+-- ============================================================
+-- МЕТКИ (marks)
+-- ============================================================
+Timeline.SETS = {
+	Hold = { "Holding", "Hold_" }, SurfaceStart = { "SurfaceSite", "Start_" },
+	SurfaceDoor = { "SurfaceSite", "Door_" }, PreBoard = { "SurfaceSite", "PreBoard_" },
+	CabinS = { "Cabin_Surface", "Mark_" }, CabinD = { "Cabin_Station", "Mark_" },
+	Late = { "Cabin_Station", "Late_" }, Exit = { "Station09", "Exit_" },
+}
+
+function Timeline.mark(setName: string, letter: string): CFrame -- ошибка, если метки нет
+	local def = Timeline.SETS[setName]
+	local root = workspace:FindFirstChild("TheDescent") :: Instance
+	local model = root:FindFirstChild(def[1]) :: Instance
+	return (model:FindFirstChild(def[2] .. letter, true) :: Attachment).WorldCFrame
+end
+
+function Timeline.shotAt(t: number): Shot?
+	for _, shot in Timeline.Shots do
+		if t >= shot.t0 and t < shot.t1 then return shot end
+	end
+	return nil
+end
+
+function Timeline.shotById(id: string): Shot?
+	for _, shot in Timeline.Shots do
+		if shot.id == id then return shot end
+	end
+	return nil
+end
+
+function Timeline.indicator(t: number): string -- "00".."09", "GLYPH" или "BLANK"
+	if t >= 66.9 then return "09" elseif t >= 65.05 then return "08"
+	elseif t >= 64.55 then return "BLANK" elseif t >= 64.2 then return "GLYPH"
+	elseif t >= 57.5 then return "07" elseif t < 42.5 then return "00" end
+	return string.format("%02d", 1 + math.floor((t - 42.5) / 2.5))
+end
+
+function Timeline.shaftTravel(t: number): number
+	if t <= 41 then return 0 end
+	if t <= 44 then return 2 * (t - 41) ^ 2 end
+	if t <= 65 then return 18 + 12 * (t - 44) end
+	local u = math.min(t - 65, 2.4)
+	return 270 + 12 * u - 2.5 * u * u
+end
+
+-- Когда каждая площадка этажа проходит щель (за 0.3 c до тика). Во время «задержки на 07» площадок нет.
+Timeline.LandingPassTimes = { 42.2, 44.7, 47.2, 49.7, 52.2, 54.7, 57.2, 64.75, 66.6 }
+
+function Timeline.doorOpen(t: number, which: string): number -- 0 закрыто, 1 открыто
+	local T = Timeline.T
+	if which == "Surface" then
+		return 1 - math.clamp((t - T.SurfaceDoorsClose) / (T.SurfaceDoorsShut - T.SurfaceDoorsClose), 0, 1)
+	end
+	return math.clamp((t - T.StationDoorsOpen) / (T.StationDoorsFull - T.StationDoorsOpen), 0, 1)
+end
+
+-- Вибрация кабины (studs). 0 при Reduced Motion — это решает клиент.
+function Timeline.vibration(t: number): number
+	if t < 41 or t >= 67.4 then return 0 end
+	if t < 43 then return 0.012 * (t - 41) / 2 end
+	if t < 46.1 then return 0.012 end
+	if t < 51.1 then return 0.008 end
+	if t < 61.6 then return 0.010 end
+	if t < 65 then return 0.012 end
+	return 0.012 * (1 - (t - 65) / 2.4)
+end
+
+-- Яркость лампы кабины (множитель): два мигания в D4
+function Timeline.cabinLamp(t: number): number
+	if t >= 59.00 and t < 59.12 then return 0 end
+	if t >= 59.45 and t < 59.51 then return 0.35 end
+	return 1
+end
+
+-- Дальняя лампа коридора (Brightness)
+function Timeline.farLamp(t: number): number
+	if t < 72 then return 0.8 end
+	if t >= 81.6 and t < 83.4 then
+		local u = t - 81.6 -- ритм сигнала: 0.25 вкл, 0.3 выкл, 0.25 вкл, 0.3 выкл, 0.7 вкл
+		if u < 0.25 or (u >= 0.55 and u < 0.8) or (u >= 1.1 and u < 1.8) then return 2.0 end
+		return 0.15
+	end
+	if t >= 83.4 and t < 84.8 then return 0.4 end
+	return 0.9 + 0.5 * math.sin(2 * math.pi * (t - 72) / 3.2)
+end
+
+function Timeline.envelope(env: any, t: number): number
+	if type(env) == "number" then return env end
+	if t <= env[1][1] then return env[1][2] end
+	for i = 1, #env - 1 do
+		local a, b = env[i], env[i + 1]
+		if t <= b[1] then
+			local k = (t - a[1]) / math.max(b[1] - a[1], 1e-6)
+			return a[2] + (b[2] - a[2]) * k
+		end
+	end
+	return env[#env][2]
+end
+
+return Timeline
+]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX0003"><Properties><string name="Name">ObjectiveService</string><ProtectedString name="Source"><![CDATA[--!nonstrict
+-- ServerScriptService/TheDescent/ObjectiveService (ModuleScript)
+-- Минимальная версия: задача хранится атрибутом в State, HUD на клиенте читает его.
+-- Сюда же потом добавишь свою логику миссий.
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+local Pkg = ReplicatedStorage:WaitForChild("TheDescent")
+local State = Pkg:WaitForChild("State")
+
+local ObjectiveService = {}
+local started = false
+
+function ObjectiveService.Start(id: string)
+	if State:GetAttribute("Objective") == id then return end
+	started = true
+	State:SetAttribute("Objective", id)
+	State:SetAttribute("ObjectiveStartedAt", workspace:GetServerTimeNow())
+	print(`[TheDescent] Objective.Start({id}) · EndReason = {tostring(State:GetAttribute("EndReason"))}`)
+end
+
+-- Триггеры задач должны игнорировать касания, пока задача не запущена
+function ObjectiveService.IsActive(id: string): boolean
+	return started and State:GetAttribute("Objective") == id
+end
+
+function ObjectiveService.Complete(id: string)
+	if State:GetAttribute("Objective") ~= id then return end
+	State:SetAttribute("ObjectiveDone_" .. id, true)
+	print(`[TheDescent] Objective complete: {id}`)
+end
+
+return ObjectiveService
+]]></ProtectedString></Properties></Item><Item class="Script" referent="RBX0004"><Properties><string name="Name">Director</string><bool name="Disabled">true</bool><ProtectedString name="Source"><![CDATA[--!nonstrict
+-- ServerScriptService/TheDescent/Director (Script): владеет состоянием сцены и управлением игроками.
+-- Доработано: безопасная регистрация CollisionGroup, респавн после handoff, защита от вечного Gathering.
+local Players = game:GetService("Players")
+local RunService = game:GetService("RunService")
+local PhysicsService = game:GetService("PhysicsService")
+local CollectionService = game:GetService("CollectionService")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local ServerStorage = game:GetService("ServerStorage")
+
+local Pkg = ReplicatedStorage:WaitForChild("TheDescent")
+local TL = require(Pkg:WaitForChild("Timeline"))
+local T = TL.T
+local State = Pkg:WaitForChild("State") :: Configuration
+local ClientAck = Pkg:WaitForChild("Remotes"):WaitForChild("ClientAck") :: RemoteEvent
+local Objective = require(script.Parent:WaitForChild("ObjectiveService")) :: any
+
+pcall(function() PhysicsService:RegisterCollisionGroup("TLS_Characters") end)
+PhysicsService:CollisionGroupSetCollidable("TLS_Characters", "TLS_Characters", false)
+
+type Mode = "Frozen" | "Scripted" | "Hold" | "Free"
+type Status = "Active" | "Parked" | "Held"
+type Member = { mark: string, status: Status, ready: boolean, acked: boolean }
+
+local LETTERS = { "A", "B", "C", "D" }
+local members: { [Player]: Member } = {}
+local startTime = math.huge
+local done = false
+local loop: RBXScriptConnection? = nil
+
+local function elapsed(): number
+	return workspace:GetServerTimeNow() - startTime
+end
+
+local function each(fn: (Player, Model, Member) -> ())
+	for plr, m in members do
+		local char = plr.Character
+		if char and char.Parent then fn(plr, char, m) end
+	end
+end
+
+local function setStatus(plr: Player, m: Member, status: Status)
+	m.status = status
+	plr:SetAttribute("TLS_Status", status)
+end
+
+local function setMode(char: Model, mode: Mode)
+	local hum = char:FindFirstChildOfClass("Humanoid")
+	local root = char:FindFirstChild("HumanoidRootPart") :: BasePart?
+	if not hum or not root then return end
+	hum.UseJumpPower = false
+	root.Anchored = mode == "Frozen"
+	hum.WalkSpeed = if mode == "Scripted" then TL.WALK_SPEED elseif mode == "Free" then TL.Gameplay.WalkSpeed else 0
+	hum.JumpHeight = if mode == "Free" then TL.Gameplay.JumpHeight else 0
+	char:SetAttribute("TLS_Mode", mode)
+end
+
+local function place(char: Model, setName: string, letter: string)
+	local hum = char:FindFirstChildOfClass("Humanoid")
+	local root = char:FindFirstChild("HumanoidRootPart") :: BasePart?
+	if not hum or not root then return end
+	char:PivotTo(TL.mark(setName, letter) + Vector3.new(0, hum.HipHeight + root.Size.Y / 2, 0))
+end
+
+local function placementFor(t: number, m: Member): (string, Mode)
+	if m.status ~= "Active" then return "Hold", "Frozen" end
+	if t < T.SurfaceWalk then return "SurfaceStart", "Frozen" end
+	if t < T.PreBoard then return "SurfaceDoor", "Frozen" end
+	if t < T.CabinSwapServer then return "CabinS", "Frozen" end
+	if t < T.Unanchor then return "CabinD", "Frozen" end
+	if t < T.Handoff then return "Exit", "Hold" end
+	return "Exit", "Free"
+end
+
+local function moveActive(setName: string, mode: Mode)
+	each(function(_, char, m)
+		if m.status == "Active" then place(char, setName, m.mark); setMode(char, mode) end
+	end)
+end
+
+local function modeActive(mode: Mode)
+	each(function(_, char, m)
+		if m.status == "Active" then setMode(char, mode) end
+	end)
+end
+
+local function setCollide(tag: string, on: boolean)
+	for _, p in CollectionService:GetTagged(tag) do
+		if p:IsA("BasePart") then p.CanCollide = on end
+	end
+end
+
+local function openStationDoorsFinal() -- server copy, so later joiners see the doors open
+	setCollide("TLS_StationDoorCollider", false)
+	for _, p in CollectionService:GetTagged("TLS_StationDoorPanel") do
+		local offset = p:GetAttribute("OpenOffset")
+		if p:IsA("BasePart") and typeof(offset) == "Vector3" and not p:GetAttribute("Opened") then
+			p:SetAttribute("Opened", true)
+			p.CFrame *= CFrame.new(offset)
+		end
+	end
+end
+
+local function allAcked(): boolean
+	for _, m in members do
+		if not m.acked then return false end
+	end
+	return true
+end
+
+local function finish(state: string, reason: string)
+	done = true
+	if loop then loop:Disconnect() end
+	openStationDoorsFinal()
+	State:SetAttribute("EndReason", reason)
+	State:SetAttribute("State", state)
+end
+
+local function completeHandoff(reason: string)
+	if done then return end
+	finish("Complete", reason)
+	Objective.Start("ReachRadioRoom") -- the only normal path that starts the first objective
+end
+
+local function cancel(reason: string) -- fail forward: nobody stays locked in the cabin
+	if done then return end
+	finish("Cancelled", reason)
+	each(function(plr, char, m)
+		setStatus(plr, m, "Active")
+		if pcall(place, char, "Exit", m.mark) then setMode(char, "Free") else plr:LoadCharacter() end
+	end)
+	task.delay(1, function() Objective.Start("ReachRadioRoom") end)
+end
+
+type Cue = { t: number, id: string, critical: boolean?, run: () -> () }
+local cues: { Cue } = {
+	{ t = -TL.PREROLL, id = "PlaceStart", critical = true, run = function()
+		setCollide("TLS_SurfaceDoorCollider", false)
+		setCollide("TLS_StationDoorCollider", true)
+		each(function(_, char, m)
+			local setName, mode = placementFor(-TL.PREROLL, m)
+			place(char, setName, m.mark); setMode(char, mode)
+		end)
+	end },
+	{ t = T.SurfaceWalk, id = "SurfaceWalk", run = function() modeActive("Scripted") end },
+	{ t = T.PreBoardFreeze, id = "Freeze", run = function() modeActive("Frozen") end },
+	{ t = T.PreBoard, id = "PreBoard", critical = true, run = function()
+		for plr, m in members do
+			if m.status == "Parked" then setStatus(plr, m, "Active") end
+		end
+		moveActive("PreBoard", "Frozen") -- screens are black from 25.0 to 25.6
+	end },
+	{ t = T.BoardingWalk, id = "BoardingWalk", run = function() modeActive("Scripted") end },
+	{ t = T.SnapToCabin, id = "SnapToCabin", critical = true, run = function() moveActive("CabinS", "Frozen") end },
+	{ t = T.SurfaceDoorsClose, id = "SurfaceDoors", run = function() setCollide("TLS_SurfaceDoorCollider", true) end },
+	{ t = T.CabinSwapServer, id = "CabinSwap", critical = true, run = function() moveActive("CabinD", "Frozen") end },
+	{ t = T.StationDoorsFull, id = "DoorsOpen", critical = true, run = function() setCollide("TLS_StationDoorCollider", false) end },
+	{ t = T.Unanchor, id = "Unanchor", run = function() modeActive("Scripted") end },
+	{ t = T.LateInsert, id = "LateInsert", run = function()
+		each(function(plr, char, m)
+			if m.status == "Held" then
+				setStatus(plr, m, "Active"); place(char, "Late", m.mark); setMode(char, "Scripted")
+			end
+		end)
+	end },
+	{ t = T.ExitHold, id = "ExitHold", run = function()
+		each(function(_, char, m)
+			local root = char:FindFirstChild("HumanoidRootPart") :: BasePart?
+			if m.status ~= "Active" or not root then return end
+			local gap = (root.Position - TL.mark("Exit", m.mark).Position) * Vector3.new(1, 0, 1)
+			if gap.Magnitude > 2 then place(char, "Exit", m.mark) end
+			setMode(char, "Hold")
+		end)
+	end },
+	{ t = T.Handoff, id = "Handoff", critical = true, run = function()
+		each(function(plr, char, m)
+			if m.status ~= "Active" then setStatus(plr, m, "Active"); place(char, "Exit", m.mark) end
+			setMode(char, "Free")
+		end)
+		State:SetAttribute("State", "Handoff")
+	end },
+	{ t = T.HandoffTimeout, id = "HandoffTimeout", run = function() completeHandoff("timeout") end },
+}
+table.sort(cues, function(a, b) return a.t < b.t end)
+
+local function inside(zone: BasePart, pos: Vector3): boolean
+	local p = zone.CFrame:PointToObjectSpace(pos)
+	local h = zone.Size / 2
+	return math.abs(p.X) <= h.X and math.abs(p.Y) <= h.Y and math.abs(p.Z) <= h.Z
+end
+
+local function bounds(modelName: string): BasePart?
+	local root = workspace:FindFirstChild("TheDescent")
+	local model = root and root:FindFirstChild(modelName)
+	return if model then model:FindFirstChild("Bounds", true) :: BasePart? else nil
+end
+
+local function enforceBounds(t: number) -- undo anything that got a character out of its space
+	local zone: BasePart?, setName: string? = nil, nil
+	if t >= T.SnapToCabin and t < T.CabinSwapServer then zone, setName = bounds("Cabin_Surface"), "CabinS"
+	elseif t >= T.CabinSwapServer and t < T.Unanchor then zone, setName = bounds("Cabin_Station"), "CabinD"
+	elseif t >= T.Unanchor and t < T.Handoff then zone, setName = bounds("Station09"), "Exit" end
+	if not zone or not setName then return end
+	each(function(_, char, m)
+		local root = char:FindFirstChild("HumanoidRootPart") :: BasePart?
+		if m.status == "Active" and root and not inside(zone, root.Position) then place(char, setName, m.mark) end
+	end)
+end
+
+local function start()
+	startTime = workspace:GetServerTimeNow() + TL.PREROLL
+	State:SetAttribute("StartServerTime", startTime)
+	State:SetAttribute("State", "Playing")
+	local i, nextCheck = 1, -math.huge
+	loop = RunService.Heartbeat:Connect(function()
+		local t = elapsed()
+		while not done and i <= #cues and cues[i].t <= t do
+			local cue = cues[i]
+			i += 1
+			State:SetAttribute("LastCue", cue.id)
+			local ok, err = pcall(cue.run)
+			if not ok then
+				warn(`[TheDescent] cue {cue.id} failed: {err}`)
+				if cue.critical then cancel(`CueFailed:{cue.id}`) end
+			end
+		end
+		if not done and t >= nextCheck then
+			nextCheck = t + 0.25
+			enforceBounds(t)
+		end
+	end)
+end
+
+ClientAck.OnServerEvent:Connect(function(plr: Player, kind: unknown)
+	local m = members[plr]
+	if not m then return end
+	if kind == "Ready" then
+		m.ready = true
+	elseif kind == "Handoff" and not done and elapsed() >= T.Handoff - 0.25 then
+		m.acked = true -- earlier acks are ignored, so nobody can skip ahead
+		if allAcked() then completeHandoff("acks") end
+	end
+end)
+
+local function onCharacter(plr: Player, char: Model)
+	local m = members[plr]
+	if not m or done then return end
+	local hum = char:WaitForChild("Humanoid") :: Humanoid
+	char:WaitForChild("HumanoidRootPart")
+	hum.BreakJointsOnDeath = false
+	hum.DisplayDistanceType = Enum.HumanoidDisplayDistanceType.None
+	local function group(d: Instance)
+		if d:IsA("BasePart") then d.CollisionGroup = "TLS_Characters" end
+	end
+	for _, d in char:GetDescendants() do group(d) end
+	char.DescendantAdded:Connect(group)
+	local setName, mode = placementFor(elapsed(), m)
+	place(char, setName, m.mark)
+	setMode(char, mode)
+	hum.Died:Connect(function()
+		if done then return end -- after handoff, your gameplay respawn rules apply
+		char:Destroy() -- no body on screen mid-scene
+		task.delay(0.5, function()
+			if members[plr] and not done then plr:LoadCharacter() end
+		end)
+	end)
+end
+
+-- После handoff (или отмены) CharacterAutoLoads = false, поэтому респавн делаем сами.
+local hooked: { [Player]: boolean } = {}
+local function hookRespawn(plr: Player)
+	if hooked[plr] then return end
+	hooked[plr] = true
+	plr.CharacterAdded:Connect(function(char)
+		local hum = char:WaitForChild("Humanoid", 10) :: Humanoid?
+		if not hum then return end
+		hum.Died:Connect(function()
+			if not done then return end -- во время сцены этим занимается onCharacter
+			task.delay(Players.RespawnTime, function()
+				if plr.Parent then plr:LoadCharacter() end
+			end)
+		end)
+	end)
+end
+
+local function onPlayerAdded(plr: Player)
+	hookRespawn(plr)
+	local s = State:GetAttribute("State")
+	if s == "Complete" or s == "Cancelled" then
+		plr:LoadCharacter() -- spawns at StationSpawn; gameplay owns it from here
+		return
+	end
+	local used: { [string]: boolean } = {}
+	for _, m in members do used[m.mark] = true end
+	local letter: string? = nil
+	for _, l in LETTERS do
+		if not used[l] then letter = l; break end
+	end
+	if not letter then return end -- Max Players 4 makes this unreachable
+	local status: Status = "Active"
+	if s == "Playing" then
+		status = if elapsed() < T.PreBoard then "Parked" else "Held"
+	end
+	members[plr] = { mark = letter, status = status, ready = false, acked = s == "Handoff" }
+	plr:SetAttribute("TLS_Mark", letter)
+	plr:SetAttribute("TLS_Status", status)
+	plr.CharacterAdded:Connect(function(char) onCharacter(plr, char) end)
+	plr:LoadCharacter()
+end
+
+Players.PlayerAdded:Connect(onPlayerAdded)
+for _, plr in Players:GetPlayers() do task.spawn(onPlayerAdded, plr) end
+
+Players.PlayerRemoving:Connect(function(plr: Player)
+	members[plr] = nil
+	hooked[plr] = nil
+	local s = State:GetAttribute("State")
+	if done or (s ~= "Playing" and s ~= "Handoff") then return end
+	if next(members) == nil then
+		cancel("Empty")
+	elseif elapsed() >= T.Handoff and allAcked() then
+		completeHandoff("acks") -- a leaver never stalls the handoff
+	end
+end)
+
+local devCancel = ServerStorage:FindFirstChild("TheDescent_Cancel")
+if devCancel and devCancel:IsA("BindableEvent") then
+	devCancel.Event:Connect(function(reason) cancel(`Dev:{reason}`) end)
+end
+
+local function expectedPartySize(): number
+	for _, plr in Players:GetPlayers() do
+		local data = plr:GetJoinData().TeleportData
+		if typeof(data) == "table" and typeof(data.partySize) == "number" then
+			return math.clamp(data.partySize, 1, 4)
+		end
+	end
+	return 1
+end
+
+local function worldValid(): boolean
+	local ok = pcall(function()
+		for setName in TL.SETS do
+			for _, l in LETTERS do TL.mark(setName, l) end
+		end
+	end)
+	return ok and #CollectionService:GetTagged("TLS_StationDoorCollider") > 0
+end
+
+State:SetAttribute("State", "Gathering")
+local deadline = os.clock() + TL.GATHER_TIMEOUT
+while true do
+	task.wait(0.25)
+	local ready = 0
+	for _, m in members do
+		if m.ready then ready += 1 end
+	end
+	if ready > 0 and (ready >= expectedPartySize() or os.clock() > deadline) then break end
+	-- клиент так и не прислал Ready (ошибка загрузки) — не держим игроков вечно
+	if os.clock() > deadline + 20 and next(members) ~= nil then break end
+end
+if worldValid() then start() else cancel("WorldInvalid") end
+
+]]></ProtectedString></Properties></Item><Item class="LocalScript" referent="RBX0006"><Properties><string name="Name">TheDescentClient</string><bool name="Disabled">true</bool><ProtectedString name="Source"><![CDATA[--!nonstrict
+-- StarterPlayer/StarterPlayerScripts/TheDescentClient (LocalScript): камера, блокировка ввода и презентация.
+-- Живёт в PlayerScripts, поэтому респавн не прерывает камеру. Внутри должен лежать ModuleScript "Presentation".
+local Players = game:GetService("Players")
+local RunService = game:GetService("RunService")
+local StarterGui = game:GetService("StarterGui")
+local GuiService = game:GetService("GuiService")
+local TweenService = game:GetService("TweenService")
+local UserInputService = game:GetService("UserInputService")
+local ContentProvider = game:GetService("ContentProvider")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+local player = Players.LocalPlayer
+local camera = workspace.CurrentCamera
+local Pkg = ReplicatedStorage:WaitForChild("TheDescent")
+local TL = require(Pkg:WaitForChild("Timeline"))
+local T = TL.T
+local State = Pkg:WaitForChild("State") :: Configuration
+local ClientAck = Pkg:WaitForChild("Remotes"):WaitForChild("ClientAck") :: RemoteEvent
+local Presentation = require(script:WaitForChild("Presentation")) :: any
+local PlayerModule = require(player:WaitForChild("PlayerScripts"):WaitForChild("PlayerModule") :: ModuleScript) :: any
+local controls = PlayerModule:GetControls()
+
+Presentation.setupWorld() -- звуки коридора, мигалка на копре и т.п. (работает и без катсцены)
+
+local RENDER = "TLS_Cinematic"
+local HIDE = { Enum.CoreGuiType.Backpack, Enum.CoreGuiType.PlayerList, Enum.CoreGuiType.EmotesMenu, Enum.CoreGuiType.Health }
+local savedCore: { [Enum.CoreGuiType]: boolean } = {}
+local running, restored, handedOff, calm = false, true, false, false
+local lastT, failures, lockedAt = -math.huge, 0, 0
+local bodyVisible: boolean? = nil
+local lastTarget: Vector3? = nil
+local lastMoveTo = 0
+
+local function setCore(name: string, value: any)
+	task.spawn(function()
+		for _ = 1, 50 do -- SetCore fails until the core scripts register it
+			if pcall(StarterGui.SetCore, StarterGui, name, value) then return end
+			task.wait(0.2)
+		end
+	end)
+end
+
+local function applyBody(visible: boolean)
+	if bodyVisible == visible then return end
+	bodyVisible = visible
+	local char = player.Character
+	if not char then return end
+	for _, d in char:GetDescendants() do
+		if d:IsA("BasePart") or d:IsA("Decal") then d.LocalTransparencyModifier = if visible then 0 else 1 end
+	end
+end
+
+local function lockLocal()
+	restored, lockedAt = false, os.clock()
+	local ok, value = pcall(function() return (GuiService :: any).ReducedMotionEnabled end)
+	calm = ok and value == true
+	controls:Disable()
+	setCore("ResetButtonCallback", false)
+	for _, c in HIDE do
+		savedCore[c] = StarterGui:GetCoreGuiEnabled(c)
+		StarterGui:SetCoreGuiEnabled(c, false)
+	end
+	UserInputService.MouseIconEnabled = false
+	camera.CameraType = Enum.CameraType.Scriptable
+	Presentation.begin(calm)
+end
+
+local function restoreLocal() -- idempotent
+	if restored then return end
+	restored, running = true, false
+	RunService:UnbindFromRenderStep(RENDER)
+	Presentation.finish()
+	applyBody(false)
+	local hum = player.Character and player.Character:FindFirstChildOfClass("Humanoid")
+	if hum then camera.CameraSubject = hum end
+	camera.CameraType = Enum.CameraType.Custom
+	camera.FieldOfView = TL.Gameplay.FieldOfView
+	for c, was in savedCore do StarterGui:SetCoreGuiEnabled(c, was) end
+	UserInputService.MouseIconEnabled = true
+	setCore("ResetButtonCallback", true)
+	controls:Enable()
+end
+
+local function eye(): Vector3?
+	local char = player.Character
+	local root = char and char:FindFirstChild("HumanoidRootPart") :: BasePart?
+	local hum = char and char:FindFirstChildOfClass("Humanoid")
+	if not root or not hum then return nil end
+	return root.Position + Vector3.new(0, 1.5, 0) + hum.CameraOffset -- default R15 subject point
+end
+
+local function shotCFrame(shot: TL.Shot, t: number): (CFrame, number)
+	local a = math.clamp((t - shot.t0) / (shot.t1 - shot.t0), 0, 1)
+	local e = TweenService:GetValue(a, shot.ease, Enum.EasingDirection.InOut)
+	local fov = shot.fov0 + (shot.fov1 - shot.fov0) * e
+	local letter = player:GetAttribute("TLS_Mark") :: string
+	if shot.kind == "Path" then
+		local origin = Presentation.space(shot.space, t)
+		local pos = origin * (shot.from :: Vector3):Lerp(shot.to :: Vector3, e)
+		return CFrame.lookAt(pos, origin * (shot.lookFrom :: Vector3):Lerp(shot.lookTo :: Vector3, e)), fov
+	elseif shot.kind == "POV" then
+		return Presentation.pov(shot, letter, e, t), fov
+	end
+	local here = eye()
+	if not here then return camera.CFrame, fov end
+	local target = CFrame.lookAt(here, here + TL.mark("Exit", letter).LookVector)
+	if shot.kind == "FirstPerson" then return target, fov end
+	-- Blend: a curve through a point above and behind your own head, never through teammates.
+	local from, mid = Presentation.blendStart(), target * CFrame.new(0, 1.5, 2)
+	return from:Lerp(mid, e):Lerp(mid:Lerp(target, e), e), fov
+end
+
+local function shake(t: number, amp: number): CFrame
+	if calm or amp <= 0 then return CFrame.identity end
+	return CFrame.new(math.noise(t * 7, 1.3) * amp, math.noise(t * 7, 7.9) * amp, 0)
+		* CFrame.Angles(math.rad(math.noise(t * 7, 3.1) * 0.06), math.rad(math.noise(t * 7, 5.7) * 0.06), 0)
+end
+
+local function walkTarget(t: number, letter: string): Vector3?
+	if t >= T.SurfaceWalk and t < T.PreBoardFreeze then return TL.mark("SurfaceDoor", letter).Position end
+	if t >= T.BoardingWalk and t < T.SnapToCabin then return TL.mark("CabinS", letter).Position end
+	if t >= T.Unanchor and t < T.Handoff then return TL.mark("Exit", letter).Position end
+	return nil
+end
+
+local function step()
+	local start = State:GetAttribute("StartServerTime")
+	if typeof(start) ~= "number" then return end
+	local t = workspace:GetServerTimeNow() - start
+	local ok, err = pcall(function()
+		local shot = TL.shotAt(t)
+		if shot then
+			local cf, fov = shotCFrame(shot, t)
+			camera.CameraType = Enum.CameraType.Scriptable -- re-assert after respawns
+			camera.CFrame = cf * shake(t, Presentation.shakeAmp(t))
+			camera.FieldOfView = fov
+			applyBody(shot.kind == "Path" or (shot.kind == "Blend" and t < shot.t1 - 1))
+		end
+		local char = player.Character
+		local hum = char and char:FindFirstChildOfClass("Humanoid")
+		local letter = player:GetAttribute("TLS_Mark")
+		if char and hum and typeof(letter) == "string" and char:GetAttribute("TLS_Mode") == "Scripted" then
+			local target = walkTarget(t, letter)
+			if target and (target ~= lastTarget or os.clock() - lastMoveTo > 4) then -- MoveTo gives up after 8 s
+				lastTarget, lastMoveTo = target, os.clock()
+				hum:MoveTo(target)
+			end
+		end
+		Presentation.update(t, lastT) -- state as f(t); one-shots more than 0.25 s late are skipped
+	end)
+	if not ok then
+		failures += 1
+		warn("[TheDescent] frame failed:", err)
+		if failures >= 10 then restoreLocal(); return end
+	end
+	lastT = t
+	if t >= T.Handoff and not handedOff then
+		handedOff = true
+		restoreLocal()
+		ClientAck:FireServer("Handoff")
+	end
+end
+
+local function onState()
+	local s = State:GetAttribute("State")
+	if (s == "Gathering" or s == "Playing") and not running and not handedOff then
+		running = true
+		lockLocal()
+		RunService:BindToRenderStep(RENDER, Enum.RenderPriority.Camera.Value + 1, step)
+	elseif s == "Cancelled" then
+		Presentation.fadeThroughBlack(0.5, restoreLocal)
+	elseif s == "Complete" then
+		restoreLocal()
+	end
+end
+State:GetAttributeChangedSignal("State"):Connect(onState)
+onState()
+
+player.CharacterAdded:Connect(function()
+	bodyVisible = nil -- re-apply visibility to the new body
+	if running and not restored then controls:Disable() end
+end)
+
+task.spawn(function() -- wait for persistent sets, preload (capped at 10 s), then report Ready
+	local root = workspace:WaitForChild("TheDescent")
+	for _, name in { "SurfaceSite", "Cabin_Surface", "Cabin_Station", "Station09" } do
+		root:WaitForChild(name, 10)
+	end
+	local sent = false
+	local function ready()
+		if not sent then sent = true; ClientAck:FireServer("Ready") end
+	end
+	task.delay(10, ready)
+	pcall(ContentProvider.PreloadAsync, ContentProvider, Presentation.preloadList())
+	ready()
+end)
+
+task.spawn(function() -- never leave a player locked if the server stalls
+	while true do
+		task.wait(1)
+		if running and not restored then
+			local start = State:GetAttribute("StartServerTime")
+			local stuck = if typeof(start) == "number"
+				then workspace:GetServerTimeNow() - start > T.HandoffTimeout + 8
+				else os.clock() - lockedAt > TL.GATHER_TIMEOUT + 15
+			if stuck then restoreLocal() end
+		end
+	end
+end)
+
+]]></ProtectedString></Properties><Item class="ModuleScript" referent="RBX0005"><Properties><string name="Name">Presentation</string><ProtectedString name="Source"><![CDATA[--!nonstrict
+-- StarterPlayerScripts/TheDescentClient/Presentation (ModuleScript)
+-- Всё визуальное и звуковое состояние — функция от t. Сервер этим не занимается.
+local Players = game:GetService("Players")
+local RunService = game:GetService("RunService")
+local TweenService = game:GetService("TweenService")
+local Lighting = game:GetService("Lighting")
+local SoundService = game:GetService("SoundService")
+local CollectionService = game:GetService("CollectionService")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local GuiService = game:GetService("GuiService")
+
+local Pkg = ReplicatedStorage:WaitForChild("TheDescent")
+local TL = require(Pkg:WaitForChild("Timeline"))
+local T = TL.T
+local player = Players.LocalPlayer
+
+local P = {}
+
+local st = nil -- состояние активной презентации (nil = катсцены нет)
+local calm = false
+
+local SINE, QUAD = Enum.EasingStyle.Sine, Enum.EasingStyle.Quad
+local INOUT = Enum.EasingDirection.InOut
+local function ease(a, style) return TweenService:GetValue(math.clamp(a, 0, 1), style or SINE, INOUT) end
+
+local function font(enum, weight, style)
+	return Font.new(Font.fromEnum(enum).Family, weight or Enum.FontWeight.Regular, style or Enum.FontStyle.Normal)
+end
+local FONT_CAPTION = font(Enum.Font.Arimo, Enum.FontWeight.Medium)
+local FONT_MONO = font(Enum.Font.RobotoMono, Enum.FontWeight.Regular)
+local FONT_CARD = font(Enum.Font.Oswald, Enum.FontWeight.Medium)
+local FONT_TITLE = font(Enum.Font.Oswald, Enum.FontWeight.Bold)
+local CAPTION_COLOR = Color3.fromRGB(235, 232, 222)
+
+-- ============================================================
+-- МИР
+-- ============================================================
+local SPACE_MODEL = { Surface = "SurfaceSite", CabinS = "Cabin_Surface", CabinD = "Cabin_Station", Station = "Station09" }
+
+local function getSet(name)
+	local root = workspace:FindFirstChild("TheDescent")
+	return root and root:FindFirstChild(name)
+end
+
+function P.space(name, t)
+	if name == "Active" then
+		name = if t < T.CabinSwapClient then "CabinS" else "CabinD"
+	end
+	if name == "Void" then
+		return if st and st.voidPivot then st.voidPivot else CFrame.new(0, 1500, 0)
+	end
+	if name == "Live" then return CFrame.identity end
+	if st and st.pivots[name] then return st.pivots[name] end
+	local m = getSet(SPACE_MODEL[name] or name)
+	local cf = if m then m:GetPivot() else CFrame.identity
+	if st and m then st.pivots[name] = cf end
+	return cf
+end
+
+-- ============================================================
+-- ЗВУК: шаблоны (для предзагрузки) и экземпляры по cue
+-- ============================================================
+local templates = nil
+local function ensureTemplates()
+	if templates then return templates end
+	templates = {}
+	for id, assetId in TL.Audio do
+		if type(assetId) == "string" and assetId ~= "" then
+			local s = Instance.new("Sound")
+			s.Name = id
+			s.SoundId = assetId
+			templates[id] = s
+		end
+	end
+	return templates
+end
+
+function P.preloadList()
+	local list = {}
+	for _, s in ensureTemplates() do table.insert(list, s) end
+	return list
+end
+
+local function soundGroup(name)
+	local g = SoundService:FindFirstChild(name)
+	if g and g:IsA("SoundGroup") then return g end
+	g = Instance.new("SoundGroup")
+	g.Name = name
+	g.Volume = 1
+	g.Parent = SoundService
+	return g
+end
+
+local function buildCueSounds()
+	local folder = Instance.new("Folder")
+	folder.Name = "TLS_Sounds"
+	folder.Parent = SoundService
+	local list = {}
+	for i, cue in TL.Cues do
+		local tpl = ensureTemplates()[cue.id]
+		if tpl then
+			local s = tpl:Clone()
+			s.Name = cue.id .. "_" .. i
+			s.Looped = cue.loop == true
+			s.Volume = TL.envelope(cue.vol, cue.t)
+			s.SoundGroup = soundGroup(cue.group)
+			local att = nil
+			if type(cue.where) == "table" then
+				att = Instance.new("Attachment")
+				att.Name = "TLS_Emitter_" .. cue.id
+				att.Parent = workspace.Terrain
+				s.RollOffMode = Enum.RollOffMode.InverseTapered
+				s.RollOffMinDistance = cue.where.min
+				s.RollOffMaxDistance = cue.where.max
+				s.Parent = att
+			else
+				s.Parent = folder
+			end
+			if cue.reverb then
+				local r = Instance.new("ReverbSoundEffect")
+				r.DecayTime = cue.reverb
+				r.Density = 0.9
+				r.Diffusion = 1
+				r.DryLevel = 0
+				r.WetLevel = -4
+				r.Parent = s
+			end
+			local eq = nil
+			if cue.eq then
+				eq = Instance.new("EqualizerSoundEffect")
+				eq.LowGain = 0
+				eq.MidGain = cue.eq.mid or 0
+				eq.HighGain = TL.envelope(cue.eq.high, cue.t)
+				eq.Parent = s
+			end
+			table.insert(list, { cue = cue, sound = s, att = att, eq = eq, placedFor = nil })
+		end
+	end
+	return folder, list
+end
+
+local function placeEmitter(entry, t)
+	local where = entry.cue.where
+	if not entry.att or type(where) ~= "table" then return end
+	local key = if where.set == "Active" then (if t < T.CabinSwapClient then "CabinS" else "CabinD") else where.set
+	if entry.placedFor == key then return end
+	entry.placedFor = key
+	entry.att.WorldPosition = P.space(key, t) * where.pos
+end
+
+local function updateSounds(t, lastT)
+	for _, e in st.cues do
+		local cue, s = e.cue, e.sound
+		if cue.loop then
+			local active = t >= cue.t and t < (cue.stop or math.huge)
+			if active then
+				placeEmitter(e, t)
+				s.Volume = TL.envelope(cue.vol, t)
+				if cue.speed then s.PlaybackSpeed = TL.envelope(cue.speed, t) end
+				if e.eq and cue.eq.high then e.eq.HighGain = TL.envelope(cue.eq.high, t) end
+				if not s.IsPlaying then
+					local len = s.TimeLength
+					s.TimePosition = if len > 0 then (t - cue.t) % len else 0 -- петли «догоняют» своё место
+					s:Play()
+				end
+			elseif s.IsPlaying then
+				s:Stop() -- жёсткая остановка без хвоста
+			end
+		elseif lastT < cue.t and t >= cue.t then
+			if t - cue.t <= 0.25 then -- опоздавшие больше чем на 0.25 c — пропускаем
+				e.placedFor = nil
+				placeEmitter(e, t)
+				s.TimePosition = 0
+				s:Play()
+			end
+		end
+	end
+	local corridor = SoundService:FindFirstChild("Corridor")
+	if corridor and corridor:IsA("SoundGroup") then
+		corridor.Volume = TL.envelope(TL.CorridorGroupEnv, t)
+	end
+end
+
+-- ============================================================
+-- GUI
+-- ============================================================
+local function make(class, props, parent)
+	local i = Instance.new(class)
+	for k, v in props do i[k] = v end
+	if parent then i.Parent = parent end
+	return i
+end
+
+local function textScale()
+	local ok, pref = pcall(function() return (GuiService :: any).PreferredTextSize end)
+	if not ok or pref == nil then return 1 end
+	local name = tostring(pref)
+	if string.find(name, "Largest") then return 1.5 end
+	if string.find(name, "Larger") then return 1.3 end
+	if string.find(name, "Large") then return 1.15 end
+	return 1
+end
+
+local LB = 0.10 -- высота киношной полосы (≥7%, поэтому субтитры ложатся на неё)
+
+local function buildGui()
+	local pg = player:WaitForChild("PlayerGui")
+	local gui = make("ScreenGui", { Name = "TLS_Cinematic", IgnoreGuiInset = true, ResetOnSpawn = false, DisplayOrder = 50,
+		ZIndexBehavior = Enum.ZIndexBehavior.Sibling }, pg)
+	local top = make("Frame", { Name = "BarTop", BackgroundColor3 = Color3.new(0, 0, 0), BorderSizePixel = 0,
+		Size = UDim2.fromScale(1, LB), ZIndex = 5 }, gui)
+	local bottom = make("Frame", { Name = "BarBottom", BackgroundColor3 = Color3.new(0, 0, 0), BorderSizePixel = 0,
+		AnchorPoint = Vector2.new(0, 1), Position = UDim2.fromScale(0, 1), Size = UDim2.fromScale(1, LB), ZIndex = 5 }, gui)
+	local overlay = make("Frame", { Name = "Overlay", BackgroundColor3 = Color3.new(0, 0, 0), BorderSizePixel = 0,
+		Size = UDim2.fromScale(1, 1), BackgroundTransparency = 0, ZIndex = 10 }, gui)
+
+	local tg = make("ScreenGui", { Name = "TLS_CinematicText", IgnoreGuiInset = true, ResetOnSpawn = false, DisplayOrder = 51,
+		ZIndexBehavior = Enum.ZIndexBehavior.Sibling }, pg)
+	pcall(function() tg.ScreenInsets = Enum.ScreenInsets.DeviceSafeInsets end)
+
+	local caption = make("TextLabel", { Name = "Caption", AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 1 - LB / 2),
+		AutomaticSize = Enum.AutomaticSize.XY, Size = UDim2.fromOffset(0, 0), BackgroundColor3 = Color3.new(0, 0, 0),
+		BackgroundTransparency = 0.55, BorderSizePixel = 0, TextColor3 = CAPTION_COLOR, FontFace = FONT_CAPTION,
+		TextWrapped = true, Text = "", Visible = false, ZIndex = 20 }, tg)
+	make("UIPadding", { PaddingLeft = UDim.new(0, 12), PaddingRight = UDim.new(0, 12), PaddingTop = UDim.new(0, 5), PaddingBottom = UDim.new(0, 5) }, caption)
+	local capLimit = make("UISizeConstraint", { MaxSize = Vector2.new(900, 400) }, caption)
+	make("UICorner", { CornerRadius = UDim.new(0, 3) }, caption)
+
+	local soundCap = make("TextLabel", { Name = "SoundCaption", AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.fromScale(0.5, 1 - LB - 0.01),
+		AutomaticSize = Enum.AutomaticSize.XY, Size = UDim2.fromOffset(0, 0), BackgroundColor3 = Color3.new(0, 0, 0),
+		BackgroundTransparency = 0.6, BorderSizePixel = 0, TextColor3 = Color3.fromRGB(200, 198, 190), FontFace = FONT_CAPTION,
+		Text = "", Visible = false, ZIndex = 20 }, tg)
+	make("UIPadding", { PaddingLeft = UDim.new(0, 8), PaddingRight = UDim.new(0, 8), PaddingTop = UDim.new(0, 3), PaddingBottom = UDim.new(0, 3) }, soundCap)
+
+	local header = make("TextLabel", { Name = "Header", AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.new(0.04, 0, LB / 2, 0),
+		Size = UDim2.fromScale(0.9, LB * 0.5), BackgroundTransparency = 1, TextColor3 = Color3.fromRGB(190, 196, 186),
+		FontFace = FONT_MONO, TextXAlignment = Enum.TextXAlignment.Left, Text = TL.text("Header"), TextTransparency = 1, ZIndex = 20 }, tg)
+
+	local card = make("TextLabel", { Name = "Card", AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5),
+		Size = UDim2.fromScale(0.8, 0.08), BackgroundTransparency = 1, TextColor3 = CAPTION_COLOR, FontFace = FONT_CARD,
+		Text = TL.text("Card"), TextTransparency = 1, ZIndex = 30 }, tg)
+
+	local title = make("TextLabel", { Name = "Title", AnchorPoint = Vector2.new(0, 1), Position = UDim2.new(0.05, 0, 1 - LB - 0.04, 0),
+		Size = UDim2.fromScale(0.6, 0.075), BackgroundTransparency = 1, TextColor3 = Color3.fromRGB(226, 228, 230), FontFace = FONT_TITLE,
+		TextXAlignment = Enum.TextXAlignment.Left, Text = TL.text("Title"), TextTransparency = 1, ZIndex = 20 }, tg)
+	local titleStroke = make("UIStroke", { Color = Color3.new(0, 0, 0), Thickness = 1.5, Transparency = 1 }, title)
+
+	local held = make("TextLabel", { Name = "Held", AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, LB + 0.02, 0),
+		Size = UDim2.fromScale(0.7, 0.035), BackgroundTransparency = 1, TextColor3 = Color3.fromRGB(205, 205, 198), FontFace = FONT_CAPTION,
+		Text = TL.text("Held"), Visible = false, ZIndex = 20 }, tg)
+	make("UIStroke", { Color = Color3.new(0, 0, 0), Thickness = 1, Transparency = 0.3 }, held)
+
+	return { gui = gui, tg = tg, top = top, bottom = bottom, overlay = overlay, caption = caption, capLimit = capLimit,
+		soundCap = soundCap, header = header, card = card, title = title, titleStroke = titleStroke, held = held }
+end
+
+local function overlayAlpha(t)
+	if t < 0.6 then return 1 end
+	if t < 11.2 then return 0 end
+	if t < 13.0 then return 1 end
+	if t < 14.6 then return 1 - (t - 13.0) / 1.6 end
+	if t < 24.6 then return 0 end
+	if t < 25.0 then return (t - 24.6) / 0.4 end
+	if t < 25.6 then return 1 end
+	if t < 26.1 then return 1 - (t - 25.6) / 0.5 end
+	return 0
+end
+
+local function fadeWindow(t, t0, t1, fin, fout)
+	if t < t0 or t >= t1 then return 0 end
+	return math.min(1, (t - t0) / fin, (t1 - t) / fout)
+end
+
+local function updateGui(t)
+	local g = st.ui
+	local cam = workspace.CurrentCamera
+	local vh = cam and cam.ViewportSize.Y or 720
+	local vw = cam and cam.ViewportSize.X or 1280
+	local scale = textScale()
+
+	g.overlay.BackgroundTransparency = 1 - overlayAlpha(t)
+
+	local lbk = 1 - ease((t - 80.6) / 0.8)
+	g.top.Size = UDim2.fromScale(1, LB * lbk)
+	g.bottom.Size = UDim2.fromScale(1, LB * lbk)
+
+	-- радио-субтитры: мгновенно
+	local lang = TL.Language
+	local text = nil
+	for _, c in TL.Captions do
+		if t >= c.t0 and t < c.t1 then text = c[lang] or c.ru; break end
+	end
+	local capSize = math.max(18, math.floor(vh * 0.03 * scale))
+	g.caption.TextSize = capSize
+	g.capLimit.MaxSize = Vector2.new(math.max(300, math.min(vw * 0.8, capSize * 26)), vh * 0.3)
+	if text then
+		if g.caption.Text ~= text then g.caption.Text = text end
+		g.caption.Visible = true
+	else
+		g.caption.Visible = false
+	end
+
+	if TL.SoundCaptions then
+		local sc = nil
+		for _, c in TL.SoundCaptionList do
+			if t >= c.t and t < c.t + 2.5 then sc = c[lang] or c.ru end
+		end
+		g.soundCap.TextSize = math.max(18, math.floor(vh * 0.024 * scale))
+		g.soundCap.Visible = sc ~= nil
+		if sc then g.soundCap.Text = sc end
+	end
+
+	g.header.TextSize = math.max(14, math.floor(vh * 0.022 * scale))
+	g.header.TextTransparency = if t >= 1.0 and t < 4.0 then 0 else 1
+
+	local ca = fadeWindow(t, 11.9, 14.6, 0.35, 0.45)
+	g.card.TextSize = math.max(22, math.floor(vh * 0.05 * scale))
+	g.card.TextTransparency = 1 - ca
+
+	local ta = fadeWindow(t, 15.5, 19.0, 0.6, 0.8)
+	g.title.TextSize = math.max(24, math.floor(vh * 0.06 * scale))
+	g.title.TextTransparency = 1 - ta
+	g.titleStroke.Transparency = 1 - ta * 0.6
+
+	local status = player:GetAttribute("TLS_Status")
+	g.held.TextSize = math.max(16, math.floor(vh * 0.022 * scale))
+	g.held.Visible = (status == "Parked" or status == "Held") and t < T.LateInsert
+end
+
+-- ============================================================
+-- ПРЕСЕТЫ СВЕТА
+-- ============================================================
+local function lerpColor(a, b, k) return a:Lerp(b, k) end
+local function lerpPreset(a, b, k)
+	local out = {}
+	for key, va in a do
+		local vb = b[key]
+		if typeof(va) == "Color3" then out[key] = lerpColor(va, vb, k)
+		else out[key] = va + (vb - va) * k end
+	end
+	return out
+end
+
+local function findOrMake(class, name)
+	local inst = Lighting:FindFirstChild(name)
+	if inst and inst:IsA(class) then return inst end
+	inst = Lighting:FindFirstChildOfClass(class)
+	if inst then return inst end
+	inst = Instance.new(class)
+	inst.Name = name
+	inst.Parent = Lighting
+	return inst
+end
+
+local function applyPreset(p)
+	Lighting.Brightness = p.Brightness
+	Lighting.ClockTime = p.ClockTime
+	Lighting.Ambient = p.Ambient
+	Lighting.OutdoorAmbient = p.OutdoorAmbient
+	Lighting.EnvironmentDiffuseScale = p.EnvironmentDiffuseScale
+	Lighting.EnvironmentSpecularScale = p.EnvironmentSpecularScale
+	Lighting.ExposureCompensation = p.ExposureCompensation
+	local atm = findOrMake("Atmosphere", "TLS_Atmosphere")
+	atm.Density, atm.Offset, atm.Haze, atm.Glare = p.AtmDensity, p.AtmOffset, p.AtmHaze, p.AtmGlare
+	atm.Color, atm.Decay = p.AtmColor, p.AtmDecay
+	local cc = findOrMake("ColorCorrectionEffect", "TLS_Grade")
+	cc.Contrast, cc.Saturation, cc.Brightness, cc.TintColor = p.CCContrast, p.CCSaturation, p.CCBrightness, p.CCTint
+	local bl = findOrMake("BloomEffect", "TLS_Bloom")
+	bl.Intensity, bl.Size, bl.Threshold = p.BloomIntensity, p.BloomSize, p.BloomThreshold
+end
+
+local function updateLighting(t)
+	local L = TL.Lighting
+	if t < 25.3 then
+		if st.preset ~= "Exterior" then st.preset = "Exterior"; applyPreset(L.Exterior) end
+	elseif t < 80.6 then
+		if st.preset ~= "Interior" then st.preset = "Interior"; applyPreset(L.Interior) end
+	elseif t < 82.6 then
+		st.preset = "Blend"
+		applyPreset(lerpPreset(L.Interior, L.Gameplay, ease((t - 80.6) / 2.0)))
+	elseif st.preset ~= "Gameplay" then
+		st.preset = "Gameplay"; applyPreset(L.Gameplay)
+	end
+end
+
+-- ============================================================
+-- СБОР ОБЪЕКТОВ СЦЕНЫ (ленивый: при стриминге сеты могут прийти позже)
+-- ============================================================
+local SEGS = { "a", "b", "c", "d", "e", "f", "g", "x1", "x2" }
+local DIGITS = { ["0"] = "abcdef", ["1"] = "bc", ["2"] = "abdeg", ["3"] = "abcdg", ["4"] = "bcfg",
+	["5"] = "acdfg", ["6"] = "acdefg", ["7"] = "abc", ["8"] = "abcdefg", ["9"] = "abcdfg" }
+
+local function collectCabin(model)
+	local c = { model = model }
+	local gui = model:FindFirstChild("IndicatorGui", true)
+	if gui then c.digits = { gui:FindFirstChild("Digit1", true), gui:FindFirstChild("Digit2", true) } end
+	c.bulb = model:FindFirstChild("CabinBulb", true)
+	c.bulbColor = c.bulb and c.bulb.Color
+	c.spot = model:FindFirstChild("CabinLampSpot", true)
+	c.fill = model:FindFirstChild("CabinLampFill", true)
+	c.radioLamp = model:FindFirstChild("RadioLamp", true)
+	c.radioLight = c.radioLamp and c.radioLamp:FindFirstChildOfClass("PointLight")
+	c.callLamp = model:FindFirstChild("Lamp_Call", true)
+	c.callLight = c.callLamp and c.callLamp:FindFirstChildOfClass("PointLight")
+	c.btnDown = model:FindFirstChild("Btn_Down", true)
+	c.btnDownCF = c.btnDown and c.btnDown.CFrame
+	c.dust = model:FindFirstChild("Dust", true)
+	c.dust = c.dust and c.dust:FindFirstChildOfClass("ParticleEmitter")
+	c.panelL = model:FindFirstChild("DoorPanel_L", true)
+	c.latch = model:FindFirstChild("Latch", true)
+	return c
+end
+
+local function collectWorld()
+	local surface, cabS, cabD, station = getSet("SurfaceSite"), getSet("Cabin_Surface"), getSet("Cabin_Station"), getSet("Station09")
+	if not (surface and cabS and cabD and station) then return false end
+	st.pivots = {}
+	st.cabS = collectCabin(cabS)
+	st.cabD = collectCabin(cabD)
+	-- двери: запоминаем закрытое положение
+	st.panels = {}
+	for _, tag in { "TLS_SurfaceDoorPanel", "TLS_StationDoorPanel" } do
+		for _, p in CollectionService:GetTagged(tag) do
+			local off = p:GetAttribute("OpenOffset")
+			if p:IsA("BasePart") and typeof(off) == "Vector3" then
+				local closed = if p:GetAttribute("Opened") then p.CFrame * CFrame.new(-off) else p.CFrame
+				st.panels[p] = { part = p, closed = closed, offset = off, which = if tag == "TLS_SurfaceDoorPanel" then "Surface" else "Station", last = -1 }
+			end
+		end
+	end
+	for _, c in { st.cabS, st.cabD } do
+		if c.latch and c.panelL and st.panels[c.panelL] then
+			c.latchRel = st.panels[c.panelL].closed:ToObjectSpace(c.latch.CFrame)
+		end
+	end
+	st.obstruction = surface:FindFirstChild("ObstructionLamp", true)
+	st.obstructionLight = st.obstruction and st.obstruction:FindFirstChildOfClass("PointLight")
+	st.farLamp = station:FindFirstChild("FarLamp", true)
+	st.farSpot = st.farLamp and st.farLamp:FindFirstChildOfClass("SpotLight")
+	st.corridorLamps = {}
+	for _, d in station:GetDescendants() do
+		if d.Name == "CorridorLamp" and d:IsA("BasePart") then
+			local spot = d:FindFirstChildOfClass("SpotLight")
+			if spot then table.insert(st.corridorLamps, { z = d:GetAttribute("Z") or 0, spot = spot, base = spot.Brightness }) end
+		end
+	end
+	-- звуки (позиции 3D-эмиттеров считаются от pivot сетов)
+	st.soundFolder, st.cues = buildCueSounds()
+	return true
+end
+
+-- ============================================================
+-- ОБНОВЛЕНИЕ ОБЪЕКТОВ
+-- ============================================================
+local function setDigit(frame, segs)
+	if not frame then return end
+	for _, n in SEGS do
+		local s = frame:FindFirstChild(n)
+		if s then s.BackgroundTransparency = if string.find(segs, n, 1, true) then 0 else 0.92 end
+	end
+end
+
+local function setIndicator(c, value)
+	if not c.digits or c.indicatorValue == value then return end
+	c.indicatorValue = value
+	if value == "GLYPH" then
+		setDigit(c.digits[1], "a d x1 x2"); setDigit(c.digits[2], "a d x1 x2")
+	elseif value == "BLANK" then
+		setDigit(c.digits[1], ""); setDigit(c.digits[2], "")
+	else
+		setDigit(c.digits[1], DIGITS[string.sub(value, 1, 1)] or "")
+		setDigit(c.digits[2], DIGITS[string.sub(value, 2, 2)] or "")
+	end
+end
+
+local DARK_BULB = Color3.fromRGB(40, 34, 28)
+local function updateCabin(c, t, isStation)
+	setIndicator(c, TL.indicator(t))
+	local f = TL.cabinLamp(t)
+	if c.lampF ~= f then
+		c.lampF = f
+		if c.spot then c.spot.Brightness = 1.6 * f end
+		if c.fill then c.fill.Brightness = 0.12 * f end
+		if c.bulb then c.bulb.Color = DARK_BULB:Lerp(c.bulbColor, f) end
+	end
+	-- рация: мерцание 8–14 Гц с 51.6, горит во время голоса, гаснет в 54.8
+	local radioOn = (t >= 51.6 and t < 53.2 and math.noise(t * 11, 4.2, 0.5) > -0.05) or (t >= 53.2 and t < 54.8)
+	if c.radioOn ~= radioOn then
+		c.radioOn = radioOn
+		if c.radioLamp then c.radioLamp.Color = if radioOn then Color3.fromRGB(70, 200, 110) else Color3.fromRGB(18, 40, 24) end
+		if c.radioLight then c.radioLight.Enabled = radioOn end
+	end
+	local callOn = t >= 31.05
+	if c.callOn ~= callOn then
+		c.callOn = callOn
+		if c.callLamp then c.callLamp.Color = if callOn then Color3.fromRGB(255, 160, 40) else Color3.fromRGB(70, 50, 22) end
+		if c.callLight then c.callLight.Enabled = callOn end
+	end
+	if c.btnDown and not isStation then
+		local pressed = t >= 31.0 and t < 31.25
+		if c.pressed ~= pressed then
+			c.pressed = pressed
+			c.btnDown.CFrame = if pressed then c.btnDownCF * CFrame.new(0.12, 0, 0) else c.btnDownCF
+		end
+	end
+	if c.dust and isStation then
+		c.dust.TimeScale = if t < 67.6 then 1 else math.max(0, 1 - (t - 67.6) / 2.0)
+	end
+end
+
+local function updateDoors(t)
+	for p, d in st.panels do
+		local f = TL.doorOpen(t, d.which)
+		f = if d.which == "Surface" then ease(f, QUAD) else ease(f, SINE)
+		if math.abs(f - d.last) > 1e-4 then
+			d.last = f
+			p.CFrame = d.closed * CFrame.new(d.offset * f)
+		end
+	end
+	for _, c in { st.cabS, st.cabD } do
+		if c.latch and c.latchRel and c.panelL then
+			local r -- 1 = засов убран, 0 = закрыто
+			if c == st.cabS then
+				r = if t < 39.2 then 1 else 0
+			else
+				r = math.clamp((t - 70.6) / 0.3, 0, 1)
+			end
+			c.latch.CFrame = c.panelL.CFrame * c.latchRel * CFrame.new(-0.8 * r, 0, 0) -- засов едет вместе с левой створкой
+		end
+	end
+end
+
+local function updateShaft(t)
+	local rig = st.rig
+	if not rig then return end
+	local a = P.space("Active", t)
+	local s = TL.shaftTravel(t)
+	local shift = s % 4
+	for part, rel in rig.bands do part.CFrame = a * rel * CFrame.new(0, shift, 0) end
+	for part, rel in rig.static do part.CFrame = a * rel end
+	local sweep = 0
+	for k, tp in TL.LandingPassTimes do
+		local model = rig.landings[k]
+		if model then
+			local relY = 5.25 + (s - TL.shaftTravel(tp))
+			sweep = math.max(sweep, 1 - math.abs(relY - 5.25) / 3.0)
+			relY = math.clamp(relY, -20, 20) -- за пределами щели прячем, но не выше крыши копра
+			model:PivotTo(a * CFrame.new(-9.0, relY, -4.0))
+		end
+	end
+	if rig.sweepLight then rig.sweepLight.Brightness = 1.4 * math.max(0, sweep) end
+	if rig.figure then
+		local relY = -40 -- спрятана под полом
+		if t >= 61.9 and t < 62.9 then relY = 11 - 11.5 * (t - 61.9) end
+		rig.figure:PivotTo(a * CFrame.new(-9.1, relY, -4.0))
+	end
+end
+
+local function voidLamp(t)
+	if t < 0.6 or t >= 11.2 then return 0 end
+	local env = 0.55 + 0.25 * math.noise(t * 2.3, 9.1, 0) + 0.2 * math.noise(t * 9, 2.2, 0)
+	for _, c in TL.Captions do
+		if c.t1 <= 11.2 and t >= c.t0 and t < c.t1 then env += 0.25 end
+	end
+	return math.clamp(env * math.min(1, (t - 0.6) / 0.8), 0, 1.2)
+end
+
+local function updateProps(t)
+	if st.void then
+		local b = voidLamp(t)
+		if st.void.light then st.void.light.Brightness = b * 1.2 end
+		if st.void.lamp then st.void.lamp.Color = Color3.fromRGB(8, 20, 12):Lerp(Color3.fromRGB(70, 200, 110), math.min(1, b)) end
+	end
+	if st.obstruction then
+		local on = (t % 2.5) < 1.0
+		if st.obsOn ~= on then
+			st.obsOn = on
+			st.obstruction.Color = if on then Color3.fromRGB(190, 40, 30) else Color3.fromRGB(40, 12, 10)
+			if st.obstructionLight then st.obstructionLight.Enabled = on end
+		end
+	end
+	if st.farSpot then
+		local b = TL.farLamp(t)
+		st.farSpot.Brightness = b
+		st.farLamp.Color = Color3.fromRGB(60, 48, 36):Lerp(Color3.fromRGB(255, 205, 150), math.clamp(b / 1.4, 0, 1))
+	end
+	for _, l in st.corridorLamps do
+		local f = 1
+		for i, z in TL.RippleLampsZ do
+			local t0 = 81.8 + 0.12 * (i - 1)
+			if math.abs(l.z - z) < 1 and t >= t0 and t < t0 + 0.1 then f = 0.8 end
+		end
+		l.spot.Brightness = l.base * f
+	end
+	if st.snow then
+		local on = t < 25.3
+		if st.snowOn ~= on then
+			st.snowOn = on
+			for _, e in st.snow do e.Enabled = on end
+		end
+	end
+end
+
+local function updateCamera(t)
+	local cam = workspace.CurrentCamera
+	if not cam then return end
+	local shot = TL.shotAt(t)
+	local dof = st.dof
+	if shot and shot.dof then
+		dof.Enabled = true
+		dof.FocusDistance = shot.dof.focus
+		dof.InFocusRadius = shot.dof.radius
+		dof.FarIntensity = shot.dof.far or 0.5
+		dof.NearIntensity = shot.dof.near or 0
+	else
+		dof.Enabled = false
+	end
+	if calm then return end
+	-- A1: один «просад» кабины 0.04 studs, возврат за 0.35 c
+	if t >= 67.6 and t < 67.95 then
+		local k = (t - 67.6) / 0.35
+		cam.CFrame = cam.CFrame * CFrame.new(0, -0.04 * (1 - ease(k)), 0)
+	end
+	-- H2: лёгкий (≤1.5°) дрейф взгляда к дальней лампе
+	if t >= 80.6 and t < T.Handoff and st.farLamp then
+		local cf = cam.CFrame
+		local look = cf.LookVector
+		local toLamp = (st.farLamp.Position - cf.Position).Unit
+		local ang = math.acos(math.clamp(look:Dot(toLamp), -1, 1))
+		if ang > 1e-4 then
+			local k = math.min(1, math.rad(1.5) / ang) * ease((t - 80.6) / 4.2)
+			cam.CFrame = CFrame.lookAt(cf.Position, cf.Position + look:Lerp(toLamp, k))
+		end
+	end
+end
+
+-- ============================================================
+-- ПУБЛИЧНЫЕ ФУНКЦИИ
+-- ============================================================
+function P.begin(isCalm)
+	if st then return end
+	calm = isCalm == true
+	st = { pivots = {}, preset = nil, worldReady = false, nextTry = 0, panels = {}, corridorLamps = {} }
+	st.ui = buildGui()
+	local cam = workspace.CurrentCamera
+	st.dof = Instance.new("DepthOfFieldEffect")
+	st.dof.Name = "TLS_DoF"
+	st.dof.Enabled = false
+	st.dof.Parent = cam
+	-- клиентские сеты
+	st.clientFolder = Instance.new("Folder")
+	st.clientFolder.Name = "TLS_ClientSets"
+	st.clientFolder.Parent = workspace
+	local sets = Pkg:FindFirstChild("ClientSets")
+	if sets then
+		local void = sets:FindFirstChild("VoidSet")
+		if void then
+			local v = void:Clone(); v.Parent = st.clientFolder
+			st.voidPivot = v:GetPivot()
+			local lamp = v:FindFirstChild("Lamp", true)
+			st.void = { lamp = lamp, light = lamp and lamp:FindFirstChildOfClass("PointLight") }
+		end
+		local rig = sets:FindFirstChild("ShaftRig")
+		if rig then
+			local r = rig:Clone(); r.Parent = st.clientFolder
+			local pivot = r:GetPivot()
+			st.rig = { bands = {}, static = {}, landings = {} }
+			for _, d in r:GetChildren() do
+				if d:IsA("BasePart") then
+					local rel = pivot:ToObjectSpace(d.CFrame)
+					if string.sub(d.Name, 1, 4) == "Band" then st.rig.bands[d] = rel else st.rig.static[d] = rel end
+					if d.Name == "SweepLightPart" then st.rig.sweepLight = d:FindFirstChildOfClass("PointLight") end
+				elseif d:IsA("Model") then
+					local k = tonumber(string.match(d.Name, "^Landing_(%d+)$"))
+					if k then st.rig.landings[k] = d elseif d.Name == "Figure" then st.rig.figure = d end
+				end
+			end
+		end
+		local snow = sets:FindFirstChild("SnowVolume")
+		if snow then
+			local s = snow:Clone(); s.Parent = st.clientFolder
+			st.snow = {}
+			for _, d in s:GetDescendants() do
+				if d:IsA("ParticleEmitter") then table.insert(st.snow, d) end
+			end
+		end
+	end
+	local corridor = SoundService:FindFirstChild("Corridor")
+	if corridor and corridor:IsA("SoundGroup") then corridor.Volume = 0 end
+end
+
+function P.pov(shot, letter, e, t)
+	letter = if typeof(letter) == "string" then letter else "A"
+	local up = Vector3.new(0, TL.EYE_HEIGHT, 0)
+	if shot.id == "B3" then
+		local eye = TL.mark("CabinS", letter).Position + up
+		local pan = TL.PovPan[letter] or TL.PovPan.A
+		local a = TL.mark("CabinS", pan[1]).Position + up
+		local b = TL.mark("CabinS", pan[2]).Position + up
+		local dir = (a - eye).Unit:Lerp((b - eye).Unit, e).Unit
+		return CFrame.lookAt(eye, eye + dir)
+	end
+	-- D4: от верха двери вверх на табло к 58.6, затем после удара дрейф на 3° вверх-влево
+	local setName = if t < T.CabinSwapClient then "CabinS" else "CabinD"
+	local origin = P.space(setName, t)
+	local eye = TL.mark(setName, letter).Position + up
+	local doorTop = origin * Vector3.new(0, 9.0, -6.9)
+	local ind = origin * Vector3.new(0, 10.2, -6.9)
+	local cf = CFrame.lookAt(eye, doorTop:Lerp(ind, ease((t - 56.6) / 2.0)))
+	local d = ease((t - 60.6) / 1.0)
+	if d > 0 then cf = cf * CFrame.Angles(math.rad(1.8 * d), math.rad(2.4 * d), 0) end
+	return cf
+end
+
+function P.blendStart()
+	local s = TL.shotById("A2")
+	local o = P.space("CabinD", 0)
+	return CFrame.lookAt(o * s.to, o * s.lookTo)
+end
+
+function P.shakeAmp(t)
+	if calm then return 0 end
+	return TL.vibration(t)
+end
+
+function P.update(t, lastT)
+	if not st then return end
+	if not st.worldReady and os.clock() >= st.nextTry then
+		st.nextTry = os.clock() + 0.5
+		st.worldReady = collectWorld()
+	end
+	updateGui(t)
+	updateLighting(t)
+	updateCamera(t)
+	if not st.worldReady then return end
+	updateCabin(st.cabS, t, false)
+	updateCabin(st.cabD, t, true)
+	updateDoors(t)
+	updateShaft(t)
+	updateProps(t)
+	updateSounds(t, lastT)
+end
+
+function P.fadeThroughBlack(d, fn)
+	local pg = player:FindFirstChild("PlayerGui")
+	if not pg then fn(); return end
+	local g = make("ScreenGui", { Name = "TLS_Fade", IgnoreGuiInset = true, ResetOnSpawn = false, DisplayOrder = 1000 }, pg)
+	local f = make("Frame", { BackgroundColor3 = Color3.new(0, 0, 0), BorderSizePixel = 0, Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1 }, g)
+	local tw = TweenService:Create(f, TweenInfo.new(d), { BackgroundTransparency = 0 })
+	tw:Play()
+	tw.Completed:Wait()
+	pcall(fn)
+	local back = TweenService:Create(f, TweenInfo.new(d), { BackgroundTransparency = 1 })
+	back:Play()
+	back.Completed:Wait()
+	g:Destroy()
+end
+
+function P.finish() -- идемпотентно
+	if not st then return end
+	local s = st
+	st = nil
+	if s.cues then
+		for _, e in s.cues do
+			pcall(function() e.sound:Stop() end)
+			if e.att then e.att:Destroy() end
+		end
+	end
+	if s.soundFolder then s.soundFolder:Destroy() end
+	if s.ui then s.ui.gui:Destroy(); s.ui.tg:Destroy() end
+	if s.dof then s.dof:Destroy() end
+	if s.clientFolder then s.clientFolder:Destroy() end
+	-- двери станции остаются открытыми, засов убран
+	if s.panels then
+		for p, d in s.panels do
+			if d.which == "Station" then p.CFrame = d.closed * CFrame.new(d.offset) end
+		end
+	end
+	for _, c in { s.cabS, s.cabD } do
+		if c then
+			if c.dust then c.dust.TimeScale = 1 end
+			if c.spot then c.spot.Brightness = 1.6 end
+			if c.fill then c.fill.Brightness = 0.12 end
+			if c.bulb and c.bulbColor then c.bulb.Color = c.bulbColor end
+		end
+	end
+	for _, l in s.corridorLamps or {} do l.spot.Brightness = l.base end
+	applyPreset(TL.Lighting.Gameplay)
+	local corridor = SoundService:FindFirstChild("Corridor")
+	if corridor and corridor:IsA("SoundGroup") then corridor.Volume = 1 end
+end
+
+-- ============================================================
+-- МИР ВНЕ КАТСЦЕНЫ: эмбиент коридора, «дышащая» лампа, мигалка копра
+-- ============================================================
+local worldStarted = false
+function P.setupWorld()
+	if worldStarted then return end
+	worldStarted = true
+	local State = Pkg:WaitForChild("State")
+	local s0 = State:GetAttribute("State")
+	if s0 ~= "Complete" and s0 ~= "Cancelled" then
+		local g = SoundService:FindFirstChild("Corridor")
+		if g and g:IsA("SoundGroup") then g.Volume = 0 end
+	end
+	local function hookSound(d)
+		if d:IsA("Sound") then
+			local cue = d:GetAttribute("Cue")
+			local id = cue and TL.Audio[cue]
+			if type(id) == "string" and id ~= "" and d.SoundId ~= id then
+				d.SoundId = id
+				d.Looped = true
+				d:Play()
+			end
+		end
+	end
+	task.spawn(function()
+		local root = workspace:WaitForChild("TheDescent", 60)
+		local station = root and root:WaitForChild("Station09", 30)
+		if not station then return end
+		for _, d in station:GetDescendants() do hookSound(d) end
+		station.DescendantAdded:Connect(hookSound)
+		local far = station:FindFirstChild("FarLamp", true)
+		local spot = far and far:FindFirstChildOfClass("SpotLight")
+		local surface = root:FindFirstChild("SurfaceSite")
+		local obs = surface and surface:FindFirstChild("ObstructionLamp", true)
+		RunService.Heartbeat:Connect(function()
+			if st then return end -- во время катсцены всем управляет update()
+			local c = os.clock()
+			if spot then spot.Brightness = 0.9 + 0.5 * math.sin(2 * math.pi * c / 3.2) end
+			if obs then
+				local on = (c % 2.5) < 1.0
+				obs.Color = if on then Color3.fromRGB(190, 40, 30) else Color3.fromRGB(40, 12, 10)
+			end
+		end)
+	end)
+end
+
+return P
+]]></ProtectedString></Properties></Item></Item><Item class="LocalScript" referent="RBX0007"><Properties><string name="Name">ObjectiveHUD</string><bool name="Disabled">true</bool><ProtectedString name="Source"><![CDATA[--!nonstrict
+-- StarterPlayer/StarterPlayerScripts/ObjectiveHUD (LocalScript)
+-- Показывает задачу, когда СЕРВЕР её запустил (State.Objective). Текст и состояние миссии не расходятся.
+local Players = game:GetService("Players")
+local TweenService = game:GetService("TweenService")
+local SoundService = game:GetService("SoundService")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+local Pkg = ReplicatedStorage:WaitForChild("TheDescent")
+local TL = require(Pkg:WaitForChild("Timeline"))
+local State = Pkg:WaitForChild("State")
+local player = Players.LocalPlayer
+
+local function font(enum, weight)
+	return Font.new(Font.fromEnum(enum).Family, weight or Enum.FontWeight.Regular)
+end
+
+local gui = Instance.new("ScreenGui")
+gui.Name = "ObjectiveHUD"
+gui.ResetOnSpawn = false
+gui.DisplayOrder = 10
+gui.IgnoreGuiInset = false
+pcall(function() gui.ScreenInsets = Enum.ScreenInsets.CoreUISafeInsets end)
+gui.Parent = player:WaitForChild("PlayerGui")
+
+local box = Instance.new("Frame")
+box.Name = "Objective"
+box.BackgroundTransparency = 1
+box.Position = UDim2.new(0, 24, 0, 16)
+box.Size = UDim2.fromScale(0.42, 0.16)
+box.Visible = false
+box.Parent = gui
+
+local list = Instance.new("UIListLayout")
+list.Padding = UDim.new(0, 4)
+list.Parent = box
+
+local function label(name, weight, color)
+	local l = Instance.new("TextLabel")
+	l.Name = name
+	l.BackgroundTransparency = 1
+	l.AutomaticSize = Enum.AutomaticSize.XY
+	l.Size = UDim2.fromOffset(0, 0)
+	l.FontFace = font(Enum.Font.Arimo, weight)
+	l.TextColor3 = color
+	l.TextXAlignment = Enum.TextXAlignment.Left
+	l.TextTransparency = 1
+	local s = Instance.new("UIStroke")
+	s.Color = Color3.new(0, 0, 0)
+	s.Thickness = 1
+	s.Transparency = 1
+	s.Parent = l
+	l.Parent = box
+	return l, s
+end
+
+local header, hs = label("Header", Enum.FontWeight.Bold, Color3.fromRGB(200, 196, 180))
+local line1, s1 = label("Line1", Enum.FontWeight.SemiBold, Color3.fromRGB(240, 236, 226))
+local line2, s2 = label("Line2", Enum.FontWeight.Regular, Color3.fromRGB(205, 202, 194))
+
+local function sizeText()
+	local cam = workspace.CurrentCamera
+	local vh = cam and cam.ViewportSize.Y or 720
+	local isPhone = vh < 500
+	local big = math.max(if isPhone then 16 else 22, math.floor(vh * 0.024))
+	header.TextSize = math.max(14, math.floor(big * 0.75))
+	line1.TextSize = big
+	line2.TextSize = math.max(if isPhone then 16 else 18, math.floor(big * 0.82))
+end
+
+local token = 0
+local function show(id)
+	local def = TL.Objectives[id]
+	if not def then return end
+	token += 1
+	local my = token
+	local lines = def[TL.Language] or def.ru
+	header.Text = TL.text("ObjectiveHeader")
+	line1.Text = lines[1] or ""
+	line2.Text = lines[2] or ""
+	sizeText()
+	box.Visible = true
+	local info = TweenInfo.new(0.4)
+	for _, x in { header, line1, line2 } do TweenService:Create(x, info, { TextTransparency = 0 }):Play() end
+	for _, x in { hs, s1, s2 } do TweenService:Create(x, info, { Transparency = 0.2 }):Play() end
+	local id2 = TL.Audio.SFX_UI_Objective
+	if type(id2) == "string" and id2 ~= "" then
+		local s = Instance.new("Sound")
+		s.SoundId = id2
+		s.Volume = 0.2
+		s.Parent = SoundService
+		s:Play()
+		s.Ended:Once(function() s:Destroy() end)
+	end
+	task.delay(6, function() -- через 6 c — 70% непрозрачности
+		if my ~= token then return end
+		local slow = TweenInfo.new(1.2)
+		for _, x in { header, line1, line2 } do TweenService:Create(x, slow, { TextTransparency = 0.3 }):Play() end
+		for _, x in { hs, s1, s2 } do TweenService:Create(x, slow, { Transparency = 0.5 }):Play() end
+	end)
+end
+
+local function onChange()
+	local id = State:GetAttribute("Objective")
+	if typeof(id) == "string" and id ~= "" then show(id) else box.Visible = false end
+end
+State:GetAttributeChangedSignal("Objective"):Connect(onChange)
+onChange()
+
+workspace.CurrentCamera:GetPropertyChangedSignal("ViewportSize"):Connect(sizeText)
+]]></ProtectedString></Properties></Item></Item></roblox>
