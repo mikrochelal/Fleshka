@@ -5,6 +5,10 @@
 local GameState = require("../src/ReplicatedStorage/Shared/GameState")
 local RateLimiter = require("../src/ReplicatedStorage/Shared/RateLimiter")
 local PlayerLifecycle = require("../src/ReplicatedStorage/Shared/PlayerLifecycle")
+local MissionGateRules = require("../src/ReplicatedStorage/Shared/MissionGateRules")
+local InteractionRules = require("../src/ReplicatedStorage/Shared/InteractionRules")
+local PowerRules = require("../src/ReplicatedStorage/Shared/PowerRules")
+local BreakerPlacement = require("../src/ServerScriptService/Systems/BreakerPlacement")
 
 local failures = 0
 local total = 0
@@ -26,6 +30,170 @@ check("Ending -> Lobby allowed", GameState.canTransition("Ending", "Lobby"))
 check("same phase refused", not GameState.canTransition("Playing", "Playing"))
 check("parsePhase accepts a phase", GameState.parsePhase("Finale", "Lobby") == "Finale")
 check("parsePhase falls back on junk", GameState.parsePhase("Nope", "Lobby") == "Lobby")
+
+-- Documents remain readable while mission prompts stay tied to their active step.
+check(
+	"documents are readable outside their former objective",
+	MissionGateRules.isAvailable("RestorePower", { "ReadStartupMemo" }, true)
+)
+check(
+	"the replicated objective index resolves the current story id",
+	MissionGateRules.currentObjectiveId(3, {
+		{ id = "EnterStation" },
+		{ id = "UnlockAccessControl" },
+		{ id = "FindPowerControls" },
+	}) == "FindPowerControls"
+)
+check(
+	"invalid objective indexes do not unlock interactions",
+	MissionGateRules.currentObjectiveId(0, { { id = "EnterStation" } }) == nil
+)
+check(
+	"task prompts remain restricted to their active objective",
+	not MissionGateRules.isAvailable("RestorePower", { "UnlockAccessControl" })
+)
+check(
+	"task prompts are available during their active objective",
+	MissionGateRules.isAvailable("RestorePower", { "RestorePower" })
+)
+check(
+	"ordinary interactions keep the shared line-of-sight policy",
+	InteractionRules.requiresLineOfSight(true, nil)
+)
+check(
+	"wall-mounted controls can opt out of prompt line-of-sight",
+	not InteractionRules.requiresLineOfSight(true, false)
+)
+check(
+	"an object can explicitly require line-of-sight",
+	InteractionRules.requiresLineOfSight(false, true)
+)
+check(
+	"tall wall-control prompts stay near the camera center",
+	math.abs(InteractionRules.promptOffsetY(4) - 1.07) < 0.001
+)
+check(
+	"small interaction prompts keep a minimum offset",
+	InteractionRules.promptOffsetY(0.5) == 0.85
+)
+check(
+	"large interaction prompts stay within the screen-safe offset",
+	InteractionRules.promptOffsetY(12) == 1.55
+)
+
+-- Breakers can be engaged in any order, never toggle off, and gate the main lever until complete.
+local noBreakers: { number } = {}
+local fourthFirst = PowerRules.engage(noBreakers, 4, 4)
+check(
+	"the fourth breaker can be engaged first",
+	fourthFirst.changed and fourthFirst.engaged[1] == 4
+)
+check("engaging does not mutate prior progress", #noBreakers == 0)
+local duplicate = PowerRules.engage(fourthFirst.engaged, 4, 4)
+check("an engaged breaker cannot be toggled off", not duplicate.changed)
+check("invalid breaker IDs are refused", not PowerRules.engage(fourthFirst.engaged, 5, 4).changed)
+check("main lever stays gated before all breakers", not PowerRules.isComplete({ 1, 4, 2 }, 4))
+check("all four breakers permit the main lever", PowerRules.isComplete({ 4, 1, 3, 2 }, 4))
+check("remaining count reflects unique engaged controls", PowerRules.remaining({ 4, 1 }, 4) == 2)
+check("missing map breakers preserve the lever-only fallback", PowerRules.isComplete({}, 0))
+
+-- Breaker anchors must sit in front of the one-stud room walls, not inside the wall geometry.
+local breakerRoom = { x = 24, y = 12, z = 14 }
+local breakerDepth = 0.6
+local wallThickness = 1
+local wallClearance = 0.04
+local centerHeight = 5.2
+local northPanel = BreakerPlacement.localTransform(
+	"North",
+	0.5,
+	breakerRoom,
+	breakerDepth,
+	wallThickness,
+	wallClearance,
+	centerHeight
+)
+local southPanel = BreakerPlacement.localTransform(
+	"South",
+	0.5,
+	breakerRoom,
+	breakerDepth,
+	wallThickness,
+	wallClearance,
+	centerHeight
+)
+local eastPanel = BreakerPlacement.localTransform(
+	"East",
+	0.5,
+	breakerRoom,
+	breakerDepth,
+	wallThickness,
+	wallClearance,
+	centerHeight
+)
+local westPanel = BreakerPlacement.localTransform(
+	"West",
+	0.5,
+	breakerRoom,
+	breakerDepth,
+	wallThickness,
+	wallClearance,
+	centerHeight
+)
+check(
+	"north breaker anchor clears wall thickness",
+	northPanel ~= nil and northPanel.z + breakerDepth / 2 < breakerRoom.z / 2 - wallThickness
+)
+check(
+	"south breaker anchor clears wall thickness",
+	southPanel ~= nil and southPanel.z - breakerDepth / 2 > -breakerRoom.z / 2 + wallThickness
+)
+check(
+	"east breaker anchor clears wall thickness",
+	eastPanel ~= nil and eastPanel.x + breakerDepth / 2 < breakerRoom.x / 2 - wallThickness
+)
+check(
+	"west breaker anchor clears wall thickness",
+	westPanel ~= nil and westPanel.x - breakerDepth / 2 > -breakerRoom.x / 2 + wallThickness
+)
+check(
+	"breaker anchors mount at eye-level above floor",
+	northPanel ~= nil and math.abs(northPanel.y - (-breakerRoom.y / 2 + centerHeight)) < 0.001
+)
+check(
+	"breaker wall orientations face into the room",
+	northPanel ~= nil
+		and southPanel ~= nil
+		and eastPanel ~= nil
+		and westPanel ~= nil
+		and northPanel.yaw == 0
+		and math.abs(southPanel.yaw - math.pi) < 0.001
+		and math.abs(eastPanel.yaw - math.pi / 2) < 0.001
+		and math.abs(westPanel.yaw + math.pi / 2) < 0.001
+)
+check(
+	"breaker site clamps invalid wall positions",
+	(BreakerPlacement.localTransform(
+		"East",
+		0,
+		breakerRoom,
+		breakerDepth,
+		wallThickness,
+		wallClearance,
+		centerHeight
+	) or { z = math.huge }).z == -3.8
+)
+check(
+	"breaker placement rejects unknown wall faces",
+	BreakerPlacement.localTransform(
+		"Ceiling",
+		0.5,
+		breakerRoom,
+		breakerDepth,
+		wallThickness,
+		wallClearance,
+		centerHeight
+	) == nil
+)
 
 -- The full story order must be walkable.
 local order: { GameState.Phase } =

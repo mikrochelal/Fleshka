@@ -5,6 +5,7 @@
 local ServerStorage = game:GetService("ServerStorage")
 
 local Body = {}
+local MonsterModels = require(script.Parent.Parent.MonsterModels)
 
 Body.EYE_HEIGHT = 6.8
 
@@ -63,11 +64,21 @@ local function buildFromArtTemplate(): Model?
 	model:SetAttribute("Placeholder", true)
 	model:SetAttribute("MonsterType", "Warden")
 	model:SetAttribute("ArtSource", "StudioRigTemplate")
+	if type(model:GetAttribute("EyeHeight")) ~= "number" then
+		model:SetAttribute("EyeHeight", Body.EYE_HEIGHT)
+	end
 	return model
 end
 
 -- Returns an unparented model whose pivot is at the figure's feet, facing -Z.
 function Body.build(): Model
+	local custom = MonsterModels.clone("Warden")
+	if custom then
+		custom.Name = "TheWarden"
+		custom:SetAttribute("MonsterType", "Warden")
+		return custom
+	end
+
 	local artModel = buildFromArtTemplate()
 	if artModel then
 		return artModel
@@ -78,6 +89,7 @@ function Body.build(): Model
 	model:SetAttribute("Placeholder", true)
 	model:SetAttribute("MonsterType", "Warden")
 	model:SetAttribute("ArtSource", "CodeFallback")
+	model:SetAttribute("EyeHeight", Body.EYE_HEIGHT)
 
 	local root = newPart(ROOT_NAME, Vector3.new(1, 1, 1), Vector3.new(0, 0.5, 0), model)
 	root.Transparency = 1
@@ -107,6 +119,11 @@ function Body.build(): Model
 	glow.Parent = model:FindFirstChild("Helm")
 
 	return model
+end
+
+function Body.eyeHeight(model: Model): number
+	local height = model:GetAttribute("EyeHeight")
+	return if type(height) == "number" and height > 0 then height else Body.EYE_HEIGHT
 end
 
 -- 0 = solid, 1 = invisible.

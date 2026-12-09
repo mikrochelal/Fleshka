@@ -5,14 +5,14 @@
 -- `body` is either text or a function of the session context (for clues that depend on
 -- values the server generated for this session).
 
-local ReplicatedStorage = game:GetService("ReplicatedStorage")
-local LocalizationManager = require(ReplicatedStorage.Shared.LocalizationManager)
+type TranslationParams = { [string]: string | number | boolean }
 
 export type Context = {
-	-- The breaker start-up order for this session, one line per step.
-	breakerSteps: { string },
+	-- Locations of the breakers for this session; they can be activated in any order.
+	breakerLocations: { string },
 	archiveCode: string,
 	player: Player,
+	translate: ((key: string, params: TranslationParams?) -> string)?,
 }
 
 export type Document = {
@@ -20,6 +20,15 @@ export type Document = {
 	date: string,
 	body: string | (context: Context) -> string,
 }
+
+local function translate(context: Context, key: string, params: TranslationParams?): string
+	if context.translate then
+		return context.translate(key, params)
+	end
+	local ReplicatedStorage = game:GetService("ReplicatedStorage")
+	local LocalizationManager = require(ReplicatedStorage.Shared.LocalizationManager)
+	return LocalizationManager.translate(key, params, context.player)
+end
 
 local documents: { [string]: Document } = {
 	IncidentLog = {
@@ -33,19 +42,19 @@ local documents: { [string]: Document } = {
 		date = "document.startup_memo.date",
 		body = function(context: Context): string
 			local lines = {
-				LocalizationManager.translate("document.startup_memo.body.1"),
+				translate(context, "document.startup_memo.body.1"),
 				"",
-				LocalizationManager.translate("document.startup_memo.body.2"),
+				translate(context, "document.startup_memo.body.2"),
 			}
-			for index, step in context.breakerSteps do
-				table.insert(lines, `   {index}.  {step}`)
+			for _, location in context.breakerLocations do
+				table.insert(lines, `   •  {location}`)
 			end
 			table.insert(lines, "")
-			table.insert(lines, LocalizationManager.translate("document.startup_memo.body.3"))
+			table.insert(lines, translate(context, "document.startup_memo.body.3"))
 			table.insert(lines, "")
-			table.insert(lines, LocalizationManager.translate("document.startup_memo.body.4"))
+			table.insert(lines, translate(context, "document.startup_memo.body.4"))
 			table.insert(lines, "")
-			table.insert(lines, LocalizationManager.translate("document.startup_memo.body.5"))
+			table.insert(lines, translate(context, "document.startup_memo.body.5"))
 			return table.concat(lines, "\n")
 		end,
 	},
@@ -120,7 +129,8 @@ local documents: { [string]: Document } = {
 		title = "document.archive_code_note.title",
 		date = "document.archive_code_note.date",
 		body = function(context: Context): string
-			return LocalizationManager.translate(
+			return translate(
+				context,
 				"document.archive_code_note.body",
 				{ code = context.archiveCode },
 				context.player

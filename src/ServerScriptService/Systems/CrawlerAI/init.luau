@@ -32,6 +32,8 @@ local Senses = require(script.Senses)
 local AudioService = require(script.Parent.AudioService)
 local AnimationController = require(script.Parent.AnimationController)
 local LocalizationManager = require(ReplicatedStorage.Shared.LocalizationManager)
+local MonsterDirector = require(script.Parent.MonsterDirector)
+local MonsterDebug = require(script.Parent.MonsterDebug)
 
 local THINK_INTERVAL = 0.1
 local REPATH_INTERVAL = 0.6
@@ -62,17 +64,7 @@ end
 local brain = Brain.new(CrawlerConfig)
 local model: Model = Body.build()
 -- Crawler is ~1.8 studs tall (EYE_HEIGHT = 1.8), ~2.2 wide at body
--- Very low agent height for vent navigation
--- Agent height must be >= actual height to avoid ceiling penetration
--- Agent radius must cover the widest point
-local CRAWLER_AGENT = {
-	AgentRadius = 1.2,
-	AgentHeight = 2,
-	AgentCanJump = false,
-	WaypointSpacing = 4,
-}
-local CRAWLER_SENSOR_HEIGHT = 1.8
-local nav = Navigator.new(Vector3.zero, CRAWLER_AGENT, CRAWLER_SENSOR_HEIGHT)
+local nav = Navigator.new(Vector3.zero)
 local escalation = Escalation.new()
 local settings: CrawlerConfig.StageSettings = CrawlerConfig.Stages.Dormant
 
@@ -81,6 +73,10 @@ local lastEncounter = os.clock()
 local lastFailureLog = 0
 
 local pendingSense: Vector3? = nil
+local pendingAmbush: Vector3? = nil
+local lastNoise: Vector3? = nil
+local lastDirectorReason: string? = nil
+local lastSightingReport = 0
 local appearPoint: Vector3? = nil
 local target: Player? = nil
 local lastKnown: Vector3? = nil
@@ -95,7 +91,7 @@ local CRAWL_SOUND_INTERVAL = 0.4
 local FAST_CRAWL_SOUND_INTERVAL = 0.25
 
 local function sensor(): Vector3
-	return nav.position + Vector3.new(0, Body.EYE_HEIGHT, 0)
+	return nav.position + Vector3.new(0, Body.eyeHeight(model), 0)
 end
 
 local function roomAt(position: Vector3): string
@@ -107,7 +103,7 @@ local function place()
 end
 
 local function appearAt(point: Vector3)
-	nav = Navigator.new(point, CRAWLER_AGENT, CRAWLER_SENSOR_HEIGHT)
+	nav = Navigator.new(point)
 	Body.setTransparency(model, 0)
 	place()
 	model.Parent = WorldService.runtimeFolder()
@@ -183,11 +179,12 @@ local function catch(player: Player)
 	NetService.fire("Effect", player, "Blackout", 3)
 	AudioService.onCaught(player)
 	notifyAll("warning.crawler_player_taken", "warning", { player = player.DisplayName })
-	task.delay(0.8, function()
-		if player.Parent == Players then
-			SpawnSystem.placeInRoom(player, CrawlerConfig.CaughtReturnRoom)
-		end
-	end)
+	local character = player.Character
+	local humanoid = character and character:FindFirstChildOfClass("Humanoid")
+	if humanoid and humanoid.Health > 0 then
+		humanoid.Health = 0
+		log:info(`{player.Name} was killed by THE CRAWLER`)
+	end
 end
 
 local function onEnter(state: Brain.State, previous: Brain.State, sensed: Senses.Sensed?)
@@ -255,6 +252,27 @@ local function think(dt: number)
 	if playing then
 		living = Senses.livingPlayers()
 	end
+	local ambushPoint = pendingAmbush
+	pendingAmbush = nil
+	if
+		ambushPoint
+		and playing
+		and brain.state == "Dormant"
+		and brain.cooldown <= 0
+		and #living > 0
+	then
+		local point = Senses.ground(ambushPoint)
+		if Senses.isFairAppearanceAt(point) then
+			appearAt(point)
+			Brain.stage(brain, CrawlerConfig.LurkDuration, CrawlerConfig.LurkFleeDistance)
+			AnimationController.setState(model, "Observing")
+			lastDirectorReason = "director ambush at a hidden vent"
+			AudioService.onCrawlerEmerge(point)
+			log:info("Director ambush accepted at a fair vent point")
+		else
+			MonsterDebug.absent("Crawler", "director vent is visible or too close to a player")
+		end
+	end
 	local present = brain.state ~= "Dormant"
 
 	-- Sensing: keep the current target if it is still sensed, otherwise the closest one.
@@ -277,6 +295,10 @@ local function think(dt: number)
 	end
 	if sensed then
 		lastKnown = sensed.root.Position
+		if os.clock() - lastSightingReport >= 1 then
+			lastSightingReport = os.clock()
+			MonsterDirector.reportSighting("Crawler", sensed.player, sensed.root.Position)
+		end
 		Navigator.face(nav, sensed.root.Position)
 		AnimationController.setLookTarget(model, sensed.root.Position)
 		if brain.state == "Pursuing" and sensed.player ~= target then
@@ -301,6 +323,7 @@ local function think(dt: number)
 	local sensedMovement = noise ~= nil and brain.state ~= "Pursuing"
 	if sensedMovement and noise then
 		lastKnown = noise
+		lastNoise = noise
 	end
 
 	-- Coming out needs a fair place to appear.
@@ -370,6 +393,16 @@ local function think(dt: number)
 	end
 
 	updateDread()
+	MonsterDebug.publish(model, {
+		name = "Crawler",
+		state = brain.state,
+		stage = Escalation.stage(escalation),
+		target = lastKnown,
+		lastKnown = lastKnown,
+		lastNoise = lastNoise,
+		order = MonsterDirector.lastOrderFor("Crawler"),
+		why = lastDirectorReason or `state={brain.state}`,
+	})
 end
 
 local function move(dt: number)
@@ -467,6 +500,30 @@ end
 
 function CrawlerAI.Start(_self: any)
 	ReplicatedStorage:SetAttribute(GameState.COPY_STAGE_ATTRIBUTE, Escalation.stage(escalation))
+	MonsterDirector.register("Crawler", {
+		getPosition = function(): Vector3?
+			return if model.Parent then nav.position else nil
+		end,
+		isBusy = function(): boolean
+			return brain.state == "Pursuing" or closeTime > 0
+		end,
+		order = function(kind: string, directedTarget: Vector3, reason: string)
+			if
+				not SessionService.isPlaying()
+				or not CrawlerConfig.Enabled
+				or brain.state == "Pursuing"
+			then
+				return
+			end
+			if kind == "Investigate" then
+				pendingSense = directedTarget
+				lastDirectorReason = reason
+			elseif kind == "Ambush" and brain.state == "Dormant" then
+				pendingAmbush = directedTarget
+				lastDirectorReason = reason
+			end
+		end,
+	})
 
 	NoiseService.heard:Connect(function(position: Vector3, radius: number)
 		local audible = if brain.state == "Dormant"

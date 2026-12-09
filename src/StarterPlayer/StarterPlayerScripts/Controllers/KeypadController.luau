@@ -7,6 +7,7 @@ local Net = require(Shared:WaitForChild("Net"))
 local LocalizationManager = require(Shared:WaitForChild("LocalizationManager"))
 local PuzzleConfig = require(ReplicatedStorage.Config.SecurityPuzzleConfig)
 local Theme = require(script.Parent.Parent:WaitForChild("UI"):WaitForChild("Theme"))
+local InputController = require(script.Parent:WaitForChild("InputController"))
 
 local PUZZLE_ID = "ArchiveTerminal"
 local CODE_LENGTH = PuzzleConfig.CodeLength
@@ -23,13 +24,15 @@ local enteredDigits = ""
 local waitingForResult = false
 
 local function updateDisplay()
-	entryDisplay.Text = string.rep("●", #enteredDigits) .. string.rep("—", CODE_LENGTH - #enteredDigits)
+	entryDisplay.Text = string.rep("●", #enteredDigits)
+		.. string.rep("—", CODE_LENGTH - #enteredDigits)
 end
 
 local function close()
 	if screen then
 		screen.Enabled = false
 	end
+	InputController.setCursorUnlocked("ArchiveKeypad", false)
 	activePuzzle = ""
 	enteredDigits = ""
 	waitingForResult = false
@@ -228,25 +231,27 @@ function KeypadController.Start(_self: any)
 		statusLabel.Text = LocalizationManager.translate("keypad.instruction")
 		updateDisplay()
 		screen.Enabled = true
+		InputController.setCursorUnlocked("ArchiveKeypad", true)
 	end)
 
-	Net.waitForServerEvent("KeypadResult").OnClientEvent:Connect(function(
-		puzzleId: any,
-		success: any,
-		messageKey: any
-	)
-		if puzzleId ~= activePuzzle or type(success) ~= "boolean" or type(messageKey) ~= "string" then
-			return
-		end
-		waitingForResult = false
-		statusLabel.Text = LocalizationManager.translate(messageKey)
-		if success then
-			task.delay(0.8, close)
-		else
-			enteredDigits = ""
-			updateDisplay()
-		end
-	end)
+	Net.waitForServerEvent("KeypadResult").OnClientEvent
+		:Connect(function(puzzleId: any, success: any, messageKey: any)
+			if
+				puzzleId ~= activePuzzle
+				or type(success) ~= "boolean"
+				or type(messageKey) ~= "string"
+			then
+				return
+			end
+			waitingForResult = false
+			statusLabel.Text = LocalizationManager.translate(messageKey)
+			if success then
+				task.delay(0.8, close)
+			else
+				enteredDigits = ""
+				updateDisplay()
+			end
+		end)
 end
 
 return KeypadController

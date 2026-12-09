@@ -43,6 +43,10 @@ if command -v luau >/dev/null 2>&1; then
 	luau tests/copy.luau
 	luau tests/props.luau
 	luau tests/doors.luau
+	luau tests/zone_lighting.luau
+	luau tests/monster_rigs.luau
+	luau tests/monster_director.luau
+	luau tests/monster_debug.luau
 else
 	echo "SKIPPED: luau CLI not installed - unit tests did not run"
 fi

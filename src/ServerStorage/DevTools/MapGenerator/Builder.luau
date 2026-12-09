@@ -2,14 +2,17 @@
 -- Creates Roblox instances from a plan. Returns an unparented tree: nothing appears in the
 -- place unless the whole build succeeded and the caller parents it.
 --
--- Only built-in materials and plain parts are used - no asset IDs.
+-- Uses Roblox materials plus optional, place-owned MaterialVariants. No external asset IDs.
 --
 -- STAGE 7: Environmental Graphics Overhaul - Enhanced materials, room-specific details,
 -- environmental effect markers, and visual identity per area.
 
 local DevOverlay = require(script.Parent.DevOverlay)
 local Plan = require(script.Parent.Plan)
+local PassagePlacement = require(script.Parent.PassagePlacement)
+local RoomDressing = require(script.Parent.RoomDressing)
 local Shell = require(script.Parent.Shell)
+local MaterialService = game:GetService("MaterialService")
 
 type Look = { material: Enum.Material, color: Color3, reflectance: number? }
 type Lamp = { color: Color3, fixture: Color3, brightness: number, range: number }
@@ -23,28 +26,34 @@ end
 -- its own wall material and tone, enough to tell where you are without a sign.
 -- STAGE 7: Enhanced with reflectance for more realistic surfaces.
 local FLOOR: { [string]: Look } = {
-	default = { material = Enum.Material.Concrete, color = rgb(52, 54, 56), reflectance = 0.05 },
-	metal = { material = Enum.Material.DiamondPlate, color = rgb(56, 59, 62), reflectance = 0.15 },
-	lab = { material = Enum.Material.Concrete, color = rgb(62, 65, 67), reflectance = 0.08 },
-	tiles = { material = Enum.Material.Concrete, color = rgb(58, 60, 62), reflectance = 0.12 }, -- Medical/Containment
-	grating = { material = Enum.Material.DiamondPlate, color = rgb(48, 50, 52), reflectance = 0.2 }, -- Power/Ventilation
+	default = { material = Enum.Material.Concrete, color = rgb(68, 72, 76), reflectance = 0.05 },
+	metal = { material = Enum.Material.DiamondPlate, color = rgb(72, 76, 80), reflectance = 0.15 },
+	lab = { material = Enum.Material.Concrete, color = rgb(84, 87, 89), reflectance = 0.08 },
+	tiles = { material = Enum.Material.Concrete, color = rgb(78, 82, 79), reflectance = 0.12 }, -- Medical/Containment
+	grating = { material = Enum.Material.DiamondPlate, color = rgb(62, 64, 66), reflectance = 0.2 }, -- Power/Ventilation
 }
-local CEILING: Look = { material = Enum.Material.Metal, color = rgb(42, 43, 46), reflectance = 0.1 }
+local CEILING: Look = { material = Enum.Material.Metal, color = rgb(48, 50, 53), reflectance = 0.1 }
 local CEILING_VENT: Look =
-	{ material = Enum.Material.Metal, color = rgb(38, 39, 42), reflectance = 0.15 }
+	{ material = Enum.Material.Metal, color = rgb(44, 46, 49), reflectance = 0.15 }
 local WALLS: { [string]: Look } = {
-	A = { material = Enum.Material.Concrete, color = rgb(74, 76, 78), reflectance = 0.06 },
-	B = { material = Enum.Material.Concrete, color = rgb(70, 73, 76), reflectance = 0.05 },
-	C = { material = Enum.Material.Concrete, color = rgb(80, 84, 86), reflectance = 0.08 }, -- Clean lab walls
-	D = { material = Enum.Material.Concrete, color = rgb(66, 70, 74), reflectance = 0.05 }, -- Server room grey
+	A = { material = Enum.Material.Concrete, color = rgb(105, 111, 117), reflectance = 0.06 },
+	B = { material = Enum.Material.Concrete, color = rgb(98, 106, 112), reflectance = 0.05 },
+	C = { material = Enum.Material.Concrete, color = rgb(110, 114, 117), reflectance = 0.08 }, -- Clean lab walls
+	D = { material = Enum.Material.Concrete, color = rgb(90, 101, 108), reflectance = 0.05 }, -- Server room grey
 	-- Medical: pale, slightly green painted walls (clinical).
-	E = { material = Enum.Material.Concrete, color = rgb(82, 88, 86), reflectance = 0.07 },
+	E = { material = Enum.Material.Concrete, color = rgb(109, 117, 107), reflectance = 0.07 },
 	-- Archives: old brick, warmer and darker.
-	F = { material = Enum.Material.Brick, color = rgb(72, 68, 62), reflectance = 0.03 },
+	F = { material = Enum.Material.Brick, color = rgb(110, 98, 80), reflectance = 0.03 },
 	-- Power: bare metal with industrial wear.
-	G = { material = Enum.Material.Metal, color = rgb(66, 64, 60), reflectance = 0.2 },
+	G = { material = Enum.Material.Metal, color = rgb(100, 89, 65), reflectance = 0.2 },
 	-- Containment: dark corroded plating, oppressive.
-	H = { material = Enum.Material.CorrodedMetal, color = rgb(58, 56, 56), reflectance = 0.04 },
+	H = { material = Enum.Material.CorrodedMetal, color = rgb(78, 76, 94), reflectance = 0.04 },
+	I = { material = Enum.Material.Metal, color = rgb(81, 81, 75), reflectance = 0.08 },
+	J = { material = Enum.Material.Concrete, color = rgb(87, 84, 78), reflectance = 0.04 },
+	K = { material = Enum.Material.Concrete, color = rgb(79, 86, 76), reflectance = 0.05 },
+	L = { material = Enum.Material.Concrete, color = rgb(71, 82, 88), reflectance = 0.07 },
+	M = { material = Enum.Material.Slate, color = rgb(61, 62, 58), reflectance = 0.02 },
+	N = { material = Enum.Material.CorrodedMetal, color = rgb(55, 57, 70), reflectance = 0.04 },
 }
 local ROCK: Look = { material = Enum.Material.Slate, color = rgb(38, 38, 41), reflectance = 0.02 }
 local PROPS: { [string]: Look } = {
@@ -69,32 +78,27 @@ local PROPS: { [string]: Look } = {
 	server = { material = Enum.Material.Metal, color = rgb(60, 65, 70), reflectance = 0.15 }, -- Server racks
 	archive = { material = Enum.Material.Wood, color = rgb(90, 80, 70), reflectance = 0.05 }, -- Wooden shelves
 }
-local DOOR: Look = { material = Enum.Material.Metal, color = rgb(96, 102, 108), reflectance = 0.2 }
+local DOOR: Look = { material = Enum.Material.Metal, color = rgb(82, 86, 89), reflectance = 0.2 }
 local DOOR_LOCKED: Look =
-	{ material = Enum.Material.Metal, color = rgb(140, 44, 44), reflectance = 0.15 }
+	{ material = Enum.Material.Metal, color = rgb(82, 86, 89), reflectance = 0.2 }
 local DOOR_POWERED: Look =
-	{ material = Enum.Material.Metal, color = rgb(52, 104, 114), reflectance = 0.25 }
+	{ material = Enum.Material.Metal, color = rgb(82, 86, 89), reflectance = 0.2 }
 local DOOR_SEALED: Look =
-	{ material = Enum.Material.Metal, color = rgb(180, 40, 40), reflectance = 0.2 }
--- Frame colour tells the kind of passage apart at a glance.
+	{ material = Enum.Material.Metal, color = rgb(82, 86, 89), reflectance = 0.2 }
+-- Plot state is shown by the small indicator lamps, never by changing the door palette.
 local FRAME: Look = { material = Enum.Material.Metal, color = rgb(44, 46, 50), reflectance = 0.1 }
 local FRAME_POWERED: Look =
-	{ material = Enum.Material.Metal, color = rgb(52, 104, 114), reflectance = 0.2 }
+	{ material = Enum.Material.Metal, color = rgb(44, 46, 50), reflectance = 0.1 }
 local FRAME_LOCKED: Look =
-	{ material = Enum.Material.Metal, color = rgb(120, 36, 36), reflectance = 0.1 }
+	{ material = Enum.Material.Metal, color = rgb(44, 46, 50), reflectance = 0.1 }
 local FRAME_SEALED: Look =
-	{ material = Enum.Material.Metal, color = rgb(160, 30, 30), reflectance = 0.15 }
+	{ material = Enum.Material.Metal, color = rgb(44, 46, 50), reflectance = 0.1 }
 
 -- Door state indicator lights (positioned on door frame)
-local LIGHT_ON: Look = { material = Enum.Material.Neon, color = rgb(70, 170, 120), reflectance = 1 }
 local LIGHT_OFF: Look = { material = Enum.Material.Neon, color = rgb(170, 50, 40), reflectance = 1 }
-local LIGHT_POWERED: Look =
-	{ material = Enum.Material.Neon, color = rgb(52, 180, 200), reflectance = 1 }
-local LIGHT_WARNING: Look =
-	{ material = Enum.Material.Neon, color = rgb(220, 160, 30), reflectance = 1 }
 
--- Lamps are cold and deliberately dim everywhere, so rooms keep dark corners; each wing
--- shifts the tone and level a little. Emergency lamps are red and dimmer still.
+-- Lamps stay local enough to preserve dark corners, but leave enough light to read the room.
+-- Emergency lamps use amber so blackout areas remain navigable without a red wash.
 local function lamp(r: number, g: number, b: number, brightness: number, range: number): Lamp
 	return {
 		color = rgb(r, g, b),
@@ -104,16 +108,22 @@ local function lamp(r: number, g: number, b: number, brightness: number, range: 
 	}
 end
 local LAMPS: { [string]: Lamp } = {
-	A = lamp(186, 200, 206, 0.6, 20), -- stable cold white
-	B = lamp(176, 198, 204, 0.55, 20), -- muted cyan-white
-	C = lamp(204, 212, 214, 0.6, 20), -- clinical
-	D = lamp(150, 176, 190, 0.4, 16), -- dark; screens will carry the room
-	E = lamp(190, 204, 204, 0.42, 16), -- weak cold white
-	F = lamp(184, 180, 168, 0.35, 14), -- low and local
-	G = lamp(214, 176, 124, 0.5, 18), -- warm electrical
-	H = lamp(150, 160, 172, 0.3, 14), -- minimal
+	A = lamp(186, 200, 206, 2.2, 32), -- stable cold white
+	B = lamp(176, 198, 204, 1.5, 26), -- muted cyan-white
+	C = lamp(204, 212, 214, 1.6, 26), -- clinical
+	D = lamp(150, 176, 190, 1.2, 22), -- screens carry the room
+	E = lamp(190, 204, 204, 1.25, 22), -- weak cold white
+	F = lamp(184, 180, 168, 1.0, 20), -- low and local
+	G = lamp(214, 176, 124, 1.15, 22), -- warm electrical
+	H = lamp(150, 160, 172, 0.75, 16), -- minimal
+	I = lamp(174, 151, 111, 0.7, 18), -- local amber work lights
+	J = lamp(151, 152, 145, 0.62, 18), -- failing residential fluorescents
+	K = lamp(151, 166, 145, 0.72, 18), -- sickly medical green
+	L = lamp(124, 149, 160, 0.68, 18), -- deep research spill
+	M = lamp(120, 132, 119, 0.5, 16), -- damaged sectors, sparse fixtures
+	N = lamp(105, 117, 143, 0.52, 16), -- low signal-core light
 }
-local EMERGENCY_LAMP: Lamp = lamp(190, 50, 44, 0.45, 16)
+local EMERGENCY_LAMP: Lamp = lamp(214, 157, 92, 0.85, 22)
 
 local SIGN_COLOR = rgb(170, 180, 184)
 local SIGN_COLOR_EMERGENCY = rgb(220, 60, 50)
@@ -134,160 +144,171 @@ local function getSignColor(areaId: string, roomName: string, isEmergency: boole
 		return SIGN_COLOR_ARCHIVE
 	elseif areaId == "H" then -- Containment
 		return SIGN_COLOR_EMERGENCY
+	elseif areaId == "I" then
+		return SIGN_COLOR_POWER
+	elseif areaId == "J" then
+		return SIGN_COLOR
+	elseif areaId == "K" then
+		return SIGN_COLOR_MEDICAL
+	elseif areaId == "L" then
+		return rgb(126, 158, 171)
+	elseif areaId == "M" then
+		return rgb(142, 131, 109)
+	elseif areaId == "N" then
+		return rgb(145, 155, 184)
 	end
 	return SIGN_COLOR
 end
 
 -- Room-specific visual detail markers (decals, vents, pipes, etc.)
-local ROOM_DETAILS: {
-	[string]: {
-		type: string,
-		position: Vector3,
-		size: Vector3,
-		rotation: CFrame?,
-		properties: { [string]: any },
+type RoomDetail = {
+	type: string,
+	position: Vector3,
+	size: Vector3,
+	rotation: CFrame?,
+	properties: { [string]: any },
+}
+
+local ROOM_DETAILS: { [string]: { RoomDetail } } = {
+	-- Medical: Clean tiles, sterile surfaces
+	["E_Morgue"] = {
+		{
+			type = "Decal",
+			position = Vector3.new(0, 2, 0),
+			size = Vector3.new(4, 3, 0.1),
+			properties = {
+				Texture = "rbxassetid://0",
+				Face = Enum.NormalId.Front,
+				Color3 = rgb(120, 130, 125),
+				Transparency = 0.3,
+			},
+		}, -- Autopsy room sign
 	},
-} =
-	{
-		-- Medical: Clean tiles, sterile surfaces
-		["E_Morgue"] = {
-			{
-				type = "Decal",
-				position = Vector3.new(0, 2, 0),
-				size = Vector3.new(4, 3, 0.1),
-				properties = {
-					Texture = "rbxassetid://0",
-					Face = Enum.NormalId.Front,
-					Color3 = rgb(120, 130, 125),
-					Transparency = 0.3,
-				},
-			}, -- Autopsy room sign
-		},
-		["E_Pharmacy"] = {
-			{
-				type = "Decal",
-				position = Vector3.new(0, 2, 0),
-				size = Vector3.new(3, 2, 0.1),
-				properties = {
-					Texture = "rbxassetid://0",
-					Face = Enum.NormalId.Front,
-					Color3 = rgb(100, 110, 105),
-					Transparency = 0.3,
-				},
-			}, -- Pharmacy sign
-		},
-		["E_Surgery"] = {
-			{
-				type = "Decal",
-				position = Vector3.new(0, 2, 0),
-				size = Vector3.new(4, 3, 0.1),
-				properties = {
-					Texture = "rbxassetid://0",
-					Face = Enum.NormalId.Front,
-					Color3 = rgb(140, 150, 145),
-					Transparency = 0.3,
-				},
-			}, -- Surgery sign
-		},
-		-- Archives: Dusty, paper-heavy
-		["F_DeepArchive"] = {
-			{
-				type = "Decal",
-				position = Vector3.new(0, 2, 0),
-				size = Vector3.new(3, 2, 0.1),
-				properties = {
-					Texture = "rbxassetid://0",
-					Face = Enum.NormalId.Front,
-					Color3 = rgb(90, 85, 80),
-					Transparency = 0.3,
-				},
-			}, -- Classified sign
-		},
-		["F_ServerBackup"] = {
-			{
-				type = "Decal",
-				position = Vector3.new(0, 2, 0),
-				size = Vector3.new(3, 2, 0.1),
-				properties = {
-					Texture = "rbxassetid://0",
-					Face = Enum.NormalId.Front,
-					Color3 = rgb(80, 85, 90),
-					Transparency = 0.3,
-				},
-			}, -- Server backup sign
-		},
-		-- Power: Industrial, warning signs, pipes
-		["G_FuelStorage"] = {
-			{
-				type = "Decal",
-				position = Vector3.new(0, 2, 0),
-				size = Vector3.new(4, 3, 0.1),
-				properties = {
-					Texture = "rbxassetid://0",
-					Face = Enum.NormalId.Front,
-					Color3 = rgb(200, 140, 50),
-					Transparency = 0.2,
-				},
-			}, -- Fuel warning
-		},
-		["G_TransformerRoom"] = {
-			{
-				type = "Decal",
-				position = Vector3.new(0, 2, 0),
-				size = Vector3.new(4, 3, 0.1),
-				properties = {
-					Texture = "rbxassetid://0",
-					Face = Enum.NormalId.Front,
-					Color3 = rgb(220, 80, 40),
-					Transparency = 0.2,
-				},
-			}, -- High voltage
-		},
-		["G_PipeTunnel"] = {
-			{
-				type = "ParticleEmitter",
-				position = Vector3.new(0, 1, 0),
-				size = Vector3.new(2, 2, 2),
-				properties = {
-					Rate = 10,
-					Lifetime = NumberRange.new(2, 4),
-					Size = NumberSequence.new(1, 3),
-					Color = ColorSequence.new(rgb(180, 185, 190)),
-					Transparency = NumberSequence.new(0.5, 1),
-					Speed = NumberRange.new(1, 3),
-					SpreadAngle = Vector2.new(45, 45),
-					Acceleration = Vector3.new(0, 3, 0),
-				},
-			}, -- Steam
-		},
-		-- Containment: Security, observation, oppressive
-		["H_ContainmentCells"] = {
-			{
-				type = "Decal",
-				position = Vector3.new(0, 2, 0),
-				size = Vector3.new(3, 2, 0.1),
-				properties = {
-					Texture = "rbxassetid://0",
-					Face = Enum.NormalId.Front,
-					Color3 = rgb(140, 100, 110),
-					Transparency = 0.3,
-				},
-			}, -- Containment sign
-		},
-		["H_ResearchLab"] = {
-			{
-				type = "Decal",
-				position = Vector3.new(0, 2, 0),
-				size = Vector3.new(4, 3, 0.1),
-				properties = {
-					Texture = "rbxassetid://0",
-					Face = Enum.NormalId.Front,
-					Color3 = rgb(100, 110, 130),
-					Transparency = 0.3,
-				},
-			}, -- Research sign
-		},
-	}
+	["E_Pharmacy"] = {
+		{
+			type = "Decal",
+			position = Vector3.new(0, 2, 0),
+			size = Vector3.new(3, 2, 0.1),
+			properties = {
+				Texture = "rbxassetid://0",
+				Face = Enum.NormalId.Front,
+				Color3 = rgb(100, 110, 105),
+				Transparency = 0.3,
+			},
+		}, -- Pharmacy sign
+	},
+	["E_Surgery"] = {
+		{
+			type = "Decal",
+			position = Vector3.new(0, 2, 0),
+			size = Vector3.new(4, 3, 0.1),
+			properties = {
+				Texture = "rbxassetid://0",
+				Face = Enum.NormalId.Front,
+				Color3 = rgb(140, 150, 145),
+				Transparency = 0.3,
+			},
+		}, -- Surgery sign
+	},
+	-- Archives: Dusty, paper-heavy
+	["F_DeepArchive"] = {
+		{
+			type = "Decal",
+			position = Vector3.new(0, 2, 0),
+			size = Vector3.new(3, 2, 0.1),
+			properties = {
+				Texture = "rbxassetid://0",
+				Face = Enum.NormalId.Front,
+				Color3 = rgb(90, 85, 80),
+				Transparency = 0.3,
+			},
+		}, -- Classified sign
+	},
+	["F_ServerBackup"] = {
+		{
+			type = "Decal",
+			position = Vector3.new(0, 2, 0),
+			size = Vector3.new(3, 2, 0.1),
+			properties = {
+				Texture = "rbxassetid://0",
+				Face = Enum.NormalId.Front,
+				Color3 = rgb(80, 85, 90),
+				Transparency = 0.3,
+			},
+		}, -- Server backup sign
+	},
+	-- Power: Industrial, warning signs, pipes
+	["G_FuelStorage"] = {
+		{
+			type = "Decal",
+			position = Vector3.new(0, 2, 0),
+			size = Vector3.new(4, 3, 0.1),
+			properties = {
+				Texture = "rbxassetid://0",
+				Face = Enum.NormalId.Front,
+				Color3 = rgb(200, 140, 50),
+				Transparency = 0.2,
+			},
+		}, -- Fuel warning
+	},
+	["G_TransformerRoom"] = {
+		{
+			type = "Decal",
+			position = Vector3.new(0, 2, 0),
+			size = Vector3.new(4, 3, 0.1),
+			properties = {
+				Texture = "rbxassetid://0",
+				Face = Enum.NormalId.Front,
+				Color3 = rgb(220, 80, 40),
+				Transparency = 0.2,
+			},
+		}, -- High voltage
+	},
+	["G_PipeTunnel"] = {
+		{
+			type = "ParticleEmitter",
+			position = Vector3.new(0, 1, 0),
+			size = Vector3.new(2, 2, 2),
+			properties = {
+				Rate = 10,
+				Lifetime = NumberRange.new(2, 4),
+				Size = NumberSequence.new(1, 3),
+				Color = ColorSequence.new(rgb(180, 185, 190)),
+				Transparency = NumberSequence.new(0.5, 1),
+				Speed = NumberRange.new(1, 3),
+				SpreadAngle = Vector2.new(45, 45),
+				Acceleration = Vector3.new(0, 3, 0),
+			},
+		}, -- Steam
+	},
+	-- Containment: Security, observation, oppressive
+	["H_ContainmentCells"] = {
+		{
+			type = "Decal",
+			position = Vector3.new(0, 2, 0),
+			size = Vector3.new(3, 2, 0.1),
+			properties = {
+				Texture = "rbxassetid://0",
+				Face = Enum.NormalId.Front,
+				Color3 = rgb(140, 100, 110),
+				Transparency = 0.3,
+			},
+		}, -- Containment sign
+	},
+	["H_ResearchLab"] = {
+		{
+			type = "Decal",
+			position = Vector3.new(0, 2, 0),
+			size = Vector3.new(4, 3, 0.1),
+			properties = {
+				Texture = "rbxassetid://0",
+				Face = Enum.NormalId.Front,
+				Color3 = rgb(100, 110, 130),
+				Transparency = 0.3,
+			},
+		}, -- Research sign
+	},
+}
 
 local Builder = {}
 
@@ -318,6 +339,18 @@ local function newPart(layout: Plan.Layout, box: Plan.Box, look: Look, parent: I
 	part.BottomSurface = Enum.SurfaceType.Smooth
 	part.Parent = parent
 	return part
+end
+
+local function applyMaterialVariant(
+	part: BasePart,
+	baseMaterial: Enum.Material,
+	variantName: string
+)
+	local variant = MaterialService:FindFirstChild(variantName, true)
+	if variant and variant:IsA("MaterialVariant") and variant.BaseMaterial == baseMaterial then
+		part.Material = baseMaterial
+		part.MaterialVariant = variantName
+	end
 end
 
 -- Markers, zones and light fixtures must never block movement, raycasts or touches.
@@ -373,6 +406,7 @@ local function buildCeilingDetails(
 	ceilingBox: Plan.Box,
 	areaId: string,
 	roomName: string,
+	theme: string?,
 	parent: Instance
 )
 	local detailsFolder = Instance.new("Folder")
@@ -384,8 +418,24 @@ local function buildCeilingDetails(
 	local cz = origin.z + ceilingBox.z + ceilingBox.sz / 2
 	local cy = origin.y + ceilingBox.y + ceilingBox.sy / 2
 
-	-- Area-specific ceiling details
-	if areaId == "G" then -- Power: cable trays, pipes
+	-- Keep department colors tied to A-H, while expansion-room ceiling hardware follows its theme.
+	local detailProfile = areaId
+	if theme == "industrial" then
+		detailProfile = "I"
+	elseif theme == "residential" then
+		detailProfile = "J"
+	elseif theme == "medical" then
+		detailProfile = "K"
+	elseif theme == "research" then
+		detailProfile = "L"
+	elseif theme == "ruined" then
+		detailProfile = "M"
+	elseif theme == "signal" then
+		detailProfile = "N"
+	end
+
+	-- Department-specific ceilings, with a matching detail profile for expansion rooms.
+	if detailProfile == "G" then -- Power: cable trays, pipes
 		-- Cable tray along center
 		local tray = Instance.new("Part")
 		tray.Name = "CableTray"
@@ -402,7 +452,7 @@ local function buildCeilingDetails(
 			local pipe = Instance.new("Part")
 			pipe.Name = "CeilingPipe_" .. i
 			pipe.Anchored = true
-			pipe.Size = Vector3.new(ceilingBox.sx * 0.9, 1.5, 1.5)
+			pipe.Size = Vector3.new(1.5, ceilingBox.sx * 0.9, 1.5)
 			pipe.Position = Vector3.new(
 				cx,
 				cy - 1.5,
@@ -415,7 +465,7 @@ local function buildCeilingDetails(
 			pipe.Orientation = Vector3.new(0, 0, 90)
 			pipe.Parent = detailsFolder
 		end
-	elseif areaId == "F" then -- Archives: ventilation ducts
+	elseif detailProfile == "F" then -- Archives: ventilation ducts
 		local duct = Instance.new("Part")
 		duct.Name = "VentDuct"
 		duct.Anchored = true
@@ -425,7 +475,7 @@ local function buildCeilingDetails(
 		duct.Color = rgb(60, 62, 65)
 		duct.Reflectance = 0.1
 		duct.Parent = detailsFolder
-	elseif areaId == "H" then -- Containment: reinforced ceiling with vents
+	elseif detailProfile == "H" then -- Containment: reinforced ceiling with vents
 		for i = 1, 3 do
 			local vent = Instance.new("Part")
 			vent.Name = "ContainmentVent_" .. i
@@ -438,7 +488,7 @@ local function buildCeilingDetails(
 			vent.Reflectance = 0.15
 			vent.Parent = detailsFolder
 		end
-	elseif areaId == "E" then -- Medical: clean ceiling panels
+	elseif detailProfile == "E" then -- Medical: clean ceiling panels
 		local panel = Instance.new("Part")
 		panel.Name = "CeilingPanel"
 		panel.Anchored = true
@@ -448,7 +498,7 @@ local function buildCeilingDetails(
 		panel.Color = rgb(70, 74, 72)
 		panel.Reflectance = 0.08
 		panel.Parent = detailsFolder
-	elseif areaId == "C" then -- Lab: fume hood vents
+	elseif detailProfile == "C" then -- Lab: fume hood vents
 		local vent = Instance.new("Part")
 		vent.Name = "LabVent"
 		vent.Anchored = true
@@ -458,6 +508,90 @@ local function buildCeilingDetails(
 		vent.Color = rgb(80, 84, 86)
 		vent.Reflectance = 0.1
 		vent.Parent = detailsFolder
+	elseif detailProfile == "I" then -- Industrial reclamation: insulated service pipes
+		for index = 1, 3 do
+			local pipe = Instance.new("Part")
+			pipe.Name = `ReclamationPipe_{index}`
+			pipe.Anchored = true
+			pipe.Size = Vector3.new(0.8, ceilingBox.sx * 0.78, 0.8)
+			pipe.Position = Vector3.new(cx, cy - 1.0 - index * 0.8, cz - ceilingBox.sz * 0.28)
+			pipe.Shape = Enum.PartType.Cylinder
+			pipe.Orientation = Vector3.new(0, 0, 90)
+			pipe.Material = Enum.Material.Metal
+			pipe.Color = rgb(67 + index * 3, 64 + index * 2, 57)
+			pipe.CanCollide = false
+			pipe.CastShadow = false
+			pipe.Parent = detailsFolder
+		end
+	elseif detailProfile == "J" then -- Residential: exposed conduit
+		local conduit = Instance.new("Part")
+		conduit.Name = "ResidentialConduit"
+		conduit.Anchored = true
+		conduit.Size = Vector3.new(0.25, ceilingBox.sx * 0.72, 0.25)
+		conduit.Position = Vector3.new(cx, cy - 0.45, cz - ceilingBox.sz * 0.34)
+		conduit.Shape = Enum.PartType.Cylinder
+		conduit.Orientation = Vector3.new(0, 0, 90)
+		conduit.Material = Enum.Material.CorrodedMetal
+		conduit.Color = rgb(69, 66, 60)
+		conduit.CanCollide = false
+		conduit.CastShadow = false
+		conduit.Parent = detailsFolder
+	elseif detailProfile == "K" then -- Clinical wing: suspended service rail
+		local rail = Instance.new("Part")
+		rail.Name = "ClinicalServiceRail"
+		rail.Anchored = true
+		rail.Size = Vector3.new(ceilingBox.sx * 0.65, 0.3, 0.45)
+		rail.Position = Vector3.new(cx, cy - 0.6, cz)
+		rail.Material = Enum.Material.Metal
+		rail.Color = rgb(82, 91, 83)
+		rail.CanCollide = false
+		rail.CastShadow = false
+		rail.Parent = detailsFolder
+	elseif detailProfile == "L" then -- Deep research: shielded exhaust hoods
+		for index = 1, 2 do
+			local hood = Instance.new("Part")
+			hood.Name = `ResearchExhaust_{index}`
+			hood.Anchored = true
+			hood.Size = Vector3.new(5, 1.2, 4)
+			hood.Position = Vector3.new(
+				cx + (index == 1 and -ceilingBox.sx * 0.22 or ceilingBox.sx * 0.22),
+				cy - 1.2,
+				cz
+			)
+			hood.Material = Enum.Material.Metal
+			hood.Color = rgb(58, 68, 73)
+			hood.CanCollide = false
+			hood.CastShadow = false
+			hood.Parent = detailsFolder
+		end
+	elseif detailProfile == "M" then -- Failure sectors: restrained damaged beamwork
+		local beam = Instance.new("Part")
+		beam.Name = "DamagedSupportBeam"
+		beam.Anchored = true
+		beam.Size = Vector3.new(ceilingBox.sx * 0.86, 0.55, 0.65)
+		beam.Position = Vector3.new(cx, cy - 0.35, cz + ceilingBox.sz * 0.3)
+		beam.Material = Enum.Material.CorrodedMetal
+		beam.Color = rgb(66, 61, 54)
+		beam.CanCollide = false
+		beam.CastShadow = false
+		beam.Parent = detailsFolder
+	elseif detailProfile == "N" then -- Signal core: isolated metallic cross braces
+		for index = 1, 2 do
+			local brace = Instance.new("Part")
+			brace.Name = `CoreBrace_{index}`
+			brace.Anchored = true
+			brace.Size = Vector3.new(ceilingBox.sx * 0.52, 0.45, 0.55)
+			brace.Position = Vector3.new(
+				cx,
+				cy - 0.45,
+				cz + (index == 1 and -ceilingBox.sz * 0.22 or ceilingBox.sz * 0.22)
+			)
+			brace.Material = Enum.Material.CorrodedMetal
+			brace.Color = rgb(53, 56, 68)
+			brace.CanCollide = false
+			brace.CastShadow = false
+			brace.Parent = detailsFolder
+		end
 	end
 
 	-- Room-specific ceiling details
@@ -467,7 +601,7 @@ local function buildCeilingDetails(
 			local pipe = Instance.new("Part")
 			pipe.Name = "SteamPipe_" .. i
 			pipe.Anchored = true
-			pipe.Size = Vector3.new(ceilingBox.sx * 0.95, 2, 2)
+			pipe.Size = Vector3.new(2, ceilingBox.sx * 0.95, 2)
 			pipe.Position = Vector3.new(cx, cy - 2 - (i - 1) * 1.5, cz)
 			pipe.Material = Enum.Material.Metal
 			pipe.Color = rgb(90, 92, 95)
@@ -578,6 +712,12 @@ local function buildRoom(
 )
 	local room = plan.room
 	local folder = newFolder(room.name, parent)
+	if room.roomNumber then
+		folder:SetAttribute("RoomNumber", room.roomNumber)
+		folder:SetAttribute("Theme", room.theme or "")
+		folder:SetAttribute("LayoutRole", room.layoutRole or "")
+		folder:SetAttribute("Purpose", layout.purposes[room.name] or "")
+	end
 
 	-- STAGE 7: Enhanced floor materials per room type
 	local floorStyle = room.style or "default"
@@ -594,22 +734,31 @@ local function buildRoom(
 	then
 		floorStyle = "tiles"
 	end
-	newPart(layout, plan.floor, FLOOR[floorStyle] or FLOOR.default, folder)
+	local floorLook = FLOOR[floorStyle] or FLOOR.default
+	local floor = newPart(layout, plan.floor, floorLook, folder)
+	if floorStyle == "grating" or floorStyle == "metal" then
+		applyMaterialVariant(floor, Enum.Material.DiamondPlate, "TLS_WornDeckPlate")
+	elseif floorStyle == "tiles" then
+		applyMaterialVariant(floor, Enum.Material.CeramicTiles, "TLS_ClinicalCeramicTile")
+	else
+		applyMaterialVariant(floor, Enum.Material.Concrete, "TLS_ColdIndustrialConcrete")
+	end
 
 	-- STAGE 7: Ceiling with area-specific details (vents, pipes)
 	local ceilingLook = CEILING
-	if area.id == "G" then -- Power: add vent ceiling
+	if area.id == "G" or room.theme == "industrial" or room.theme == "ruined" then -- exposed mechanical ceiling
 		ceilingLook = CEILING_VENT
 	end
 	local ceiling = newPart(layout, plan.ceiling, ceilingLook, folder)
 	ceiling:AddTag(Builder.OVERHEAD_TAG)
 
 	-- STAGE 7: Add ceiling details (vents, pipes, cable trays)
-	buildCeilingDetails(layout, plan.ceiling, area.id, room.name, folder)
+	buildCeilingDetails(layout, plan.ceiling, area.id, room.name, room.theme, folder)
 
 	local walls = newFolder("Walls", folder)
 	for _, box in plan.walls do
 		local wall = newPart(layout, box, WALLS[area.id] or WALLS.A, walls)
+		applyMaterialVariant(wall, Enum.Material.Concrete, "TLS_ColdIndustrialConcrete")
 		if box.sign and box.face then
 			addSign(wall, box.sign, box.face, area.id, room.emergency == true)
 		end
@@ -641,20 +790,18 @@ local function buildRoom(
 	local zone = newPart(layout, plan.zone, CEILING, folder)
 	zone.Transparency = 1
 	makeGhost(zone)
-	zone:SetAttribute("Area", area.name)
+	zone:SetAttribute("Area", area.id)
 	zone:SetAttribute("ZoneId", room.name)
 	zone:AddTag("TLS_Zone")
 
 	-- STAGE 7: Add room-specific visual details (decals, particle effects, etc.)
 	buildRoomDetails(layout, room.name, folder)
+	RoomDressing.build(layout, room, folder)
 end
 
 local function buildPassage(layout: Plan.Layout, passage: Plan.PassagePlan, parent: Instance)
 	local model = Instance.new("Model")
 	model.Name = passage.name
-
-	-- Determine area from RoomA to pick area-appropriate materials
-	local areaId = passage.a:sub(1, 1)
 
 	-- Frame material per area (matches wall materials)
 	local frameLook = FRAME
@@ -689,22 +836,16 @@ local function buildPassage(layout: Plan.Layout, passage: Plan.PassagePlan, pare
 		panel.CanQuery = false
 		model.PrimaryPart = panel
 
-		-- Add status indicator lights on the door frame (top center)
-		-- These will be controlled by the Doors system at runtime via attributes
-		local origin = layout.origin
-		local lightPos = Vector3.new(
-			origin.x + panelBox.x + panelBox.sx / 2,
-			origin.y + panelBox.y + panelBox.sy - 1.5, -- near top of door
-			origin.z + panelBox.z + panelBox.sz / 2
-		)
-
+		-- The panel box is in layout-local coordinates; newPart adds layout.origin.
+		-- Locate indicators on the frame header and distribute them along the door width.
 		-- Create two indicator lights (left and right) for door state
 		for side = -1, 1, 2 do
+			local position = PassagePlacement.statusLightPosition(panelBox, side)
 			local lightBox = {
 				name = "StatusLight_" .. (side == -1 and "Left" or "Right"),
-				x = panelBox.x + panelBox.sx / 2 + side * 1.2 - origin.x,
-				y = panelBox.y + panelBox.sy - 1.5 - origin.y,
-				z = panelBox.z + panelBox.sz / 2 - origin.z,
+				x = position.x,
+				y = position.y,
+				z = position.z,
 				sx = 0.4,
 				sy = 0.4,
 				sz = 0.4,
@@ -788,7 +929,7 @@ local function buildMarker(
 	}, CEILING, parent)
 	part.Transparency = 1
 	makeGhost(part)
-	part:SetAttribute("Area", area.name)
+	part:SetAttribute("Area", area.id)
 	if marker.checkpoint then
 		part:SetAttribute("Checkpoint", marker.checkpoint)
 	end

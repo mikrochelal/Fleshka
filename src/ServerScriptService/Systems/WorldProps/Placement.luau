@@ -7,6 +7,7 @@ export type PropDef = {
 	kind: string,
 	room: string,
 	reuse: string?,
+	wallMount: boolean?,
 	fx: number,
 	fz: number,
 	y: number?,

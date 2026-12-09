@@ -5,9 +5,6 @@
 --
 --   Objective                    Completed when                                  THE COPY becomes
 --   EnterStation                 a player leaves the elevator room
---   ReadIncidentLog              read incident log in lobby
---   ReadStartupMemo              read memo in security booth
---   FindAdminRecords             read admin office document
 --   UnlockAccessControl          use access terminal in access control
 --   FindPowerControls            a player reaches the power room or a breaker
 --   RestorePower                 the power puzzle is solved (4 breakers + lever)   Aware
@@ -24,7 +21,6 @@
 --   CheckColdStorage             interact with frozen sample in cold storage
 --   CheckObservation             interact with containment keypad in observation
 --   AccessContainment            unlock containment via observation keypad
---   CheckOperatorOffice          read document in operator office
 --   ReadRadioControl             use radio desk in radio control
 --   ReachCommCenter              the central computer recalls the elevator         FinalPursuit
 --   CheckServerRoom              use server terminal in server room
@@ -39,7 +35,7 @@
 --   AccessPharmacy               use dispensing terminal in pharmacy
 --   CheckSurgery                 read surgical log in surgery
 --   EnterArchives                player enters archive corridor
---   CheckDocumentArchive         read document in document archive
+--   CheckDocumentArchive         player enters the document archive
 --   PlayTapes                    use tape player in tape storage
 --   CheckPersonnelRecords        read file cabinet in personnel records
 --   AccessRestrictedArchive      use archive terminal in restricted archive
@@ -50,7 +46,7 @@
 --   CheckVentilation             interact with fan housing in ventilation
 --   CheckPipeTunnel              traverse pipe tunnel
 --   CheckFuelStorage             use fuel gauge in fuel storage
---   EngageTransformerBreaker     engage breaker 4 in transformer room
+--   EngageTransformerBreaker     engage the transformer breaker
 --   EnterFreight                 player enters cargo corridor
 --   CheckFreightElevator         interact with freight platform
 --   CheckCheckpoint              pass checkpoint (needs power)
@@ -60,8 +56,8 @@
 --   AccessResearchLab            use signal analyzer in research lab
 --   Escape                       a player uses the recalled elevator
 --
--- Milestones are remembered when they happen early or out of order, and an objective whose
--- object does not exist on the current map is skipped, so the mission can never get stuck.
+-- Progress is strictly ordered. Interactions and room-entry milestones only advance the
+-- current objective; completing a later task early never queues it for automatic completion.
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -71,6 +67,8 @@ local ObjectiveConfig = require(ReplicatedStorage.Config.ObjectiveConfig)
 local GameState = require(ReplicatedStorage.Shared.GameState)
 local Logger = require(ReplicatedStorage.Shared.Logger)
 local Transmissions = require(script.Parent.Parent.Data.Transmissions)
+local ObjectiveStory = require(script.Parent.Parent.Data.ObjectiveStory)
+local ObjectivePropIds = require(script.Parent.Parent.Data.ObjectivePropIds)
 local NetService = require(script.Parent.Parent.Services.NetService)
 local NoiseService = require(script.Parent.Parent.Services.NoiseService)
 local ObjectiveService = require(script.Parent.Parent.Services.ObjectiveService)
@@ -78,6 +76,7 @@ local PlayerService = require(script.Parent.Parent.Services.PlayerService)
 local SessionService = require(script.Parent.Parent.Services.SessionService)
 local WorldService = require(script.Parent.Parent.Services.WorldService)
 local CopyAI = require(script.Parent.CopyAI)
+local MonsterDirector = require(script.Parent.MonsterDirector)
 local HorrorDirector = require(script.Parent.HorrorDirector)
 local InteractionSystem = require(script.Parent.InteractionSystem)
 local DoorSystem = require(script.Parent.DoorSystem)
@@ -85,8 +84,8 @@ local PowerSystem = require(script.Parent.PowerSystem)
 local RadioSystem = require(script.Parent.RadioSystem)
 local SecurityPuzzle = require(script.Parent.SecurityPuzzle)
 local WorldProps = require(script.Parent.WorldProps)
+local PowerArtController = require(script.Parent.PowerArtController)
 local AudioService = require(script.Parent.AudioService)
-local DocumentSystem = require(script.Parent.DocumentSystem)
 local LocalizationManager = require(ReplicatedStorage.Shared.LocalizationManager)
 
 -- Reaching this room counts as finding the power controls.
@@ -102,21 +101,6 @@ local STAGE_AFTER: { [string]: string } = {
 	TraceSignal = "Hostile",
 	ReachCommCenter = "FinalPursuit",
 }
--- Objectives that need an object from the expanded map (layout v4/v5). On an older map the
--- object is missing and the objective is skipped.
-local REQUIRED_PROP: { [string]: string } = {
-	RestoreSystems = "Switchgear",
-	TraceSignal = "AnalysisConsole",
-	AccessDeepArchive = "SecurityTerminal",
-	RecoverServerBackup = "DataRecoveryTerminal",
-	AccessPharmacy = "DispensingTerminal",
-	CheckSurgery = "AnesthesiaMachine",
-	CheckFuelStorage = "FuelGauge",
-	EngageTransformerBreaker = "TransformerBreaker",
-	CheckContainmentCells = "CellLogTerminal",
-	AccessResearchLab = "SignalAnalyzer",
-}
-
 local log = Logger.new("Slice")
 
 local SliceDirector = {}
@@ -124,9 +108,6 @@ local SliceDirector = {}
 local startedAt = 0
 local finishing = false
 local tracing = false
--- Milestones that have happened, by objective id.
-local reached: { [string]: boolean } = {}
-local skipped: { [string]: boolean } = {}
 
 local function notify(player: Player, key: string, kind: string, params: { [string]: string }?)
 	NetService.fire("Notify", player, LocalizationManager.translate(key, params, player), kind)
@@ -138,22 +119,12 @@ local function notifyAll(key: string, kind: string, params: { [string]: string }
 	end
 end
 
--- Completes the current objective for as long as its milestone has been reached.
-local function reconcile()
-	if not SessionService.isPlaying() then
-		return
+-- Completes only the active step. Later events are discarded, never queued.
+local function reach(id: string): boolean
+	if not SessionService.isPlaying() or not ObjectiveService.isActive(id) then
+		return false
 	end
-	local current = ObjectiveService.currentId()
-	while current and (reached[current] or skipped[current]) do
-		ObjectiveService.complete(current)
-		current = ObjectiveService.currentId()
-	end
-end
-
--- Records a milestone. Prerequisites are enforced by the ObjectiveConfig order and reconcile().
-local function reach(id: string)
-	reached[id] = true
-	reconcile()
+	return ObjectiveService.complete(id)
 end
 
 -- The rooms players start in; standing in any other room means they have entered.
@@ -192,7 +163,29 @@ local function onObjectiveCompleted(id: string, nextId: string?)
 	local stage = STAGE_AFTER[id]
 	if stage then
 		CopyAI.setStage(stage)
+		MonsterDirector.setCopyStage(stage)
 	end
+end
+
+local function syncDirectorObjective()
+	local objectiveId = ObjectiveService.currentId()
+	local story = objectiveId and ObjectiveStory[objectiveId]
+	local roomName = story and story.room
+	local position: Vector3? = nil
+	if roomName then
+		for _, zone in WorldService.getTagged("TLS_Zone") do
+			if zone:GetAttribute("ZoneId") == roomName then
+				position = zone.Position
+				break
+			end
+		end
+	end
+	if objectiveId and not position then
+		log:warn(
+			`MonsterDirector has no tagged zone for objective {objectiveId} ({roomName or "no room"})`
+		)
+	end
+	MonsterDirector.setObjective(position)
 end
 
 local function onSwitchgear(player: Player, target: Instance, _id: string)
@@ -201,9 +194,7 @@ local function onSwitchgear(player: Player, target: Instance, _id: string)
 	end
 	if not PowerSystem.isOn() then
 		notify(player, "notify.power_failed", "info")
-	elseif ObjectiveService.isCompleted("RestoreSystems") then
-		notify(player, "notify.relay_engaged", "info")
-	else
+	elseif ObjectiveService.isActive("RestoreSystems") then
 		log:info(`{player.Name} switched the communications relay on`)
 		local part = WorldProps.partOf(target)
 		if part then
@@ -213,6 +204,16 @@ local function onSwitchgear(player: Player, target: Instance, _id: string)
 		end
 		notifyAll("notify.relay_engaged", "info")
 		reach("RestoreSystems")
+	elseif ObjectiveService.isActive("CheckElectricalControl") then
+		log:info(`{player.Name} inspected the electrical switchgear`)
+		local part = WorldProps.partOf(target)
+		if part then
+			WorldProps.setLabel(target, "SWITCHGEAR\nCHECKED", COLOR_ONLINE)
+			AudioService.onBreakerEngaged(part.Position)
+		end
+		reach("CheckElectricalControl")
+	elseif ObjectiveService.isCompleted("RestoreSystems") then
+		notify(player, "notify.relay_engaged", "info")
 	end
 end
 
@@ -255,7 +256,7 @@ local function onConsole(player: Player, target: Instance, _id: string)
 		-- The recall is loud: it comes straight away.
 		local part = WorldProps.partOf(target)
 		if part then
-			NoiseService.emit(part.Position, RECALL_NOISE_RADIUS)
+			NoiseService.emit(part.Position, RECALL_NOISE_RADIUS, "ElevatorRecall", player)
 		end
 	elseif ObjectiveService.isCompleted("ReachCommCenter") then
 		notify(player, "notify.interaction_blocked", "info")
@@ -273,11 +274,13 @@ local function finish(origin: Vector3?)
 	SessionService.setPhase(GameState.Phase.Finale)
 	notifyAll("notify.freight_elevator_close", "info")
 
-	local finalPosition = origin
-	if not finalPosition then
+	local finalPosition: Vector3 = origin or Vector3.zero
+	if origin == nil then
 		local platform = WorldProps.get("FreightPlatform_FreightElevator")
 		local part = platform and WorldProps.partOf(platform)
-		finalPosition = if part then part.Position else Vector3.zero
+		if part then
+			finalPosition = part.Position
+		end
 	end
 	AudioService.onFinalSignal(finalPosition)
 	RadioSystem.play(Transmissions.FinalWords, finalPosition, nil)
@@ -325,38 +328,12 @@ end
 -- NEW INTERACTION HANDLERS (STAGE 8: Expanded objectives)
 -- ============================================================================
 
--- A. Entrance / Security
-local function onIncidentLog(player: Player, _target: Instance, _id: string)
-	if not SessionService.isPlaying() then
-		return
-	end
-	reach("ReadIncidentLog")
-end
-
-local function onStartupMemo(player: Player, _target: Instance, _id: string)
-	if not SessionService.isPlaying() then
-		return
-	end
-	reach("ReadStartupMemo")
-end
-
-local function onAdminDocument(player: Player, _target: Instance, _id: string)
-	if not SessionService.isPlaying() then
-		return
-	end
-	reach("FindAdminRecords")
-end
-
 local function onAccessTerminal(player: Player, target: Instance, _id: string)
 	if not SessionService.isPlaying() then
 		return
 	end
 	if ObjectiveService.isCompleted("UnlockAccessControl") then
-		local doorId = "Door_A_AccessControl_H_CargoCorridor"
-		if DoorSystem.hasDoor(doorId) then
-			DoorSystem.unlockAndOpen(doorId)
-		end
-		notify(player, "notify.door_unlocked", "info")
+		notify(player, "notify.interaction_blocked", "info")
 		return
 	elseif not ObjectiveService.isActive("UnlockAccessControl") then
 		notify(player, "notify.interaction_blocked", "info")
@@ -365,6 +342,7 @@ local function onAccessTerminal(player: Player, target: Instance, _id: string)
 	local part = WorldProps.partOf(target)
 	if part then
 		part.Color = COLOR_ONLINE
+		WorldProps.setState(target, "Unlocked", COLOR_ONLINE)
 		WorldProps.setLabel(target, "ACCESS CONTROL\nUNLOCKED", COLOR_ONLINE)
 		AudioService.onBreakerEngaged(part.Position)
 	end
@@ -546,26 +524,11 @@ local function onDispensingTerminal(player: Player, target: Instance, _id: strin
 	reach("AccessPharmacy")
 end
 
-local function onSurgicalLog(player: Player, _target: Instance, _id: string)
-	if not SessionService.isPlaying() then
-		return
-	end
-	reach("CheckSurgery")
-end
-
 local function onAnesthesiaMachine(player: Player, _target: Instance, _id: string)
 	if not SessionService.isPlaying() then
 		return
 	end
 	reach("CheckSurgery")
-end
-
--- F. Archives
-local function onDocumentArchive(player: Player, _target: Instance, _id: string)
-	if not SessionService.isPlaying() then
-		return
-	end
-	reach("CheckDocumentArchive")
 end
 
 local function onTapePlayer(player: Player, target: Instance, _id: string)
@@ -709,20 +672,22 @@ local function onTransformerBreaker(player: Player, target: Instance, _id: strin
 		notify(player, "notify.interaction_blocked", "info")
 		return
 	end
-	-- This is breaker 4 - check if it's the correct one in the sequence
-	local panel = target
-	if panel:GetAttribute("Id") == "4" then
-		local part = WorldProps.partOf(target)
-		if part then
-			part.Color = COLOR_ONLINE
-			WorldProps.setLabel(target, "TRANSFORMER BUS\nENGAGED", COLOR_ONLINE)
-			AudioService.onBreakerEngaged(part.Position)
-		end
-		notifyAll("notify.breaker_engaged", "info", { breakerName = "Transformer Bus" })
-		reach("EngageTransformerBreaker")
-	else
-		notify(player, "notify.breaker_failed", "warning", { breakerName = "Transformer Breaker" })
+	if not ObjectiveService.isActive("EngageTransformerBreaker") then
+		notify(player, "notify.interaction_blocked", "info")
+		return
 	end
+	local part = WorldProps.partOf(target)
+	if not part then
+		log:warn("Transformer breaker has no interaction part")
+		return
+	end
+	PowerArtController.setHandle(part, false, true)
+	PowerArtController.setIndicators(part, COLOR_ONLINE, "Engaged")
+	part.Color = COLOR_ONLINE
+	WorldProps.setLabel(target, "TRANSFORMER BUS\nENGAGED", COLOR_ONLINE)
+	AudioService.onBreakerEngaged(part.Position)
+	notifyAll("notify.breaker_engaged", "info", { breakerName = "Transformer Bus" })
+	reach("EngageTransformerBreaker")
 end
 
 -- H. Freight / Containment
@@ -821,13 +786,6 @@ local function onResearchTerminal(player: Player, _target: Instance, _id: string
 	reach("AccessResearchLab")
 end
 
-local function onFinalLog(player: Player, _target: Instance, _id: string)
-	if not SessionService.isPlaying() then
-		return
-	end
-	reach("AccessResearchLab")
-end
-
 -- Zone evaluation for new areas
 local function evaluateZonesExtended()
 	if not SessionService.isPlaying() then
@@ -849,62 +807,14 @@ local function evaluateZonesExtended()
 			reach("EnterQuarantine")
 		elseif room == "F_ArchiveCorridor" then
 			reach("EnterArchives")
+		elseif room == "F_DocumentArchive" then
+			reach("CheckDocumentArchive")
 		elseif room == "H_CargoCorridor" then
 			reach("EnterFreight")
 		elseif room and not start[room] then
 			reach("EnterStation")
 		end
 	end
-end
-
--- Additional document handlers (must be defined before SliceDirector.Start)
-local function onExaminationLog(player: Player, _target: Instance, _id: string)
-	if not SessionService.isPlaying() then
-		return
-	end
-	reach("CheckMedReception")
-end
-
-local function onTapeTranscript(player: Player, _target: Instance, _id: string)
-	if not SessionService.isPlaying() then
-		return
-	end
-	reach("PlayTapes")
-end
-
-local function onFeederNote(player: Player, _target: Instance, _id: string)
-	if not SessionService.isPlaying() then
-		return
-	end
-	reach("CheckElectricalControl")
-end
-
-local function onPrisonerLog(player: Player, _target: Instance, _id: string)
-	if not SessionService.isPlaying() then
-		return
-	end
-	reach("CheckContainmentCells")
-end
-
-local function onClassifiedDoc(player: Player, _target: Instance, _id: string)
-	if not SessionService.isPlaying() then
-		return
-	end
-	reach("AccessDeepArchive")
-end
-
-local function onBackupTape(player: Player, _target: Instance, _id: string)
-	if not SessionService.isPlaying() then
-		return
-	end
-	reach("RecoverServerBackup")
-end
-
-local function onHighVoltageWarning(player: Player, _target: Instance, _id: string)
-	if not SessionService.isPlaying() then
-		return
-	end
-	reach("EngageTransformerBreaker")
 end
 
 function SliceDirector.Start(_self: any)
@@ -922,11 +832,6 @@ function SliceDirector.Start(_self: any)
 	end)
 	InteractionSystem.registerKind("CommConsole", onConsole)
 	InteractionSystem.registerKind("ElevatorPanel", onElevator)
-
-	-- A. Entrance / Security
-	-- NOTE: "Document" kind is registered by DocumentSystem.Start() for showing document UI.
-	-- SliceDirector listens to DocumentSystem.opened signal for objective progression.
-	-- Do NOT register "Document" here to avoid duplicate registration error.
 
 	InteractionSystem.registerKind("AccessTerminal", onAccessTerminal)
 
@@ -959,9 +864,6 @@ function SliceDirector.Start(_self: any)
 	InteractionSystem.registerKind("ServerTerminal", onServerTerminal)
 	InteractionSystem.registerKind("AntennaAlignment", onAntennaAlignment)
 	InteractionSystem.registerKind("SignalMeter", onAntennaAlignment)
-	InteractionSystem.registerKind("MastLadder", function(player, target, id)
-		reach("AlignAntenna")
-	end)
 	InteractionSystem.registerKind("CoolingSystem", onServerTerminal)
 
 	-- E. Medical / Quarantine
@@ -983,8 +885,6 @@ function SliceDirector.Start(_self: any)
 	-- Archives Expansion
 	InteractionSystem.registerKind("SecurityTerminal", onSecurityTerminal)
 	InteractionSystem.registerKind("DataRecoveryTerminal", onDataRecoveryTerminal)
-	InteractionSystem.registerKind("ClassifiedDoc", onClassifiedDoc)
-	InteractionSystem.registerKind("BackupTape", onBackupTape)
 
 	-- G. Power / Maintenance
 	InteractionSystem.registerKind("MainGenerator", onMainGenerator)
@@ -995,7 +895,6 @@ function SliceDirector.Start(_self: any)
 	InteractionSystem.registerKind("FuelGauge", onFuelGauge)
 	InteractionSystem.registerKind("FuelValve", onFuelValve)
 	InteractionSystem.registerKind("TransformerBreaker", onTransformerBreaker)
-	InteractionSystem.registerKind("HighVoltageWarning", onHighVoltageWarning)
 
 	-- Battery pickups (restore flashlight battery) - handler registered by FlashlightSystem
 	-- InteractionSystem.registerKind("Battery", ...) is handled by FlashlightSystem.Start()
@@ -1030,13 +929,17 @@ function SliceDirector.Start(_self: any)
 		end
 	end)
 
-	ObjectiveService.completed:Connect(onObjectiveCompleted)
+	ObjectiveService.completed:Connect(function(id: string, nextId: string?)
+		onObjectiveCompleted(id, nextId)
+		syncDirectorObjective()
+		task.defer(evaluateZonesExtended)
+	end)
+	WorldService.onReady(syncDirectorObjective)
 	WorldService.zoneEntered:Connect(evaluateZonesExtended)
 	SessionService.phaseChanged:Connect(function(phase: GameState.Phase)
 		if phase == GameState.Phase.Playing then
 			startedAt = os.clock()
 			evaluateZonesExtended()
-			reconcile()
 		end
 	end)
 
@@ -1054,42 +957,13 @@ function SliceDirector.Start(_self: any)
 		reach("AccessRestrictedArchive")
 	end)
 
-	-- Listen for document opens to complete document-based objectives
-	DocumentSystem.opened:Connect(function(player: Player, documentId: string)
-		if not SessionService.isPlaying() then
-			return
-		end
-		-- Map document IDs to objectives
-		local docToObjective: { [string]: string } = {
-			IncidentLog = "ReadIncidentLog",
-			StartupMemo = "ReadStartupMemo",
-			AdminDocument = "FindAdminRecords",
-			ExaminationLog = "CheckMedReception",
-			TapeTranscript = "PlayTapes",
-			AutopsyReport_Morgue = "CheckMorgue",
-			SurgicalLog_Surgery = "CheckSurgery",
-			FeederNote = "CheckElectricalControl",
-			FinalLog_ResearchLab = "AccessResearchLab",
-			PrisonerLog_ContainmentCells = "CheckContainmentCells",
-			ClassifiedDoc_DeepArchive = "AccessDeepArchive",
-			BackupTape_ServerBackup = "RecoverServerBackup",
-			OperatorLog = "CheckOperatorOffice",
-			ArchiveCodeNote = "FindArchiveCode",
-		}
-		local objectiveId = docToObjective[documentId]
-		if objectiveId then
-			reach(objectiveId)
-		end
-	end)
-
 	WorldService.onReady(function()
 		WorldProps.ensure()
-		for objective, prop in REQUIRED_PROP do
+		for objective, prop in ObjectivePropIds do
 			if not WorldProps.get(prop) then
-				skipped[objective] = true
 				log:warn(
-					`Objective {objective} will be skipped: this map has no "{prop}". `
-						.. "Regenerate the map to get the expanded station (docs/MAP_GENERATOR.md)."
+					`Objective {objective} cannot be completed: this map has no "{prop}". `
+						.. "Add the missing task object before starting the mission."
 				)
 			end
 		end

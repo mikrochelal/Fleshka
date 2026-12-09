@@ -81,7 +81,7 @@ function Senses.sensedPlayers(sensor: Vector3, _body: Instance, scale: number): 
 			local direction = (entry.root.Position - sensor).Unit
 			local hit =
 				Workspace:Raycast(sensor + Vector3.new(0, 1, 0), direction * distance, params)
-			local throughWall = false
+			local throughWall: boolean = false
 			if hit and hit.Instance and hit.Instance:IsA("BasePart") then
 				local part = hit.Instance :: BasePart
 				-- If the part is thick (>2 studs in the hit direction), it blocks vent sense
@@ -110,6 +110,21 @@ function Senses.vantagePoints(): { Vector3 }
 	return points
 end
 
+-- Uses the same distance and line-of-sight rules for authored points and director vents.
+function Senses.isFairAppearanceAt(point: Vector3): boolean
+	for _, entry in Senses.livingPlayers() do
+		local head = entry.root.Position + Vector3.new(0, 1.5, 0)
+		local body = point + Vector3.new(0, 2, 0)
+		if
+			(entry.root.Position - point).Magnitude < CrawlerConfig.MinAppearDistance
+			or Senses.clearLine(head, body, nil)
+		then
+			return false
+		end
+	end
+	return true
+end
+
 -- The observation point closest to `interest` at which it may appear: far enough from
 -- every player and out of every player's sight. Nil when there is none.
 function Senses.pickAppearPoint(interest: Vector3): Vector3?
@@ -117,20 +132,8 @@ function Senses.pickAppearPoint(interest: Vector3): Vector3?
 	local best: Vector3? = nil
 	local bestDistance = math.huge
 	for _, point in Senses.vantagePoints() do
-		local allowed = true
-		local chest = point + Vector3.new(0, 2, 0) -- Crawler is low
-		for _, entry in living do
-			local head = entry.root.Position + Vector3.new(0, 1.5, 0)
-			if
-				(entry.root.Position - point).Magnitude < CrawlerConfig.MinAppearDistance
-				or Senses.clearLine(head, chest, nil)
-			then
-				allowed = false
-				break
-			end
-		end
 		local distance = (point - interest).Magnitude
-		if allowed and distance < bestDistance then
+		if Senses.isFairAppearanceAt(point) and distance < bestDistance then
 			best = point
 			bestDistance = distance
 		end

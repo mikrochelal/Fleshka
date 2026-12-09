@@ -16,24 +16,6 @@ local list: { Objective } = {
 		category = "Exploration",
 	},
 	{
-		id = "ReadIncidentLog",
-		text = "Read the incident log in the lobby.",
-		hint = "The log is on a stand in the lobby.",
-		category = "Research",
-	},
-	{
-		id = "ReadStartupMemo",
-		text = "Read the maintenance memo in the security booth.",
-		hint = "The memo lists the breaker start-up order. You'll need this to restore power.",
-		category = "Power",
-	},
-	{
-		id = "FindAdminRecords",
-		text = "Check the admin office for personnel records.",
-		hint = "The admin office is north of the lobby.",
-		category = "Research",
-	},
-	{
 		id = "UnlockAccessControl",
 		text = "Unlock the access control gate to the freight wing.",
 		hint = "The access terminal is in the Access Control room, north of the lobby.",
@@ -50,7 +32,7 @@ local list: { Objective } = {
 	{
 		id = "RestorePower",
 		text = "Restore the facility power.",
-		hint = "Engage the four breakers in the order on the maintenance memo, then throw the main lever.",
+		hint = "Engage all four breakers in any order, then throw the main lever.",
 		category = "Power",
 	},
 	{
@@ -135,12 +117,6 @@ local list: { Objective } = {
 	},
 
 	-- D. COMMUNICATION CENTER (Category: Communication, Cooperative)
-	{
-		id = "CheckOperatorOffice",
-		text = "Check the operator's office for radio logs.",
-		hint = "The Operator Office is south of the South Corridor.",
-		category = "Research",
-	},
 	{
 		id = "ReadRadioControl",
 		text = "Calibrate the radio frequency in Radio Control.",
@@ -232,8 +208,8 @@ local list: { Objective } = {
 	},
 	{
 		id = "CheckDocumentArchive",
-		text = "Search the document archive for records.",
-		hint = "The Document Archive is west in the Archive Corridor.",
+		text = "Enter the document archive.",
+		hint = "The archive is west of the Archive Corridor.",
 		category = "Research",
 	},
 	{
@@ -247,12 +223,6 @@ local list: { Objective } = {
 		text = "Review personnel files for clues.",
 		hint = "Personnel Records is north of the Archive Corridor entrance.",
 		category = "Research",
-	},
-	{
-		id = "FindArchiveCode",
-		text = "Find the restricted archive access code.",
-		hint = "Read the security note in Personnel Records.",
-		category = "Security",
 	},
 	{
 		id = "AccessRestrictedArchive",

@@ -3,8 +3,9 @@
 --
 -- World contract: an object tagged `TLS_Interactable` (a BasePart, Attachment, or a Model
 -- with a PrimaryPart, inside Workspace) with string attributes `Kind` and `Id`.
--- Optional attributes: `ActionText`, `ObjectText` (prompt wording) and `InteractEnabled`
--- (boolean, default true). Changing any of them at runtime updates the prompt.
+-- Optional attributes: `ActionText`, `ObjectText` (prompt wording), `InteractEnabled`
+-- (boolean, default true) and `RequireLineOfSight` (boolean, defaults to shared config).
+-- Changing any of them at runtime updates the prompt.
 --
 -- The server adds a ProximityPrompt to each tagged object. Prompts give keyboard, touch and
 -- gamepad input for free, but the trigger comes from the client, so every trigger is
@@ -16,8 +17,16 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Workspace = game:GetService("Workspace")
 
 local InteractionConfig = require(ReplicatedStorage.Config.InteractionConfig)
+local ObjectiveConfig = require(ReplicatedStorage.Config.ObjectiveConfig)
+local MissionGateConfig = require(ReplicatedStorage.Config.MissionGateConfig)
+local MissionGateRules = require(ReplicatedStorage.Shared.MissionGateRules)
+local InteractionRules = require(ReplicatedStorage.Shared.InteractionRules)
+local GameState = require(ReplicatedStorage.Shared.GameState)
 local Logger = require(ReplicatedStorage.Shared.Logger)
 local PlayerService = require(script.Parent.Parent.Services.PlayerService)
+local ObjectiveService = require(script.Parent.Parent.Services.ObjectiveService)
+local LocalizationManager = require(ReplicatedStorage.Shared.LocalizationManager)
+local NetService = require(script.Parent.Parent.Services.NetService)
 
 export type Handler = (player: Player, target: Instance, id: string) -> ()
 
@@ -25,7 +34,14 @@ type Binding = { prompt: ProximityPrompt, connections: { RBXScriptConnection } }
 
 local TAG = "TLS_Interactable"
 local PROMPT_NAME = "TLS_Prompt"
-local WATCHED_ATTRIBUTES = { "ActionText", "ObjectText", "InteractEnabled" }
+local WATCHED_ATTRIBUTES = {
+	"ActionText",
+	"ObjectText",
+	"InteractEnabled",
+	"RequireLineOfSight",
+	"Kind",
+	"Id",
+}
 
 local log = Logger.new("Interaction")
 
@@ -34,6 +50,30 @@ local InteractionSystem = {}
 local handlers: { [string]: Handler } = {}
 local lastUse: { [Player]: number } = setmetatable({} :: any, { __mode = "k" })
 local bindings: { [Instance]: Binding } = {}
+
+local function objectiveIdsFor(target: Instance): { string }?
+	local id = target:GetAttribute("Id")
+	local kind = target:GetAttribute("Kind")
+	if type(id) == "string" and MissionGateConfig.ByProp[id] then
+		return MissionGateConfig.ByProp[id]
+	end
+	if type(kind) == "string" then
+		return MissionGateConfig.ByKind[kind]
+	end
+	return nil
+end
+
+local function isMissionAvailable(target: Instance): boolean
+	local kind = target:GetAttribute("Kind")
+	local readableDocument = type(kind) == "string"
+		and MissionGateConfig.ReadableKinds[kind] == true
+	local currentIndex = ReplicatedStorage:GetAttribute(GameState.OBJECTIVE_ATTRIBUTE)
+	local currentObjective = MissionGateRules.currentObjectiveId(
+		if type(currentIndex) == "number" then currentIndex else nil,
+		ObjectiveConfig.List
+	)
+	return MissionGateRules.isAvailable(currentObjective, objectiveIdsFor(target), readableDocument)
+end
 
 -- Track player characters to clear interaction cooldown on respawn
 local playerCharacters: { [Player]: Model } = setmetatable({} :: any, { __mode = "k" })
@@ -62,6 +102,14 @@ end
 
 local function isEnabled(target: Instance): boolean
 	return target:GetAttribute("InteractEnabled") ~= false
+end
+
+local function requiresLineOfSight(target: Instance): boolean
+	local override = target:GetAttribute("RequireLineOfSight")
+	return InteractionRules.requiresLineOfSight(
+		InteractionConfig.RequireLineOfSight,
+		if type(override) == "boolean" then override else nil
+	)
 end
 
 local function hasLineOfSight(
@@ -102,6 +150,9 @@ local function validate(player: Player, target: Instance): string?
 	if not isEnabled(target) then
 		return "disabled"
 	end
+	if not isMissionAvailable(target) then
+		return "not this objective"
+	end
 
 	local now = os.clock()
 	local last = lastUse[player]
@@ -118,7 +169,7 @@ local function validate(player: Player, target: Instance): string?
 		return "too far"
 	end
 	if
-		InteractionConfig.RequireLineOfSight
+		requiresLineOfSight(target)
 		and not hasLineOfSight(character, root.Position, position, target)
 	then
 		return "no line of sight"
@@ -129,7 +180,16 @@ local function validate(player: Player, target: Instance): string?
 end
 
 local function onTriggered(player: Player, target: Instance)
-	if validate(player, target) then
+	local reason = validate(player, target)
+	if reason then
+		if reason == "not this objective" then
+			NetService.fire(
+				"Notify",
+				player,
+				LocalizationManager.translate("notify.interaction_blocked", nil, player),
+				"info"
+			)
+		end
 		return
 	end
 
@@ -155,7 +215,16 @@ local function refresh(target: Instance, prompt: ProximityPrompt)
 	local objectText = target:GetAttribute("ObjectText")
 	prompt.ActionText = if type(actionText) == "string" then actionText else "Interact"
 	prompt.ObjectText = if type(objectText) == "string" then objectText else ""
-	prompt.Enabled = isEnabled(target)
+	prompt.RequiresLineOfSight = requiresLineOfSight(target)
+	prompt.Enabled = isEnabled(target) and isMissionAvailable(target)
+end
+
+local function refreshAllPrompts()
+	for target, binding in bindings do
+		if target:IsDescendantOf(Workspace) then
+			refresh(target, binding.prompt)
+		end
+	end
 end
 
 local function bind(target: Instance)
@@ -190,7 +259,6 @@ local function bind(target: Instance)
 	local prompt = Instance.new("ProximityPrompt")
 	prompt.Name = PROMPT_NAME
 	prompt.MaxActivationDistance = InteractionConfig.MaxDistance
-	prompt.RequiresLineOfSight = InteractionConfig.RequireLineOfSight
 	refresh(target, prompt)
 	prompt.Parent = anchor
 
@@ -244,6 +312,12 @@ function InteractionSystem.isKindRegistered(kind: string): boolean
 end
 
 function InteractionSystem.Start(_self: any)
+	ObjectiveService.completed:Connect(refreshAllPrompts)
+	-- The replicated mission index is the durable source of truth. Listening to its
+	-- attribute also refreshes prompts when a completion is applied outside this module's
+	-- signal callback (for example during reconnect or a late initialization).
+	ReplicatedStorage:GetAttributeChangedSignal(GameState.OBJECTIVE_ATTRIBUTE)
+		:Connect(refreshAllPrompts)
 	CollectionService:GetInstanceAddedSignal(TAG):Connect(bind)
 	CollectionService:GetInstanceRemovedSignal(TAG):Connect(unbind)
 	local tagged = CollectionService:GetTagged(TAG)

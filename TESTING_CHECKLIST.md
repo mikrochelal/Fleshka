@@ -1,12 +1,127 @@
 # Testing Checklist
 
+## Departmental redistribution and widened spine — layout v8 — 2026-12-09
+
+`luau tests/map.luau` reports 7,786/7,786; all 150 rooms are reachable with no room or prop
+overlaps, in eight departments, through 166 passages (63 doors, 103 archways). The plan has
+175 lights. Studio regenerated v8 with a 16-stud `B_MainCorridor`; its eight attached rooms
+were shortened by two studs at the shared edge. Studio confirms 86 room-number plates,
+79 set-piece models (409 BaseParts), and no pieces outside room footprints, below floors, or
+above ceilings. Screenshot capture returned a black viewport; visual review and task/doorway
+clearance remain open.
+
+| # | Test | Expected | Result | Date |
+| --- | --- | --- | --- | --- |
+| V8.1 | Run `regenerate()` in Edit mode | Layout v8 has 150 rooms, 63 doors, 103 archways and 175 room lights; prior v7 map is backed up | Passed: regenerated; backup `Station09_v7_backup_20261209_173514` present | 2026-12-09 |
+| V8.2 | Inspect `Workspace.Station09` in Explorer | Eight department folders, 150 rooms, 86 room-number plates and 79 set-piece models | Passed by Studio query: 8 departments, 150 rooms, 86 plates, 79 models/409 BaseParts | 2026-12-09 |
+| V8.3 | Check the main spine and attached rooms | Main corridor is 16 studs wide; all eight neighboring bays meet it without overlaps; exterior wing boundaries remain in place | Passed by source geometry test; viewport capture returned black, so visual impression remains unverified | 2026-12-09 |
+| V8.4 | Inspect room models and interactable clearance | Themed set-pieces fit their room/floor/ceiling bounds and leave doors and task prompts clear | Partially tested: all 409 model parts passed footprint/floor/ceiling bounds; door and prompt clearance was not visually verified | 2026-12-09 |
+| V8.5 | Walk from spawn through new branches and return | No blocked routes or falls; original objectives and doors initialize; all wings connect | Not run | |
+| V8.6 | Profile representative rooms on PC and mobile | No severe frame-time drop; room lights and detailed models stay within performance budget | Not run | |
+| V8.7 | Run source checks for layout and room builders | Map tests pass; generated modules format and build through Rojo | Passed: map 7,786/7,786; StyLua and Rojo build passed. Selene could not start because its Roblox API dump was unavailable; full `scripts/check.sh` and LSP analysis were not completed | 2026-12-09 |
+
+## Departmental redistribution — layout v7 — 2026-12-09
+
+`luau tests/map.luau` reports 7,776/7,776; all 150 rooms are reachable with no room overlaps,
+in eight departments, through 166 passages (63 doors, 103 archways). The plan creates 175
+room lights. Studio regenerated v7 and confirmed 150 rooms, 86 room-number plates, and 79
+themed set-piece models (409 BaseParts). Bounds checks found no set-piece parts outside room
+footprints, below floors, or above ceilings. Studio screenshot capture returned a black
+viewport, so the visual layout and task/doorway clearance still need an owner review.
+
+| # | Test | Expected | Result | Date |
+| --- | --- | --- | --- | --- |
+| V7.1 | Run `regenerate()` in Edit mode | v6 map remains in `ServerStorage.TLS_MapBackups`; layout v7 reports 150 rooms, 63 doors, 103 archways and 175 lights | Passed: regenerated; backup `Station09_v7_backup_20261209_172055`; v6 backup `Station09_v6_backup_20261209_164820` remained present | 2026-12-09 |
+| V7.2 | Inspect `Workspace.Station09` in Explorer | Eight department folders A–H, 150 room folders, 86 room-number plates and 79 thematic set-piece models | Passed by Studio query: 8 departments, 150 rooms, 86 plates, 79 models/409 BaseParts | 2026-12-09 |
+| V7.3 | Use top view and inspect department wings | No separate grid; themed wings fit their department routes | Partially tested: A–H hierarchy and room placement are present; screenshot capture returned a black viewport, so visual review remains open | 2026-12-09 |
+| V7.4 | Inspect room models and interactable clearance | Themed set-pieces sit within room/floor/ceiling bounds and leave doors and task prompts clear | Partially tested: all 409 parts in 79 models passed footprint/floor/ceiling bounds; door and prompt clearance was not visually verified | 2026-12-09 |
+| V7.5 | Walk from spawn through new branches and return | No blocked routes or falls; original objectives and doors initialize; all new wings connect to the existing station | Not run | |
+| V7.6 | Profile representative rooms on PC and mobile | No severe frame-time drop; room lights and detailed models remain readable and within performance budget | Not run | |
+| V7.7 | Run source checks for the redistributed map and its room builders | Map tests pass; generated modules format and build through Rojo | Passed: map 7,776/7,776; StyLua and Rojo build passed. Selene could not start because its Roblox API dump was unavailable; full `scripts/check.sh` and LSP analysis were not completed | 2026-12-09 |
+
+## Expanded station — layout v6 — 2026-12-08
+
+These are Studio checks for the 150-room layout. Static tests verify the geometric plan,
+not the generated Workspace models, playability, or device performance.
+
+| # | Test | Expected | Result | Date |
+| --- | --- | --- | --- | --- |
+| V6.1 | Run `regenerate()` in Edit mode | v5 map is moved intact to `ServerStorage.TLS_MapBackups`; new map reports 150 rooms, 63 doors, 159 archways, 156 lights, layout v6 | Passed: v6 generated; backup `Station09_v5_backup_20261208_222720` present | 2026-12-08 |
+| V6.2 | Inspect `Workspace.Station09` in Explorer | 14 zone folders; 150 room folders; 86 new room set-piece models and numbered plates; no other Workspace content moved | Passed by Studio inspection: 150 `TLS_Zone` parts, 86 set-piece models, 4,452 BaseParts; other Workspace content remained outside the replaced generated root | 2026-12-08 |
+| V6.3 | Use top view and inspect each I–N district | Each district has its own subdued palette, room scale/height variation and theme-appropriate equipment; no set-piece floats or covers its doorway | Partially tested: six themed families and varied room dimensions are in place, but the underground overview was occluded and room screenshots were too dark/unclear for visual approval; owner art review remains | 2026-12-08 |
+| V6.4 | Walk from the original mission into I and through N, then back | All archways are passable; no gaps, blocked routes or falls; return to the original spawn route works | Partially tested: character navigation succeeded H_ResearchLab → I_BulkheadService → N_FinalAirlock; return route and all passages were not individually walked | 2026-12-08 |
+| V6.5 | Inspect lighting in several rooms with ceilings shown | Room light stays dim; the map creates no more than 156 PointLights; no bright white/blue wash | Partially tested: 156 map lights confirmed by generation; 282 total PointLights in Station09 include 126 door indicator lights; visual calibration remains | 2026-12-08 |
+| V6.6 | Start Play, check Output and walk across original and new sectors | No new map-generation/gameplay errors; original objectives, doors and props still initialize | Partially tested: fresh v6 Play had 150 zone tags and 86 set-pieces; H→I→N navigation succeeded. Output repeated `[TLS:Navigator] Pathfinding status: NoPath` (344 captured messages), so monster navigation needs follow-up | 2026-12-08 |
+| V6.7 | Use Mobile emulator and profile representative original/new rooms | Streaming behaves correctly; no missing collision/props and acceptable frame time; record instance/light counts | Not run | |
+| V6.8 | Confirm `Workspace.StreamingEnabled` and target radius in Properties | Streaming is enabled only after a Play check confirms mission systems work with streamed-out rooms | Partially tested: `StreamingEnabled=true`, target radius 512; a Play navigation across H→I→N succeeded, but streamed-out room behavior and mobile profiling were not tested | 2026-12-08 |
+
+Static checks on source: `tests/map.luau` passed 8,961/8,961 checks; `tests/zone_lighting.luau`
+passed 72/72. The v6 map was regenerated and navigation was exercised in Studio; final art review, complete route coverage, streaming under unload, and mobile profiling remain open.
+
+## Follow-up — doors, notes, breakers and flashlight — 2026-12-08
+
+| # | Test | Expected | Result | Date |
+| --- | --- | --- | --- | --- |
+| D.1 | Start a fresh Play session on the existing saved map | Ordinary doors are open despite old `Locked`/`StoryLocked` attributes; configured story gates stay closed; no door has an `Open` or `Close` prompt | Tested: 63 door models initialized, 52 open, 11 story-locked, zero interactable door tags or prompts | 2026-12-08 |
+| D.2 | Complete `UnlockAccessControl` and inspect the Cargo Corridor gate | The gate opens automatically; no manual door action is offered | Not run — Studio MCP disconnected during this source update | |
+| D.3 | Reopen the incident log and maintenance memo at different objective steps | Each document opens every time and reading it does not advance the objective | Not run — Studio MCP disconnected during this source update | |
+| D.4 | Use the archive terminal without first reading ArchiveCodeNote | The terminal can be opened at its active objective; the note remains optional; invalid codes still fail safely | Not run — Studio MCP disconnected during this source update | |
+| P.8 | Start on an older map with three saved breaker anchors | Four runtime panels appear at four available randomized wall stations; legacy anchors are hidden only for this Play session | Not run — Studio MCP disconnected during this source update | |
+| P.9 | Engage all four breaker panels in a mixed order, then use the main lever | Every breaker stays engaged; no order warning or trip occurs; power restores only after the fourth | Not run — Studio MCP disconnected during this source update | |
+| F.7 | Start Play and inspect the equipped flashlight | The decorated Tool is in the hand, with one forward SpotLight and no camera copy, head light, or surrounding glow | Partially tested: Tool auto-equipped; one SpotLight only; head light and camera copy absent; light axis dot 0.96 to camera forward. MCP viewport capture stayed black, so model and wall illumination need owner visual review | 2026-12-08 |
+| F.8 | Click the game view, press F, then press 1 to unequip | Mouse activation and F toggle the server-owned beam; unequipping hides the model and switches off the beam | Tested in fresh Play: mouse click toggled the beam on; F also works; hotbar 1 moved the Tool to Backpack and turned the light off | 2026-12-08 |
+| F.9 | Walk, sprint, stop, and turn the camera in first person | Handheld Tool follows body animation and movement without a floating copy | Not visually verified: the Studio game capture remained black | |
+| M.1 | Start a fresh Play session and read Output | No `[TLS:Slice] Objective ... cannot be completed` warnings; all required task IDs resolve, including the Transformer Room breaker | Tested: all ten required props bound and no missing-objective warnings appeared | 2026-12-08 |
+
+## Historical checkpoint — flashlight and mission start — 2026-12-08 (superseded by the held Tool checks above)
+
+| # | Test | Expected | Result | Date |
+| --- | --- | --- | --- | --- |
+| F.1 | Start Play, click the game view, press F twice | HUD and server-owned state switch on then off; local camera SpotLight follows the view | Tested: F toggled both ways; on state reported `Range 80`, `Angle 76`, `Brightness 11` | 2026-12-08 |
+| F.2 | Turn on the flashlight in the dark Morgue | Floor and wall ahead are visible inside the beam; the player does not have a 360-degree glow | Tested in Play: forward cone lit the path; the unlit area outside the beam remained dark | 2026-12-08 |
+| F.3 | Turn on the flashlight in the entrance | Nearby surfaces remain readable without a white wash | Tested in Play: wall and floor detail remained visible | 2026-12-08 |
+| F.4 | Start a fresh Play session and wait for auto-start | Lobby transitions to Playing; runtime props finish binding without a task-art exception | Tested in Play: phase reached `Playing`; no runtime errors | 2026-12-08 |
+| F.5 | Verify the flashlight from a second player in a local server | Other player sees the forward beam from the equipped Tool | Not run | |
+| F.6 | Run StyLua, `rojo build`, `tests/run.luau`, and `git diff --check` | All pass | Tested: StyLua and build passed; 39/39 unit checks passed; diff check passed | 2026-12-08 |
+
+## Follow-up — doors, objective HUD and lighting — 2026-12-08
+
+| # | Test | Expected | Result | Date |
+| --- | --- | --- | --- | --- |
+| D.1 | Start Play and inspect tagged door models under `Workspace` | 63 doors initialize; ordinary doors are open and passable; only the 14 configured story gates are closed | Tested: 49 open, 14 locked/closed, 0 unlocked-but-closed, 0 collision mismatches | 2026-12-08 |
+| D.2 | Inspect door panels in Play | Every panel has the same neutral steel color | Tested: all 63 panels matched | 2026-12-08 |
+| H.1 | Start a fresh Play session in Lobby | Objective card shows the current task, a practical story hint, and the next two tasks | Tested in Play and screenshot; all text was readable and human-facing | 2026-12-08 |
+| H.2 | Temporarily set the local objective index to 0 | HUD remains visible and falls back to the first readable task | Tested: first task stayed visible; test value was restored | 2026-12-08 |
+| L.1 | Inspect lighting in the entrance zone | Dark emergency tint remains readable; global shadows and quality priority are enabled; haze and bloom do not wash out the room | Tested in Play in area A; other areas/mobile remain unchecked | 2026-12-08 |
+| L.2 | Inspect the overall visual result | Mood is darker and controlled; final geometry and art assets are still identified as blockout/placeholders | Partially tested: lighting improved; screenshot still shows plain blockout walls | 2026-12-08 |
+| C.1 | Run the project validation components | Rojo build/sourcemap, StyLua, Workspace guard, and 9 Luau test files pass | Tested: 4,216 Luau checks; Rojo, sourcemap, StyLua, diff check, Workspace guard and ServerStorage mapping pass. Selene could not fetch Roblox API definitions; targeted Luau LSP has no engine type definitions in this environment | 2026-12-08 |
+
+## Stage 4 — zone lighting, objective HUD and monster director — 2026-12-07
+
+Automated results below were run from the project root. The 2026-12-07 Play session was partial; a fresh Studio connection and focused Play checks are recorded above.
+
+| # | Test | Expected | Result | Date |
+| - | ---- | -------- | ------ | ---- |
+| Z.1 | Run `rojo build`, `rojo sourcemap`, `stylua --check src tests`, and the Workspace guard | All pass; no `Workspace` mapping | Pass | 2026-12-08 |
+| Z.2 | Run the nine standalone Luau test files | All 4,216 checks pass | Pass | 2026-12-08 |
+| Z.3 | Run `selene src` | Linter completes | Blocked — Selene could not download the Roblox API dump | 2026-12-07 |
+| Z.4 | Run `luau-lsp analyze` for `src` | No diagnostics | Fail — 1,270 output lines of project diagnostics; the pass is not clean | 2026-12-07 |
+| Z.5 | Start one-player Play and inspect the HUD and objective hint | Readable story hint under the objective; no in-game Settings panel or floating gear appears | Partially tested — HUD and hint appeared before the latest UI removal; absence of the panel needs a fresh Play check | 2026-12-07 |
+| Z.6 | Toggle flashlight and look at the beam | One forward-facing beam; no glow around the player; sufficient range | Partially tested — the client creates a SpotLight and no PointLight; visual range/aim not checked | 2026-12-07 |
+| Z.7 | Make sprint noise and inspect Output | Director issues an investigation order; AI follows the clue | Partially tested — Output logged Listener investigation orders after sprint noise; pathing, sighting and catch not verified | 2026-12-07 |
+| Z.8 | Press F7 with a monster active | X-ray label shows state, order and target | Not run — no active tagged monster was available in the observed Play session |
+| Z.9 | Trigger the Crawler's vent ambush | Crawler selects a safe vent outside player sight/range | Blocked — current Workspace has 0 `TLS_Vent` tags |
+| Z.10 | Observe Warden patrol and pursuit, then other monsters | Rigs patrol, chase after seeing/hearing a player, and catch fairly | Not run — initialization logs were observed, but no live patrol/chase was confirmed |
+
+At the end of the 2026-12-07 session, Studio MCP reported no connected Studio instances. A working `THE LAST SIGNAL` Studio connection was available again on 2026-12-08; see the focused verification table above.
+
 ## Stage 0 — Access Control door and freight route — 2026-12-07
 
 These checks are **Not run**. Use Roblox Studio with the game stopped before pressing Play.
 
 | # | Test | Expected | Result | Date |
 | - | ---- | -------- | ------ | ---- |
-| D.1 | Reach the active `UnlockAccessControl` objective and use the Access Control terminal | Terminal changes to its unlocked state; the red door to Cargo Corridor unlocks and slides open; Output logs the door opening | Not run | |
+| D.1 | Reach the active `UnlockAccessControl` objective and use the Access Control terminal | Terminal changes to its unlocked state; the neutral-steel Cargo Corridor door unlocks and slides open; Output logs the door opening | Not run | |
 | D.2 | Use the Access Control terminal before its objective becomes active | No progression; localized blocked-interaction message; door stays locked | Not run | |
 | D.3 | Close the Access Control door, then use its terminal again after the objective is complete | The same door slides open again | Not run | |
 | D.4 | Before `EngageTransformerBreaker`, approach Pipe Tunnel → Cargo Corridor and try to force the door | It remains locked, including while power is off; the tunnel cannot be used to enter Cargo early | Not run | |
@@ -142,24 +257,22 @@ Commands are in `docs/MAP_GENERATOR.md`. Run them in the Command Bar with the ga
 ## Version 0.5.0 — working doors, manual tests in Roblox Studio
 
 Press **Play** with the generated map. Watch the Output window for `[TLS:Doors]` lines.
-Start-up should log `N door(s) set up` (53 with layout v4).
+Start-up should log `63 door(s) set up` on layout v5.
 
 | # | Test | Expected | Result |
 | - | ---- | -------- | ------ |
-| 1 | Walk into the lobby door (Elevator → Lobby) without pressing anything | You are stopped: the door is solid and opaque | Not tested |
-| 2 | Stand in front of it | Prompt "Open — Door" appears in the middle of the doorway, not on the floor | Not tested |
-| 3 | Press E | Panel slides up in about half a second; you can walk through; log `opened` | Not tested |
-| 4 | Stand in the doorway and press E again | Message "Something is in the way."; the door stays open | Not tested |
-| 5 | Step away and press E | Door closes and blocks the way again | Not tested |
+| 1 | Walk through an ordinary lobby door (Elevator → Lobby) without pressing anything | Door is already open and passable | Partially tested: runtime state/collision confirmed; walking through not exercised |
+| 2 | Stand in front of an ordinary open door | Prompt "Close — Door" appears in the middle of the doorway, not on the floor | Not tested |
+| 3 | Press E | Panel slides down in about half a second and blocks the way; log `closed` | Not tested |
+| 4 | Stand in the doorway and press E to close | Message "Something is in the way."; the door stays open | Not tested |
+| 5 | Step away and press E | Door closes and blocks the way | Not tested |
 | 6 | Walk into the doorway just as it closes | It reopens; you are not stuck inside the panel | Not tested |
-| 7 | At the entrance bulkhead (Checkpoint → Main Corridor) before power: prompt says "Force open — Door (no power)" | Opening takes about 3 s, message "No power. You force the door open by hand."; passable only near the end | Not tested |
-| 8 | Restore power, return to a powered door | Prompt says "Open" again and it opens in half a second | Not tested |
-| 9 | Try the Comm Center door (Antechamber) before tracing the signal | Prompt "Locked"; message "This door is locked." | Not tested |
-| 10 | Complete "Trace the source of the signal" | Message "A security door has been unlocked."; the panel turns grey; the door opens | Not tested |
-| 11 | Try the other locked doors (Access Control → Cargo, Document → Restricted Archive) | They stay locked | Not tested |
+| 7 | Try the Access Control → Cargo gate before its objective | Prompt "Locked"; the gate stays physically closed | Partially tested: runtime locked state confirmed; prompt was not pressed |
+| 8 | Complete `UnlockAccessControl` | Direct Access Control → Cargo gate unlocks and animates open; the remaining gates follow their objective mapping | Not tested |
+| 9 | Try the Airlock, Restricted Archive, Pipe Tunnel → Cargo, and final containment gates before their story events | Each configured story gate remains locked; ordinary side doors remain open | Partially tested: 14 locked gates confirmed at startup; each gate was not walked individually |
 | 12 | Close a door between you and THE COPY | It cannot see you through it; it still finds its way (check `[TLS:THE_COPY]` log for path failures) | Not tested |
 | 13 | Two players use the same door at once | One action at a time, no duplicate prompts, state matches for both | Not tested |
-| 14 | Stop and Play again | Doors are closed and solid again; no duplicate prompts or handles | Not tested |
+| 14 | Stop and Play again | Ordinary doors reset open; story gates reset closed/locked; no duplicate prompts or handles | Not tested |
 
 ## Version 0.4.0 — regression tests for the two reported bugs and the new systems
 
@@ -168,9 +281,9 @@ None of these has been run in Studio yet.
 | #    | Test | Expected | Result | Date |
 | ---- | ---- | -------- | ------ | ---- |
 | V.1  | Press Play, read Output | `v0.4.0 started: 6 services, 15 systems`; `8 controllers`; `[TLS:THE_COPY] AI initialized: N observation points, stage Dormant` (15 on the v4 map); `[TLS:Atmosphere] Underground lighting, haze and colour grade applied…`; no red errors | Not run | |
-| V.2  | **Power, wrong breaker.** Engage a breaker that is not first on the memo | It flashes red, label TRIPPED, then back to OFF; message "trips straight back out"; **no other breaker changes**; HUD still shows the same `BREAKERS n/3` | Not run | |
-| V.3  | **Power, lever early.** Throw the lever with fewer than 3 breakers | "The lever will not move yet: n of 3…" with a pointer to the memo; nothing resets | Not run | |
-| V.4  | **Power, success.** Engage all three in the memo's order, throw the lever | "Emergency power starting…", surge, lights on, "Emergency power restored."; HUD `EMERGENCY POWER ONLINE`; objective becomes "Bring the communications relay online."; Output `[TLS:Power] Power state: OFF -> ON` and `[TLS:THE_COPY] Escalation: DORMANT -> AWARE` | Not run | |
+| V.2  | **Power, any breaker.** Engage any one of the four breakers | Its handle stays engaged; count advances to `BREAKERS 1/4`; no order warning or trip | Not run | |
+| V.3  | **Power, lever early.** Throw the lever with fewer than 4 breakers | "The lever will not move yet: n of 4 breakers engaged"; other breaker states remain unchanged | Not run | |
+| V.4  | **Power, success.** Engage all four in any order, then throw the lever | "Emergency power starting…", surge, lights on, "Emergency power restored."; HUD `EMERGENCY POWER ONLINE`; objective becomes "Bring the communications relay online."; Output `[TLS:Power] Power state: OFF -> ON` and `[TLS:THE_COPY] Escalation: DORMANT -> AWARE` | Not run | |
 | V.5  | Press E on the lever again; two players press it at once | "already on" / one start-up only; objectives never go back | Not run | |
 | V.6  | Switchgear in Electrical Control (v4 map) | Before power: "dead". After: cabinet turns green, "Communications relay online.", radio shows INCOMING SIGNAL | Not run | |
 | V.7  | Radio transmission to the end | Output `Escalation: AWARE -> HUNTING`, `Corridor sighting armed` | Not run | |
@@ -185,7 +298,7 @@ None of these has been run in Studio yet.
 | V.16 | **First person.** During play | Camera is first person; own body not in the way; other players' characters fully visible; slight step bob, stronger when running; no nausea-inducing shake | Not run | |
 | V.17 | First person after respawn, and with a document open | Still first person after Reset; with a document open the mouse is free and CLOSE can be clicked | Not run | |
 | V.18 | **Flashlight in first person.** Press F, look up and down | The beam follows the view, including up and down; one beam only (no second light from the head) | Not run | |
-| V.19 | Flashlight in multiplayer | The other player sees a light coming from your character's head; your state on their screen matches | Not run | |
+| V.19 | Flashlight in multiplayer | The other player sees the forward beam from the character's equipped Tool; its state matches | Not run | |
 | V.20 | Atmosphere | Dark but navigable with the flashlight; distant corridor ends fade; not foggy up close; after Stop, Lighting in Studio is as before | Not run | |
 | V.21 | Disturbances | From stage Aware, the lights of your room stutter briefly now and then while the figure is away; never before power | Not run | |
 | V.22 | HUD | Hint line under the objective; power line under it; completed objectives struck through; nothing overlaps on a phone-sized screen | Not run | |
@@ -204,7 +317,7 @@ flashlight, E interact, X close document.
 
 | #    | Test | Expected | Result | Date |
 | ---- | ---- | -------- | ------ | ---- |
-| S.1  | Press Play, read Output | `[TLS:WorldService] Map found: 55 rooms` (29 with the old map); `[TLS:WorldProps] 10 gameplay object(s) placed`; `[TLS:FacilityLights] 99 light fixture(s) under control` (53 with the old map); `[TLS:Power] 3 breaker panel(s); start-up order generated`; `[TLS:Atmosphere] Underground base lighting applied for this play session`; `[TLS:Spawn] <name> placed at the station entrance`; phase lines `Lobby -> Loading -> Intro -> Playing`; no TLS warnings, no red errors | Not run | |
+| S.1  | Press Play, read Output | `[TLS:Power] 4 breaker panel(s); any-order operation enabled`; phase lines `Lobby -> Loading -> Intro -> Playing`; no power setup warnings or red errors | Not run | |
 | S.2  | Watch the screen at start | Title card "STATION-09" for about 7 s, then the elevator room; character stands on the floor, not in a wall | Not run | |
 | S.3  | Reset the character (Esc → Reset) | Respawns in the elevator | Not run | |
 | S.4  | Play in a place without the map | One warning from WorldService explaining how to generate the map; no errors | Not run | |
@@ -232,14 +345,15 @@ flashlight, E interact, X close document.
 | ---- | ---- | -------- | ------ | ---- |
 | O.1  | Walk from the elevator into the lobby | Objective changes to "Find the emergency power controls"; the old one stays above it, dimmed and struck through | Not run | |
 | O.2  | Read the document in the lobby | Viewer opens with title, date and text; CLOSE and X both close it | Not run | |
-| O.3  | Read the memo in the Security Booth | Lists the three breakers in an order; a new session gives a (usually) different order | Not run | |
+| O.3  | Read the memo in the Security Booth | Lists four breaker locations; the order is irrelevant | Not run | |
 | O.4  | Enter the Power Room or switch any breaker | Objective changes to "Restore the facility power" | Not run | |
 | O.5  | Before power: look around the corridors | Corridors dark; entrance lit; red lamps in the service tunnel and airlock | Not run | |
-| O.6  | Switch a breaker | Panel turns amber, label "ENGAGED 1/3"; switching it again opens it | Not run | |
-| O.7  | Pull the lever with fewer than three breakers | Warning "The lever will not move"; nothing changes | Not run | |
-| O.8  | Engage all three in a wrong order, pull the lever | Warning, lights flicker, all breakers back to OFF | Not run | |
-| O.9  | Engage in the memo's order, pull the lever | Lights surge, corridor lights come on, emergency lamps go out, panels green, "Emergency power restored", objective changes | Not run | |
+| O.6  | Switch any breaker | Panel turns amber and stays engaged; count advances toward 4/4; using it again does not disengage it | Not run | |
+| O.7  | Pull the lever with fewer than four breakers | Warning "The lever will not move" with the remaining count; no breaker resets | Not run | |
+| O.8  | Engage all four in any order, pull the lever | No order warning; all breaker states stay engaged | Not run | |
+| O.9  | Pull the lever after all four breakers are engaged | Lights surge, corridor lights come on, emergency lamps go out, panels green, "Emergency power restored", objective changes | Not run | |
 | O.10 | Two players at different panels | Both see every panel change | Not run | |
+| O.11 | Inspect and use a breaker on each supported wall orientation | Panel housing clears the wall; its prompt appears within 10 studs and the interaction increases breaker progress | Partially tested: Studio Play found prompts on all 73 tagged interactables; BreakerPanel_2 prompt was enabled and projected onscreen, E changed 0/4→1/4, and repeated E stayed 1/4. The four wall orientations were not all exercised in Play. | 2026-12-09 |
 
 ### Radio, sighting, THE COPY, ending
 
@@ -292,8 +406,8 @@ Per-system tables are added here as each system is implemented.
 
 | # | Test | Expected | Result | Date |
 | --- | --- | --- | --- | --- |
-| A.1 | Read the archive security note in Personnel Records | Document shows a four-digit code; objective advances to the keypad | Not run | |
-| A.2 | Use the archive terminal before finding the note | The terminal refuses access and points to Personnel Records | Not run | |
+| A.1 | Read the optional archive security note in Personnel Records | Document shows a four-digit code and can be reopened; objective does not advance because of reading | Not run | |
+| A.2 | Use the archive terminal when `AccessRestrictedArchive` is active, without reading the note | The keypad opens; the note is optional; the server still validates every submitted code | Not run | |
 | A.3 | Enter an incorrect code | Keypad shows rejection, creates noise, and does not reset completed objectives | Not run | |
 | A.4 | Enter the correct code | Restricted archive doors open; the objective chain advances | Not run | |
 | A.5 | Walk away before submitting a code, or wait past the keypad session timeout | Server rejects the stale or out-of-range submission | Not run | |
@@ -315,8 +429,8 @@ Per-system tables are added here as each system is implemented.
 
 | # | Test | Expected | Result | Date |
 | --- | --- | --- | --- | --- |
-| P.1 | In Play, use the next correct breaker | Its handle swings down and stays engaged; indicators show the new sequence state | Not run | |
-| P.2 | In Play, use a breaker out of order | The handle snaps down and returns up; it flashes as tripped and earlier progress remains | Not run | |
+| P.1 | In Play, use the next correct breaker | Its handle swings down and stays engaged; indicators show the new sequence state | Partially tested: BreakerPanel_2 prompt worked; server state changed to Engaged 1/4, the handle moved, and repeated E did not increment twice. Full four-panel sequence remains untested. | 2026-12-09 |
+| P.2 | In Play, use any breaker in any order | Its handle moves to the engaged position and stays there; no breaker trips | Not run | |
 | P.3 | Pull the main lever before all breakers are engaged | The lever moves down and returns; power remains off | Not run | |
 | P.4 | Engage all breakers and pull the main lever | The main lever stays down and the existing power-restoration sequence completes | Not run | |
 | P.5 | Walk through rooms containing the new task models and use their prompts | Props remain within their intended areas; prompts are visible and usable; no intended path is blocked | Not run | |
@@ -328,7 +442,7 @@ Per-system tables are added here as each system is implemented.
 | # | Test | Expected | Result | Date |
 | --- | --- | --- | --- | --- |
 | 3.1 | Play and approach a breaker panel and the main lever | Custom prompt appears over each BasePart anchor; action text and current breaker/lever state are readable | Partially tested — all five prompts appeared; one simulated lever press reached the server and was refused at 0/4; physical-key input and handle animation remain unchecked | 2026-12-06 |
-| 3.2 | Engage a breaker out of order, then complete the power sequence | Tripped and engaged prompt states update; lever says what remains to be done and then reports power restored | Not run | |
+| 3.2 | Engage all four breakers in any order, then use the main lever | All four stay engaged; lever reports remaining count until ready, then power restores | Not run | |
 | 3.3 | Enter the station entrance at the start of a session | Circuit A lights are on and the entrance is readable; other circuits remain governed by the power puzzle | Partially tested — entrance readable at spawn; brightness balance not calibrated on mobile | 2026-12-06 |
 | 3.4 | Move between areas with flicker enabled | No AtmosphereController Disconnect errors; only the current area runs its flicker effect | Partially tested — no Disconnect error observed in one Play run; area transitions not fully checked | 2026-12-06 |
 | 3.5 | Inspect task placement and wall controls across rooms | Portable task models rest on shelves or worktops; the reviewed wall controls face into their rooms; anchors and walls remain intact | Partially tested in Edit — 21 placements across 13 rooms plus two pharmacy items; 0.03-stud clearances and no model overlaps; Play walk-through remains | 2026-12-06 |
@@ -346,3 +460,37 @@ Per-system tables are added here as each system is implemented.
 | W.6 | In Edit, inspect Copy, Listener and Crawler under `Workspace.TLS_ArtReview` | Static concepts remain off-map and are not mistaken for gameplay replacements | Not run | |
 | W.7 | Show the objective HUD on a narrow viewport and advance a task chain | HUD stays onscreen; current objective, hint and next two localized steps remain readable | Not run | |
 | W.8 | Start Play in several rooms, including the entrance and Generator Hall | Slightly brighter ambient profile keeps the station dark and readable; haze does not obscure nearby props | Not run | |
+
+## Door, prop, interface and lighting repair — 2026-12-08
+
+| # | Test | Expected | Result | Date |
+| --- | --- | --- | --- | --- |
+| R.1 | In Edit, inspect `Workspace.Station09.Doors` | All 63 Station09 panels and frames are neutral steel; only the 14 named plot gates have `Locked=true`; status lights retain their state colors | Edit check passed — all 63 panel/frame sets use neutral steel, 14 named plot gates retained; saved as place version 183; Play not run | 2026-12-08 |
+| R.2 | In Play, open an optional room door before its objective | It opens normally; no stale place attribute blocks it | Not run | |
+| R.3 | Activate Access Control during its active objective | Terminal display changes to unlocked and the direct Cargo Corridor door slides open | Not run | |
+| R.4 | Approach the archive keypad and enter the correct code | Display changes on the terminal face; the restricted archive gate opens after success | Not run | |
+| R.5 | Walk through all task rooms, including Access Control, Archives, Generator Hall and Comm Center | Wall-mounted task models align with their anchors; notes and pickups rest on visible worktops; no prop floats or blocks the intended route | Not run | |
+| R.6 | Open and close a document, radio and archive keypad in first person | Cursor is available while each interface is open and camera capture returns after close | Not run | |
+| R.7 | Enter the Airlock/lab and compare the Generator Hall with the corridors | White glare is gone; corners remain dark while nearby prompts and the forward flashlight beam remain readable | Not run | |
+| R.8 | Advance the objective sequence on PC and a narrow/mobile viewport | The active objective is marked in progress, localized text and the next two chain steps remain readable, and no blank icon is shown | Not run | |
+
+## Held tactical flashlight — 2026-12-08
+
+| # | Test | Expected | Result | Date |
+| --- | --- | --- | --- | --- |
+| F.10 | Inspect `StarterPack.Tactical Flashlight` in Edit | Tool has a dark metal body, lens bezel, glass lens, grip rings, clip and switch; PointLight is absent; the legacy independent toggle script is disabled | Tested in Edit: 12 detail parts added; PointLight removed; legacy script disabled; Tool grip rotated 90 degrees; saved in Team Create version 216 | 2026-12-08 |
+| F.11 | Turn the light off and respawn | The Tool starts in Backpack, its beam is off, and no duplicate camera/head light is created | Superseded by manual-equip follow-up below | |
+
+## Manual tactical flashlight — 2026-12-08
+
+| # | Test | Expected | Result | Date |
+| --- | --- | --- | --- | --- |
+| F.12 | Start a fresh Play session without pressing F | One existing Tactical Flashlight is in Backpack; hands are empty; beam, near fill and LED are off | Tested in Studio Play: count 1, parent Backpack, equipped/on false, both beams and LED off | 2026-12-08 |
+| F.13 | Tap F once, then tap F again | Existing Weld eases the Tool into/out of the right-hand hold; beam starts off; no other inventory item is lost | Tested: Tool moved Backpack → Character → Backpack; `RightHand.RightGrip` Weld found; draw/stow video capture completed without warnings. First-person hand remains visually obscured by the existing large mesh | 2026-12-08 |
+| F.14 | Hold F for one second | Exactly one draw/stow request occurs until F is released | Tested: one held press caused one transition; state remained unchanged during the hold | 2026-12-08 |
+| F.15 | Focus a TextBox and press F | TextBox focus blocks the flashlight action | Tested with a focused runtime TextBox; server remained stowed and beam-off | 2026-12-08 |
+| F.16 | With the Tool drawn, click twice; click again while stowed | Click toggles only the forward beam; clicking never draws a stowed Tool | Tested: LMB switched SpotLight/SurfaceLight/LED on then off; click while stowed left Tool in Backpack | 2026-12-08 |
+| F.17 | Inspect beam, hand and casing in a dark corridor | One forward SpotLight at 70 studs, 45 degrees and Brightness 64 (8× previous config); no self-shadowed beam, subtle forward fill and dim casing LED | Tested in fresh Play: config/runtime values matched 64/70/45; F drew the Tool and click enabled it. Capture showed the doorway and floor ahead lit with the surrounding corridor dark. Existing model still obscures much of the lower view | 2026-12-09 |
+| F.18 | Die while holding the Tool with beam on, then respawn | Beam switches off, Tool is stowed in Backpack, and a single usable Tool is available after respawn | Tested in Studio Play: new character, one Tool in Backpack, available true, equipped/on false, beam off | 2026-12-08 |
+| F.19 | Remove the Tool during Play, then press F and respawn | No stale state; control panel hides while missing and a single Tool returns on respawn | Tested: available false, HUD hidden, F no-op; respawn restored one Backpack Tool and availability | 2026-12-08 |
+| F.20 | Draw, stow and switch the beam with uploaded audio enabled | Draw/stow/click cues play quietly for the local player; other players do not hear UI clicks | Implemented with existing uploaded IDs; playback/permissions not verified | 2026-12-08 |

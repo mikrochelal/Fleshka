@@ -8,7 +8,7 @@ until it is checked in Roblox Studio.
 
 **Status:** Implemented in code; not tested in Play.
 
-- Completing the active `UnlockAccessControl` objective unlocks and animates the red door
+- Completing the active `UnlockAccessControl` objective unlocks and animates the neutral-steel door
   between Access Control and the Cargo Corridor.
 - The Pipe Tunnel to Cargo Corridor door starts locked and unlocks after
   `EngageTransformerBreaker`, so the tunnel cannot skip the transformer objective.

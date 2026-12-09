@@ -13,12 +13,15 @@ end
 
 -- Base lighting properties (global underground defaults)
 local baseProperties = table.freeze({
-	Ambient = rgb(22, 25, 29),
-	OutdoorAmbient = rgb(22, 25, 29),
-	Brightness = 0.65,
-	EnvironmentDiffuseScale = 0,
-	EnvironmentSpecularScale = 0,
-	ExposureCompensation = 0,
+	Ambient = rgb(24, 27, 30),
+	OutdoorAmbient = rgb(28, 31, 35),
+	Brightness = 0.7,
+	EnvironmentDiffuseScale = 0.15,
+	EnvironmentSpecularScale = 0.1,
+	ExposureCompensation = -0.1,
+	GlobalShadows = true,
+	ShadowSoftness = 0.25,
+	PrioritizeLightingQuality = true,
 	ClockTime = 0, -- Midnight for complete darkness
 	GeographicLatitude = 0,
 })
@@ -90,14 +93,14 @@ local AreaProfiles = table.freeze({
 		}),
 	},
 
-	C = { -- Laboratory: Clean cool white with accent
+	C = { -- Laboratory / airlock: cold emergency lighting without the blown-out white flare
 		properties = table.freeze({
 			Ambient = rgb(24, 27, 28),
 			OutdoorAmbient = rgb(24, 27, 28),
 			Brightness = 0.65,
 			EnvironmentDiffuseScale = 0,
 			EnvironmentSpecularScale = 0,
-			ExposureCompensation = 0.02,
+			ExposureCompensation = -0.08,
 			ClockTime = 0,
 		}),
 		atmosphere = table.freeze({
@@ -111,14 +114,14 @@ local AreaProfiles = table.freeze({
 		colorCorrection = table.freeze({
 			Saturation = -0.1,
 			Contrast = 0.15,
-			Brightness = 0.65,
+			Brightness = -0.03,
 			TintColor = rgb(230, 240, 244),
 		}),
 		bloom = table.freeze({
 			Enabled = true,
-			Intensity = 0.2,
-			Size = 28,
-			Threshold = 0.9,
+			Intensity = 0.06,
+			Size = 18,
+			Threshold = 0.98,
 		}),
 	},
 
@@ -321,7 +324,7 @@ return table.freeze({
 	Atmosphere = table.freeze({
 		Enabled = true,
 		Properties = table.freeze({
-		Density = 0.18,
+			Density = 0.18,
 			Offset = 0,
 			Color = rgb(26, 30, 34),
 			Decay = rgb(14, 16, 18),

@@ -19,6 +19,7 @@ local InputController = require(script.Parent:WaitForChild("InputController"))
 local Net = require(Shared:WaitForChild("Net"))
 local Logger = require(Shared:WaitForChild("Logger"))
 local LocalizationManager = require(Shared:WaitForChild("LocalizationManager"))
+local localPlayer = Players.LocalPlayer
 
 local ATTRIBUTE = GameState.PlayerAttribute
 local BAR_WIDTH = 200
@@ -27,15 +28,7 @@ local log = Logger.new("HudController")
 
 local HudController = {}
 
--- Category colors for visual distinction (Stage 8)
-local CATEGORY_COLORS = {
-	Power = Color3.fromRGB(255, 140, 0),
-	Research = Color3.fromRGB(70, 130, 255),
-	Security = Color3.fromRGB(255, 60, 60),
-	Communication = Color3.fromRGB(70, 255, 140),
-	Exploration = Color3.fromRGB(255, 180, 50),
-	Cooperative = Color3.fromRGB(180, 70, 255),
-}
+local OBJECTIVE_ACCENT = Color3.fromRGB(177, 134, 67)
 
 -- Objective states for HUD (Stage 8)
 export type ObjectiveState =
@@ -53,7 +46,6 @@ local staminaFill: Frame
 local batteryFill: Frame
 local batteryLabel: TextLabel
 local sprintButton: TextButton?
-local flashlightButton: TextButton?
 
 -- Objective HUD (Stage 8 visual style) references
 local objectiveLabelNew: TextLabel?
@@ -62,7 +54,7 @@ local objectiveChainLabel: TextLabel?
 local categoryIndicatorNew: Frame?
 local progressBarNew: Frame?
 local progressFillNew: Frame?
-local stateIconNew: ImageLabel?
+local stateIconNew: TextLabel?
 local objectiveFrameNew: Frame?
 
 -- Current state
@@ -75,6 +67,23 @@ local function getObjectiveTranslationKey(objectiveId: string, field: string): s
 	snakeCaseId = string.gsub(snakeCaseId, "(%d+)", "_%1")
 	snakeCaseId = string.lower(string.sub(snakeCaseId, 2))
 	return `objective.{snakeCaseId}.{field}`
+end
+
+local function translateObjective(
+	objective: ObjectiveConfig.Objective,
+	field: "text" | "hint"
+): string
+	local key = getObjectiveTranslationKey(objective.id, field)
+	local translated = LocalizationManager.translate(key)
+	if translated ~= key then
+		return translated
+	end
+
+	-- Keep the HUD readable if a translation key is missing from the catalog.
+	if field == "text" then
+		return objective.text
+	end
+	return objective.hint or ""
 end
 
 -- ============================================================================
@@ -181,11 +190,12 @@ local function createObjectiveHUD()
 	gui.DisplayOrder = 10
 	gui.Parent = Players.LocalPlayer:WaitForChild("PlayerGui")
 
-	-- Main container (top-left, slightly inset) - Stage 8 style
+	-- Keep the task card away from the screen center, where world interaction prompts appear.
 	local frame = Instance.new("Frame")
 	frame.Name = "ObjectiveFrame"
 	frame.Size = UDim2.new(0.42, 0, 0, 166)
-	frame.Position = UDim2.fromOffset(24, 64)
+	frame.AnchorPoint = Vector2.new(0, 0)
+	frame.Position = UDim2.new(0, 24, 0, 64)
 	frame.BackgroundColor3 = Color3.fromRGB(10, 10, 12)
 	frame.BackgroundTransparency = 0.15
 	frame.BorderSizePixel = 0
@@ -212,7 +222,7 @@ local function createObjectiveHUD()
 	catIndicator.Name = "CategoryIndicator"
 	catIndicator.Size = UDim2.new(0, 4, 1, -16)
 	catIndicator.Position = UDim2.fromOffset(8, 8)
-	catIndicator.BackgroundColor3 = Color3.fromRGB(255, 140, 0)
+	catIndicator.BackgroundColor3 = OBJECTIVE_ACCENT
 	catIndicator.BorderSizePixel = 0
 	catIndicator.Parent = frame
 
@@ -221,13 +231,15 @@ local function createObjectiveHUD()
 	catCorner.Parent = catIndicator
 
 	-- State icon (small indicator)
-	local icon = Instance.new("ImageLabel")
+	local icon = Instance.new("TextLabel")
 	icon.Name = "StateIcon"
 	icon.Size = UDim2.fromOffset(20, 20)
 	icon.Position = UDim2.fromOffset(20, 8)
 	icon.BackgroundTransparency = 1
-	icon.Image = ""
-	icon.ImageColor3 = Color3.fromRGB(200, 200, 200)
+	icon.Font = Enum.Font.Code
+	icon.Text = "●"
+	icon.TextSize = 12
+	icon.TextColor3 = OBJECTIVE_ACCENT
 	icon.Visible = false
 	icon.Parent = frame
 
@@ -340,11 +352,12 @@ local function build()
 
 	-- Touch controls (right edge)
 	if UserInputService.TouchEnabled then
-		flashlightButton = createTouchButton("hud.light_btn", -70)
-		flashlightButton.Activated:Connect(InputController.toggleFlashlight)
+		local lightButton = createTouchButton("hud.light_btn", -70)
+		lightButton.Activated:Connect(InputController.toggleFlashlight)
 
-		sprintButton = createTouchButton("hud.run_btn", 20)
-		sprintButton.Activated:Connect(function()
+		local runButton = createTouchButton("hud.run_btn", 20)
+		sprintButton = runButton
+		runButton.Activated:Connect(function()
 			InputController.setSprint(not InputController.isSprintHeld())
 			renderBars()
 		end)
@@ -354,66 +367,30 @@ local function build()
 	createObjectiveHUD()
 end
 
--- Objective row (OLD STYLE - with history and strikethrough for completed)
-local function objectiveRow(text: string, completed: boolean, order: number): TextLabel
-	return Theme.make("TextLabel", {
-		Size = UDim2.fromScale(1, 0),
-		AutomaticSize = Enum.AutomaticSize.Y,
-		BackgroundTransparency = 1,
-		Font = if completed then Theme.Font.Regular else Theme.Font.Medium,
-		TextSize = if completed then 13 else 16,
-		TextColor3 = if completed then Theme.Color.Dim else Theme.Color.Text,
-		TextTransparency = if completed then 0.35 else 0,
-		TextXAlignment = Enum.TextXAlignment.Left,
-		TextWrapped = true,
-		RichText = true,
-		Text = if completed then `<s>{text}</s>` else text,
-		LayoutOrder = order,
-	}, objectiveList)
-end
-
 -- ============================================================================
 -- STAGE 8 VISUAL HELPERS
 -- ============================================================================
 
 -- Removed old style objective row and renderObjectives - keeping only Stage 8 HUD
 
-local function getStatePrefix(state: ObjectiveState): string
-	local prefixes = {
-		Available = "▸ ",
-		InProgress = "● ",
-		Completed = "✓ ",
-		Failed = "✗ ",
-		Locked = "🔒 ",
-		Optional = "◇ ",
-		Discovered = "◆ ",
-	}
-	return prefixes[state] or ""
-end
-
 local function getStateColor(state: ObjectiveState): Color3
 	local colors = {
-		Available = Color3.fromRGB(180, 180, 190),
-		InProgress = Color3.fromRGB(255, 180, 50),
-		Completed = Color3.fromRGB(80, 255, 120),
-		Failed = Color3.fromRGB(255, 80, 80),
-		Locked = Color3.fromRGB(120, 120, 130),
-		Optional = Color3.fromRGB(180, 100, 255),
-		Discovered = Color3.fromRGB(100, 200, 255),
+		Available = Color3.fromRGB(161, 161, 154),
+		InProgress = OBJECTIVE_ACCENT,
+		Completed = Color3.fromRGB(129, 151, 122),
+		Failed = Color3.fromRGB(166, 87, 76),
+		Locked = Color3.fromRGB(105, 108, 108),
+		Optional = Color3.fromRGB(145, 132, 108),
+		Discovered = Color3.fromRGB(132, 153, 158),
 	}
-	return colors[state] or Color3.fromRGB(200, 200, 200)
+	return colors[state] or Color3.fromRGB(188, 189, 184)
 end
 
 local function getObjectiveState(index: number, total: number): ObjectiveState
 	if index > total then
-		return "Completed"
-	elseif index == 1 then
-		return "Available"
-	elseif index <= total then
-		return "Locked"
-	else
-		return "Completed"
+		return "Completed" :: ObjectiveState
 	end
+	return "InProgress" :: ObjectiveState
 end
 
 -- ============================================================================
@@ -442,7 +419,7 @@ local function updateObjectiveHUD()
 		if categoryIndicatorNew then
 			categoryIndicatorNew.BackgroundColor3 = Color3.fromRGB(80, 255, 120)
 		end
-		if progressBarNew then
+		if progressBarNew and progressFillNew then
 			progressBarNew.Visible = true
 			progressFillNew.Size = UDim2.fromScale(1, 1)
 			progressFillNew.BackgroundColor3 = Color3.fromRGB(80, 255, 120)
@@ -458,10 +435,10 @@ local function updateObjectiveHUD()
 		return
 	end
 
-	local state = getObjectiveState(currentObjectiveIndex, total)
+	local state: ObjectiveState = getObjectiveState(currentObjectiveIndex, total)
 
 	-- Update category color
-	local catColor = CATEGORY_COLORS[objective.category] or Color3.fromRGB(200, 200, 200)
+	local catColor = OBJECTIVE_ACCENT
 	if categoryIndicatorNew then
 		categoryIndicatorNew.BackgroundColor3 = catColor
 	end
@@ -469,21 +446,19 @@ local function updateObjectiveHUD()
 	-- Update state icon
 	if stateIconNew then
 		local stateColor = getStateColor(state)
-		stateIconNew.ImageColor3 = stateColor
+		stateIconNew.TextColor3 = stateColor
 		stateIconNew.Visible = true
 	end
 
-	-- Update objective text with state prefix
-	local prefix = getStatePrefix(state)
-	objectiveLabelNew.Text = prefix
-		.. LocalizationManager.translate(getObjectiveTranslationKey(objective.id, "text"))
-	objectiveLabelNew.TextColor3 = getStateColor(state)
+	objectiveLabelNew.Text = translateObjective(objective, "text")
+	objectiveLabelNew.TextColor3 = Color3.fromRGB(224, 222, 214)
 
-	-- Update hint
+	-- Story text is server-owned; clients never load Data/ObjectiveStory.
 	if objective.hint and #objective.hint > 0 then
-		hintLabelNew.Text = LocalizationManager.translate(
-			getObjectiveTranslationKey(objective.id, "hint")
-		)
+		local storyHint = localPlayer:GetAttribute(GameState.OBJECTIVE_HINT_ATTRIBUTE)
+		hintLabelNew.Text = if type(storyHint) == "string" and storyHint ~= ""
+			then storyHint
+			else translateObjective(objective, "hint")
 		hintLabelNew.TextColor3 = Color3.fromRGB(184, 189, 201)
 	else
 		hintLabelNew.Text = ""
@@ -494,9 +469,7 @@ local function updateObjectiveHUD()
 		for index = currentObjectiveIndex + 1, math.min(currentObjectiveIndex + 2, total) do
 			local nextObjective = objectives[index]
 			if nextObjective then
-				local text = LocalizationManager.translate(
-					getObjectiveTranslationKey(nextObjective.id, "text")
-				)
+				local text = translateObjective(nextObjective, "text")
 				table.insert(upcoming, `› {index}/{total}  {text}`)
 			end
 		end
@@ -526,22 +499,33 @@ local function showObjectiveHUD()
 	objectiveFrameNew.Visible = true
 	objectiveFrameNew.BackgroundTransparency = 1
 	for _, child in objectiveFrameNew:GetDescendants() do
-		if child:IsA("TextLabel") or child:IsA("TextButton") then
+		if child:IsA("TextLabel") then
 			child.TextTransparency = 1
-		elseif child:IsA("Frame") or child:IsA("ImageLabel") then
+		elseif child:IsA("TextButton") then
+			child.TextTransparency = 1
+		elseif child:IsA("Frame") then
+			child.BackgroundTransparency = 1
+		elseif child:IsA("ImageLabel") then
 			child.BackgroundTransparency = 1
 		end
 	end
 
-	fadeTween = TweenService:Create(
+	local tween = TweenService:Create(
 		objectiveFrameNew,
 		TweenInfo.new(0.4, Enum.EasingStyle.Quad, Enum.EasingDirection.Out),
 		{ BackgroundTransparency = 0.15 }
 	)
-	fadeTween:Play()
+	fadeTween = tween
+	tween:Play()
 
 	for _, child in objectiveFrameNew:GetDescendants() do
-		if child:IsA("TextLabel") or child:IsA("TextButton") then
+		if child:IsA("TextLabel") then
+			TweenService:Create(
+				child,
+				TweenInfo.new(0.4, Enum.EasingStyle.Quad, Enum.EasingDirection.Out),
+				{ TextTransparency = 0 }
+			):Play()
+		elseif child:IsA("TextButton") then
 			TweenService:Create(
 				child,
 				TweenInfo.new(0.4, Enum.EasingStyle.Quad, Enum.EasingDirection.Out),
@@ -574,15 +558,22 @@ local function hideObjectiveHUD()
 		fadeTween:Cancel()
 	end
 
-	fadeTween = TweenService:Create(
+	local tween = TweenService:Create(
 		objectiveFrameNew,
 		TweenInfo.new(0.3, Enum.EasingStyle.Quad, Enum.EasingDirection.In),
 		{ BackgroundTransparency = 1 }
 	)
-	fadeTween:Play()
+	fadeTween = tween
+	tween:Play()
 
 	for _, child in objectiveFrameNew:GetDescendants() do
-		if child:IsA("TextLabel") or child:IsA("TextButton") then
+		if child:IsA("TextLabel") then
+			TweenService:Create(
+				child,
+				TweenInfo.new(0.3, Enum.EasingStyle.Quad, Enum.EasingDirection.In),
+				{ TextTransparency = 1 }
+			):Play()
+		elseif child:IsA("TextButton") then
 			TweenService:Create(
 				child,
 				TweenInfo.new(0.3, Enum.EasingStyle.Quad, Enum.EasingDirection.In),
@@ -645,7 +636,8 @@ end
 -- ============================================================================
 
 local function onObjectiveChanged()
-	local newIndex = ReplicatedStorage:GetAttribute(GameState.OBJECTIVE_ATTRIBUTE) or 1
+	local rawIndex = ReplicatedStorage:GetAttribute(GameState.OBJECTIVE_ATTRIBUTE)
+	local newIndex = if type(rawIndex) == "number" then math.max(1, math.floor(rawIndex)) else 1
 
 	if newIndex ~= currentObjectiveIndex then
 		local oldIndex = currentObjectiveIndex
@@ -668,8 +660,13 @@ local function onObjectiveChanged()
 			end
 		end
 
-		-- STAGE 8: visibility handling
-		if newIndex > 0 then
+		-- Keep the first mission task visible in Lobby; this project has no separate menu yet.
+		local phase = ReplicatedStorage:GetAttribute(GameState.PHASE_ATTRIBUTE)
+		if
+			newIndex > 0
+			and phase ~= GameState.Phase.Loading
+			and phase ~= GameState.Phase.Ending
+		then
 			showObjectiveHUD()
 		else
 			hideObjectiveHUD()
@@ -680,13 +677,11 @@ end
 local function onPhaseChanged()
 	local phase = ReplicatedStorage:GetAttribute(GameState.PHASE_ATTRIBUTE)
 	if
-		phase == GameState.Phase.Intro
-		or phase == GameState.Phase.Playing
-		or phase == GameState.Phase.Finale
+		currentObjectiveIndex > 0
+		and phase ~= GameState.Phase.Loading
+		and phase ~= GameState.Phase.Ending
 	then
-		if currentObjectiveIndex > 0 then
-			showObjectiveHUD()
-		end
+		showObjectiveHUD()
 	else
 		hideObjectiveHUD()
 	end
@@ -703,11 +698,14 @@ function HudController.Start(_self: any)
 	for _, attribute in ATTRIBUTE do
 		Players.LocalPlayer:GetAttributeChangedSignal(attribute):Connect(renderBars)
 	end
-	Players.LocalPlayer:GetAttributeChangedSignal("TLS_Locale"):Connect(function()
+	localPlayer:GetAttributeChangedSignal("TLS_Locale"):Connect(function()
 		renderBars()
 		updateObjectiveHUD()
 	end)
-	Players.LocalPlayer.CharacterAdded:Connect(function()
+	localPlayer
+		:GetAttributeChangedSignal(GameState.OBJECTIVE_HINT_ATTRIBUTE)
+		:Connect(updateObjectiveHUD)
+	localPlayer.CharacterAdded:Connect(function()
 		task.defer(renderBars)
 	end)
 

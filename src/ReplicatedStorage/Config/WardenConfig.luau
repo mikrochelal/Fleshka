@@ -29,12 +29,12 @@ local stages: { [string]: StageSettings } = {
 		WakeProximity = 30,
 		DisturbanceInterval = nil,
 	},
-	-- Power restored: patrols the station and chases visible intruders.
+	-- The Warden patrols from mission start and chases visible intruders.
 	Aware = {
 		Pursues = true,
-		PursueSpeed = 13,
+		PursueSpeed = 17.5,
 		PatrolVisionRange = 65,
-		LoseIntruderTime = 6,
+		LoseIntruderTime = 14,
 		Cooldown = 40,
 		WakeProximity = 25,
 		DisturbanceInterval = 55,
@@ -42,9 +42,9 @@ local stages: { [string]: StageSettings } = {
 	-- Signal traced: actively hunts intruders.
 	Hunting = {
 		Pursues = true,
-		PursueSpeed = 13,
+		PursueSpeed = 19,
 		PatrolVisionRange = 80,
-		LoseIntruderTime = 7,
+		LoseIntruderTime = 18,
 		Cooldown = 30,
 		WakeProximity = 20,
 		DisturbanceInterval = 40,
@@ -52,9 +52,9 @@ local stages: { [string]: StageSettings } = {
 	-- Escape: expanded territory, relentless.
 	Hostile = {
 		Pursues = true,
-		PursueSpeed = 15,
+		PursueSpeed = 20,
 		PatrolVisionRange = 100,
-		LoseIntruderTime = 8,
+		LoseIntruderTime = 24,
 		Cooldown = 20,
 		WakeProximity = 15,
 		DisturbanceInterval = 25,
@@ -62,9 +62,9 @@ local stages: { [string]: StageSettings } = {
 	-- Final: entire station is its territory.
 	FinalPursuit = {
 		Pursues = true,
-		PursueSpeed = 16.5,
+		PursueSpeed = 21,
 		PatrolVisionRange = 120,
-		LoseIntruderTime = 9,
+		LoseIntruderTime = 30,
 		Cooldown = 12,
 		WakeProximity = 10,
 		DisturbanceInterval = 15,

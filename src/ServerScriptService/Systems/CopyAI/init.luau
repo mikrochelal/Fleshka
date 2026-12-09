@@ -34,10 +34,13 @@ local Senses = require(script.Senses)
 local AudioService = require(script.Parent.AudioService)
 local AnimationController = require(script.Parent.AnimationController)
 local LocalizationManager = require(ReplicatedStorage.Shared.LocalizationManager)
+local MonsterDirector = require(script.Parent.MonsterDirector)
+local MonsterDebug = require(script.Parent.MonsterDebug)
 
 local THINK_INTERVAL = 0.1
 local REPATH_INTERVAL = 0.6
 local SEARCH_RADIUS = 70
+local SIGHTING_REPORT_INTERVAL = 1
 -- A refused appearance is retried every think; say why at most this often.
 local FAILURE_LOG_INTERVAL = 15
 local DREAD_ATTRIBUTE = GameState.PlayerAttribute.Dread
@@ -85,6 +88,10 @@ local lastEncounter = os.clock()
 local lastFailureLog = 0
 
 local pendingNoise: Vector3? = nil
+local lastNoise: Vector3? = nil
+local pendingDirectorOrder: { kind: string, target: Vector3, reason: string }? = nil
+local lastDirectorReason: string? = nil
+local lastSightingReport = 0
 local appearPoint: Vector3? = nil
 local target: Player? = nil
 local lastKnown: Vector3? = nil
@@ -99,7 +106,7 @@ local FOOTSTEP_INTERVAL_WALK = 0.5
 local FOOTSTEP_INTERVAL_RUN = 0.3
 
 local function eye(): Vector3
-	return nav.position + Vector3.new(0, Body.EYE_HEIGHT, 0)
+	return nav.position + Vector3.new(0, Body.eyeHeight(model), 0)
 end
 
 local function roomAt(position: Vector3): string
@@ -111,7 +118,7 @@ local function place()
 end
 
 local function appearAt(point: Vector3)
-	nav = Navigator.new(point)
+	nav = Navigator.new(point, COPY_AGENT, COPY_SENSOR_HEIGHT)
 	Body.setTransparency(model, 0)
 	place()
 	model.Parent = WorldService.runtimeFolder()
@@ -210,11 +217,12 @@ local function catch(player: Player)
 	NetService.fire("Effect", player, "Blackout", 3)
 	AudioService.onCaught(player)
 	notifyAll("warning.copy_player_taken", "warning", { player = player.DisplayName })
-	task.delay(0.8, function()
-		if player.Parent == Players then
-			SpawnSystem.placeInRoom(player, CopyConfig.CaughtReturnRoom)
-		end
-	end)
+	local character = player.Character
+	local humanoid = character and character:FindFirstChildOfClass("Humanoid")
+	if humanoid and humanoid.Health > 0 then
+		humanoid.Health = 0
+		log:info(`{player.Name} was killed by THE COPY`)
+	end
 end
 
 local function onEnter(state: Brain.State, previous: Brain.State, seen: Senses.Seen?)
@@ -280,13 +288,16 @@ local function requestAppearance(interest: Vector3, reason: string): Vector3?
 	local now = os.clock()
 	if point then
 		log:info(`Spawn requested ({reason}) near {roomAt(interest)}`)
-	elseif now - lastFailureLog >= FAILURE_LOG_INTERVAL then
-		lastFailureLog = now
-		log:info(
-			`Spawn failed: {reason} near {roomAt(interest)}, but no observation point is both `
-				.. `out of sight and at least {CopyConfig.MinAppearDistance} studs from every player. `
-				.. "It will keep trying."
-		)
+	else
+		MonsterDebug.absent("Copy", `no fair vantage point for {reason}`)
+		if now - lastFailureLog >= FAILURE_LOG_INTERVAL then
+			lastFailureLog = now
+			log:info(
+				`Spawn failed: {reason} near {roomAt(interest)}, but no observation point is both `
+					.. `out of sight and at least {CopyConfig.MinAppearDistance} studs from every player. `
+					.. "It will keep trying."
+			)
+		end
 	end
 	return point
 end
@@ -336,6 +347,10 @@ local function think(dt: number)
 			closeTime = 0
 		end
 	end
+	if seen and os.clock() - lastSightingReport >= SIGHTING_REPORT_INTERVAL then
+		lastSightingReport = os.clock()
+		MonsterDirector.reportSighting("Copy", seen.player, seen.root.Position)
+	end
 
 	local nearest = math.huge
 	local nearestPosition: Vector3? = nil
@@ -348,22 +363,34 @@ local function think(dt: number)
 	end
 
 	-- Hearing.
+	local directorOrder = pendingDirectorOrder
+	pendingDirectorOrder = nil
+	if directorOrder then
+		lastDirectorReason = directorOrder.reason
+	end
 	local noise = pendingNoise
 	pendingNoise = nil
+	if directorOrder and (directorOrder.kind == "Investigate" or directorOrder.kind == "Herd") then
+		noise = directorOrder.target
+	end
 	local heard = noise ~= nil and brain.state ~= "Pursuing"
 	if heard and noise then
 		lastKnown = noise
+		lastNoise = noise
 	end
 
 	-- Coming out needs a fair place to appear.
 	local interval = settings.VisitInterval
-	local wake = interval ~= nil and os.clock() - lastEncounter >= interval
+	local directorWatch = directorOrder ~= nil and directorOrder.kind == "Watch"
+	local wake = (interval ~= nil and os.clock() - lastEncounter >= interval) or directorWatch
 	if not present then
 		appearPoint = nil
-		local interest = noise or nearestPosition
+		local interest = if directorOrder then directorOrder.target else noise or nearestPosition
 		if interest and (heard or wake) and brain.cooldown <= 0 and #living > 0 then
-			appearPoint =
-				requestAppearance(interest, if heard then "it heard something" else "a visit")
+			local reason = if directorOrder
+				then `director {directorOrder.kind}: {directorOrder.reason}`
+				else if heard then "it heard something" else "a visit"
+			appearPoint = requestAppearance(interest, reason)
 		end
 	end
 
@@ -496,6 +523,16 @@ local function think(dt: number)
 	end
 
 	updateDread()
+	MonsterDebug.publish(model, {
+		name = "Copy",
+		state = brain.state,
+		stage = Escalation.stage(escalation),
+		target = lastKnown,
+		lastKnown = lastKnown,
+		lastNoise = lastNoise,
+		order = MonsterDirector.lastOrderFor("Copy"),
+		why = lastDirectorReason or `state={brain.state}`,
+	})
 end
 
 local function move(dt: number)
@@ -543,6 +580,7 @@ function CopyAI.setStage(stage: string)
 		return
 	end
 	local current = Escalation.stage(escalation)
+	MonsterDirector.setCopyStage(current)
 	settings = CopyConfig.Stages[current]
 	Brain.tune(brain, {
 		LoseSightTime = settings.LoseSightTime,
@@ -583,9 +621,11 @@ function CopyAI.stageSighting(position: Vector3, seconds: number, fleeDistance: 
 	log:info(`Spawn requested (scripted sighting) in {roomAt(position)}`)
 	if not CopyConfig.Enabled then
 		log:info("Spawn failed: CopyConfig.Enabled is false")
+		MonsterDebug.absent("Copy", "CopyConfig.Enabled is false")
 		return false
 	elseif brain.state ~= "Dormant" then
 		log:info(`Spawn failed: it is already in the world ({brain.state})`)
+		MonsterDebug.absent("Copy", `already in state {brain.state}`)
 		return false
 	end
 	appearAt(Senses.ground(position))
@@ -601,6 +641,33 @@ end
 
 function CopyAI.Start(_self: any)
 	ReplicatedStorage:SetAttribute(GameState.COPY_STAGE_ATTRIBUTE, Escalation.stage(escalation))
+	MonsterDirector.setCopyStage(Escalation.stage(escalation))
+	MonsterDirector.register("Copy", {
+		getPosition = function(): Vector3?
+			return if model.Parent then nav.position else nil
+		end,
+		isBusy = function(): boolean
+			return brain.state == "Pursuing" or closeTime > 0
+		end,
+		order = function(kind: string, directedTarget: Vector3, reason: string)
+			if
+				not SessionService.isPlaying()
+				or not CopyConfig.Enabled
+				or brain.state == "Pursuing"
+			then
+				return
+			end
+			if kind == "Investigate" and brain.state ~= "Pursuing" then
+				pendingDirectorOrder = { kind = kind, target = directedTarget, reason = reason }
+			elseif
+				(kind == "Watch" or kind == "Herd")
+				and brain.state == "Dormant"
+				and settings.VisitInterval ~= nil
+			then
+				pendingDirectorOrder = { kind = kind, target = directedTarget, reason = reason }
+			end
+		end,
+	})
 
 	NoiseService.heard:Connect(function(position: Vector3, radius: number)
 		-- While it is away it is not in the world: only something loud enough for the
@@ -616,6 +683,7 @@ function CopyAI.Start(_self: any)
 	WorldService.onReady(function()
 		local points = #Senses.vantagePoints()
 		if points == 0 then
+			MonsterDebug.absent("Copy", "map has no TLS_CopyVantage points")
 			log:warn(
 				"Spawn failed: the map has no TLS_CopyVantage markers, so it has nowhere to appear. "
 					.. "Regenerate the map (docs/MAP_GENERATOR.md)."

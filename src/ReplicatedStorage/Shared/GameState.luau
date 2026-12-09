@@ -12,6 +12,8 @@ GameState.MODE_ATTRIBUTE = "TLS_Mode"
 -- Index (1-based) of the current objective in Config/ObjectiveConfig; one past the end when
 -- every objective is complete.
 GameState.OBJECTIVE_ATTRIBUTE = "TLS_Objective"
+-- Localized story hint for the current objective, set per player by ObjectiveService.
+GameState.OBJECTIVE_HINT_ATTRIBUTE = "TLS_ObjectiveStoryHint"
 GameState.POWER_ATTRIBUTE = "TLS_PowerOn"
 -- Seconds the session took, set when it ends.
 GameState.DURATION_ATTRIBUTE = "TLS_SessionSeconds"
@@ -27,6 +29,8 @@ GameState.PlayerAttribute = table.freeze({
 	Exhausted = "TLS_Exhausted", -- boolean
 	Battery = "TLS_Battery", -- 0..100
 	FlashlightOn = "TLS_FlashlightOn", -- boolean
+	FlashlightEquipped = "TLS_FlashlightEquipped", -- boolean, server-owned Tool state
+	FlashlightAvailable = "TLS_FlashlightAvailable", -- boolean, Tool is in Backpack or Character
 	Dread = "TLS_Dread", -- 0..1, how close THE COPY is
 })
 

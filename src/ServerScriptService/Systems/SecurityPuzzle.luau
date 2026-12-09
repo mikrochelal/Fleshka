@@ -27,11 +27,7 @@ type ActiveSession = {
 }
 
 local PUZZLE_ID = "ArchiveTerminal"
-local DOOR_IDS = {
-	"Door_F_DocumentArchive_F_RestrictedArchive",
-	"Door_F_RestrictedArchive_F_DeepArchive",
-	"Door_F_TapeStorage_F_DeepArchive",
-}
+local RESTRICTED_ARCHIVE_DOOR = "Door_F_DocumentArchive_F_RestrictedArchive"
 
 local log = Logger.new("SecurityPuzzle")
 local SecurityPuzzle = {}
@@ -56,8 +52,8 @@ local function onArchiveTerminal(player: Player, target: Instance, _id: string)
 		notify(player, "notify.interaction_requires_power", "info")
 		return
 	end
-	if not ObjectiveService.isCompleted("FindArchiveCode") then
-		notify(player, "notify.archive_code_required", "info")
+	if not ObjectiveService.isActive("AccessRestrictedArchive") then
+		notify(player, "notify.interaction_blocked", "info")
 		return
 	end
 	if solved then
@@ -79,6 +75,11 @@ local function onSubmit(player: Player, puzzleId: string, enteredCode: string)
 
 	local active = activeSessions[player]
 	if not active then
+		result(player, false, "keypad.session_expired")
+		return
+	end
+	if not ObjectiveService.isActive("AccessRestrictedArchive") then
+		activeSessions[player] = nil
 		result(player, false, "keypad.session_expired")
 		return
 	end
@@ -107,7 +108,12 @@ local function onSubmit(player: Player, puzzleId: string, enteredCode: string)
 	end
 
 	if enteredCode ~= SecurityCodes.ArchiveAccessCode then
-		NoiseService.emit(part.Position, PuzzleConfig.FailureNoiseRadius)
+		NoiseService.emit(
+			part.Position,
+			PuzzleConfig.FailureNoiseRadius,
+			"WrongArchiveCode",
+			player
+		)
 		log:info(player.Name .. " entered an incorrect archive code")
 		result(player, false, "keypad.wrong_code")
 		return
@@ -116,11 +122,10 @@ local function onSubmit(player: Player, puzzleId: string, enteredCode: string)
 	solved = true
 	activeSessions[player] = nil
 	part.Color = Color3.fromRGB(70, 170, 120)
+	WorldProps.setState(active.target, "Unlocked", Color3.fromRGB(70, 170, 120))
 	WorldProps.setLabel(active.target, "ARCHIVE CLEARANCE\nGRANTED", Color3.fromRGB(70, 170, 120))
-	for _, doorId in DOOR_IDS do
-		if DoorSystem.hasDoor(doorId) then
-			DoorSystem.setLocked(doorId, false)
-		end
+	if DoorSystem.hasDoor(RESTRICTED_ARCHIVE_DOOR) then
+		DoorSystem.unlockAndOpen(RESTRICTED_ARCHIVE_DOOR)
 	end
 
 	log:info(player.Name .. " cleared archive security")

@@ -17,6 +17,10 @@ export type Room = {
 	height: number,
 	style: string?,
 	emergency: boolean?,
+	roomNumber: number?,
+	theme: string?,
+	variation: number?,
+	layoutRole: string?,
 }
 
 export type Connection = {
@@ -27,6 +31,7 @@ export type Connection = {
 	door: boolean,
 	requiresPower: boolean?,
 	locked: boolean?,
+	sealed: boolean?,
 }
 
 export type Prop = {
@@ -104,6 +109,7 @@ export type PassagePlan = {
 	b: string,
 	requiresPower: boolean,
 	locked: boolean,
+	sealed: boolean,
 }
 
 export type Result = { rooms: { RoomPlan }, passages: { PassagePlan } }
@@ -463,6 +469,7 @@ function Plan.build(layout: Layout): Result
 			b = b.name,
 			requiresPower = connection.requiresPower == true,
 			locked = connection.locked == true,
+			sealed = connection.sealed == true,
 		})
 	end
 

@@ -70,7 +70,7 @@ local function step(dt: number)
 			end
 			if now - state.lastNoise >= SPRINT_NOISE_INTERVAL then
 				state.lastNoise = now
-				NoiseService.emit(root.Position, SPRINT_NOISE_RADIUS)
+				NoiseService.emit(root.Position, SPRINT_NOISE_RADIUS, "Sprint", player)
 			end
 		elseif now - state.lastSprint >= PlayerConfig.StaminaRegenDelay then
 			state.stamina = math.min(

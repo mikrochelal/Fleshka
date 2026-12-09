@@ -149,6 +149,11 @@ function AudioService.onFlashlightToggled(player: Player, _isOn: boolean)
 	AudioService.play("FlashlightClick", nil, player)
 end
 
+-- Uses the owner's existing pickup/interact recordings at restrained volumes.
+function AudioService.onFlashlightEquipped(player: Player, equipped: boolean)
+	AudioService.play(if equipped then "FlashlightDraw" else "FlashlightStow", nil, player)
+end
+
 -- Battery pickup audio.
 function AudioService.onBatteryPickup(player: Player)
 	AudioService.play("BatteryPickup", nil, player)

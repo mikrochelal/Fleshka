@@ -1,7 +1,7 @@
 # OBJECTIVE_COVERAGE_MATRIX.md
 
 ## Overview
-This document maps all 47 objectives across the 64 rooms in THE LAST SIGNAL, organized by the 6 task categories and 8 facility areas. Used to verify whole-map objective coverage and ensure no room is left without purpose.
+This document maps all 56 objectives across the 64 rooms in THE LAST SIGNAL, organized by the 6 task categories and 8 facility areas. Counts are reconciled with `Config/ObjectiveConfig.luau`.
 
 ---
 
@@ -10,11 +10,11 @@ This document maps all 47 objectives across the 64 rooms in THE LAST SIGNAL, org
 | Category | Color | Description | Objective Count |
 |----------|-------|-------------|-----------------|
 | **Power** | Orange | Breakers, generators, fuel, transformers, electrical systems | 9 |
-| **Research** | Blue | Documents, signal analysis, frequency calibration, tape playback, data recovery | 15 |
-| **Security** | Red | Access codes, keypads, containment overrides, checkpoints, restricted archives | 7 |
+| **Research** | Blue | Documents, signal analysis, frequency calibration, tape playback, data recovery | 21 |
+| **Security** | Red | Access codes, keypads, containment overrides, checkpoints, restricted archives | 9 |
 | **Communication** | Green | Radio tuning, antenna alignment, mast climb, server access, transmissions | 6 |
-| **Exploration** | Amber | Area discovery, vantage points, hidden caches, room traversal | 7 |
-| **Cooperative** | Purple | Multi-player switches, simultaneous actions, role-specific tasks | 3 |
+| **Exploration** | Amber | Area discovery, vantage points, hidden caches, room traversal | 10 |
+| **Cooperative** | Purple | Multi-player switches, simultaneous actions, role-specific tasks | 1 |
 
 ---
 
@@ -107,11 +107,12 @@ This document maps all 47 objectives across the 64 rooms in THE LAST SIGNAL, org
 | F_DocumentArchive | **CheckDocumentArchive** | Research | Document in document archive |
 | F_TapeStorage | **PlayTapes** | Communication | TapePlayer + TapeTranscript |
 | F_PersonnelRecords | **CheckPersonnelRecords** | Research | FileCabinets_PersonnelRecords (search) |
+| F_PersonnelRecords | **FindArchiveCode** | Security | Security note in personnel files |
 | F_RestrictedArchive | **AccessRestrictedArchive** | Security | ArchiveTerminal_RestrictedArchive (unlock) |
 | F_DeepArchive | **AccessDeepArchive** | Security | SecurityTerminal_DeepArchive + ClassifiedDoc_DeepArchive |
 | F_ServerBackup | **RecoverServerBackup** | Research | DataRecoveryTerminal_ServerBackup + BackupTape_ServerBackup |
 
-**Area F Total: 7 objectives**
+**Area F Total: 8 objectives**
 
 ---
 
@@ -160,11 +161,11 @@ This document maps all 47 objectives across the 64 rooms in THE LAST SIGNAL, org
 | Category | Objectives | Rooms Covered |
 |----------|------------|---------------|
 | **Power** | 9 | B_PowerRoom, C_ColdStorage, D_ServerRoom, G_GeneratorHall, G_ElectricalControl, G_Ventilation, G_FuelStorage, G_TransformerRoom, (RestoreSystems) |
-| **Research** | 15 | A_Lobby, A_AdminOffice, B_Records104, B_Infirmary, C_SignalAnalysis, C_ColdStorage, D_OperatorOffice, D_ServerRoom, E_MedReception, E_Examination, E_PatientRoom, E_Morgue, E_Surgery, F_DocumentArchive, F_PersonnelRecords, F_ServerBackup, H_ObservationChamber, H_SignalSource, H_ContainmentCells, H_ResearchLab |
-| **Security** | 7 | A_AccessControl, C_Observation, C_Containment, E_QuarantineCorridor, E_IsolationChamber, F_RestrictedArchive, F_DeepArchive, H_Checkpoint |
+| **Research** | 21 | A_Lobby, A_AdminOffice, B_Records104, B_Infirmary, C_SignalAnalysis, C_ColdStorage, D_OperatorOffice, D_ServerRoom, E_MedReception, E_Examination, E_PatientRoom, E_Morgue, E_Surgery, F_DocumentArchive, F_PersonnelRecords, F_ServerBackup, H_ObservationChamber, H_SignalSource, H_ContainmentCells, H_ResearchLab |
+| **Security** | 9 | A_AccessControl, C_Observation, C_Containment, E_QuarantineCorridor, E_IsolationChamber, F_PersonnelRecords, F_RestrictedArchive, F_DeepArchive, H_Checkpoint |
 | **Communication** | 6 | B_MonitorRoom, B_BreakRoom, C_SignalChamber, D_RadioControl, D_CommCenter, D_RadioMast, F_TapeStorage |
-| **Exploration** | 7 | A_Lobby (EnterStation), B_PowerRoom, B_Storage102, C_MainLab, E_MedCorridor, F_ArchiveCorridor, G_PipeTunnel, H_CargoCorridor, H_FreightElevator, A_Lobby (Escape) |
-| **Cooperative** | 3 | D_RadioMast (AlignAntenna), (multi-player breaker sequence), (simultaneous actions) |
+| **Exploration** | 10 | A_Lobby (EnterStation), B_PowerRoom, B_Storage102, C_MainLab, E_MedCorridor, F_ArchiveCorridor, G_PipeTunnel, H_CargoCorridor, H_FreightElevator, A_Lobby (Escape) |
+| **Cooperative** | 1 | D_RadioMast (AlignAntenna) |
 
 ---
 
@@ -240,7 +241,7 @@ Escape
 
 ## Validation Checklist
 
-- [x] All 47 objectives mapped to rooms
+- [x] All 56 objectives mapped to rooms (ObjectiveConfig count)
 - [x] 6 task categories represented
 - [x] All 8 facility areas covered
 - [x] 48/64 rooms have direct objectives (16 transit corridors)

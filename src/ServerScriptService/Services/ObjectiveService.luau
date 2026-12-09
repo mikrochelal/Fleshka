@@ -9,6 +9,8 @@ local ObjectiveConfig = require(ReplicatedStorage.Config.ObjectiveConfig)
 local GameState = require(ReplicatedStorage.Shared.GameState)
 local Logger = require(ReplicatedStorage.Shared.Logger)
 local Signal = require(ReplicatedStorage.Shared.Signal)
+local ObjectiveStory = require(script.Parent.Parent.Data.ObjectiveStory)
+local PlayerService = require(script.Parent.PlayerService)
 local NetService = require(script.Parent.Parent.Services.NetService)
 local LocalizationManager = require(ReplicatedStorage.Shared.LocalizationManager)
 
@@ -20,6 +22,7 @@ local ObjectiveService = {}
 ObjectiveService.completed = Signal.new()
 
 local index = 1
+local observedPlayers: { [Player]: boolean } = {}
 
 local function indexOf(id: string): number?
 	for position, objective in ObjectiveConfig.List do
@@ -39,6 +42,44 @@ end
 
 function ObjectiveService.Init(_self: any)
 	ReplicatedStorage:SetAttribute(GameState.OBJECTIVE_ATTRIBUTE, index)
+end
+
+local function updatePlayerHint(player: Player)
+	local objectiveId = ObjectiveService.currentId()
+	local story = objectiveId and ObjectiveStory[objectiveId]
+	local hint = ""
+	if story then
+		hint = LocalizationManager.translate(
+			objectiveTranslationKey(objectiveId :: string, "story_hint"),
+			nil,
+			player
+		)
+	end
+	player:SetAttribute(GameState.OBJECTIVE_HINT_ATTRIBUTE, hint)
+end
+
+function ObjectiveService.Start(_self: any)
+	PlayerService.observePlayers(function(player: Player)
+		if observedPlayers[player] then
+			return
+		end
+		observedPlayers[player] = true
+		updatePlayerHint(player)
+		player:GetAttributeChangedSignal("TLS_Locale"):Connect(function()
+			updatePlayerHint(player)
+		end)
+		player.AncestryChanged:Connect(function(_, parent: Instance?)
+			if parent == nil then
+				observedPlayers[player] = nil
+			end
+		end)
+	end)
+end
+
+local function updateAllPlayerHints()
+	for _, player in game:GetService("Players"):GetPlayers() do
+		updatePlayerHint(player)
+	end
 end
 
 -- The id of the current objective, or nil when the mission is complete.
@@ -117,6 +158,7 @@ function ObjectiveService.complete(id: string): boolean
 		return false
 	end
 	index += 1
+	updateAllPlayerHints()
 	ReplicatedStorage:SetAttribute(GameState.OBJECTIVE_ATTRIBUTE, index)
 	local nextId = ObjectiveService.currentId()
 	log:info(`Objective complete: {id}; next: {nextId or "none"}`)

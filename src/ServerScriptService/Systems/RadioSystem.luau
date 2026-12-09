@@ -80,6 +80,14 @@ local radio: Instance? = nil
 -- Plays a transmission to everyone. `origin` is where it is heard from; `room` is the room
 -- whose lights react. Yields until it is over.
 function RadioSystem.play(steps: { Transmissions.Step }, origin: Vector3?, room: string?)
+	local totalDuration = 0
+	for _, step in steps do
+		totalDuration += math.max(step.hold, 0)
+	end
+	if totalDuration > 0 then
+		NetService.fireAll("Effect", "SignalSurge", totalDuration)
+	end
+
 	for _, step in steps do
 		if step.text then
 			subtitleAll(step.speaker or "", step.text, step.hold)
@@ -140,7 +148,7 @@ local function onListen(player: Player, _target: Instance, _id: string)
 	state = "Playing"
 	log:info(`Transmission started by {player.Name}`)
 	radio:SetAttribute("InteractEnabled", false)
-	NoiseService.emit(part.Position, NOISE_RADIUS)
+	NoiseService.emit(part.Position, NOISE_RADIUS, "RadioTransmission", player)
 	RadioSystem.play(Transmissions.FirstContact, part.Position, WorldService.zoneAt(part.Position))
 
 	state = "Finished"

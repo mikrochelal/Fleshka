@@ -9,25 +9,110 @@ Status vocabulary: **Implemented** (code written) · **Tested** (verified at run
 analysis and the unit tests in `tests/`. Static checks do not prove runtime behaviour in
 Roblox; that is recorded in `TESTING_CHECKLIST.md`.
 
-_Last updated: 2026-12-07 — version 0.6.0_
+_Last updated: 2026-12-09 — layout v8 room redistribution_
+
+## Departmental redistribution and widened spine — layout v8 — 2026-12-09
+
+| Item | Files | Status |
+| ---- | ----- | ------ |
+| Remove the separate grid arrangement, distribute the 86 added rooms among the eight color-coded departments, and widen `B_MainCorridor` from 12 to 16 studs | `MapGenerator/Layout`, `Plan`, `tests/map.luau` | Implemented and regenerated in Studio. The map has 150 reachable rooms, 166 passages (63 doors, 103 archways), and 175 lights; map test passed 7,786/7,786. Eight attached rooms were trimmed by two studs along the shared edge. Backup `Station09_v7_backup_20261209_173514` is present. |
+| Give the themed wings room-specific equipment and keep long routes unobstructed | `MapGenerator/Builder`, `RoomDressing`, `RoomSignature*` | Implemented with residential, clinical, utility, research, damaged-sector, signal and airlock set-pieces. Studio confirms 79 models/409 parts; all fit within their room footprints and between floors and ceilings. Door/task clearance and visual appearance remain unverified because Studio screenshots are black. |
+| Regenerate the room directory and map design notes | `docs/ROOM_DIRECTORY.md`, `docs/MAP_GENERATOR.md`, `GAME_DESIGN_DOCUMENT.md`, `PROJECT_PLAN.md`, `TESTING_CHECKLIST.md` | Updated from layout v8. |
+
+## Map expansion — layout v6 — 2026-12-08
+
+| Item | Files | Status |
+| ---- | ----- | ------ |
+| Append 86 rooms in six new districts; keep the original 64-room layout and pinned first 29 rooms unchanged | `MapGenerator/Layout`, `Plan`, `tests/map.luau` | Implemented; map geometry test passed 8,961/8,961; regenerated in Studio as layout v6, with v5 kept under `ServerStorage.TLS_MapBackups` |
+| Give each new room a distinct size/height profile, zone palette, room number and one anchored themed set-piece from six procedural families | `MapGenerator/Builder`, `MapGenerator/RoomDressing`, `ZoneLightingConfig` | Implemented with built-in Roblox parts; 86 set-piece models present in Studio; final visual approval and device review remain pending |
+| Connect all 150 rooms and keep map light count bounded | `MapGenerator/Layout`, `tests/map.luau` | 222 passages and 156 map lights; geometry flood-fill passed; Play character navigation succeeded from H_ResearchLab through I_BulkheadService to N_FinalAirlock. Studio Output also repeated `[TLS:Navigator] NoPath`, which needs a separate AI investigation |
+| Extend zone lighting and regenerate room directory from layout data | `Shared/ZoneLighting`, `ZoneLightingConfig`, `scripts/generate_room_directory.luau`, `docs/ROOM_DIRECTORY.md` | 72 zone-light tests passed; room directory generated; `StreamingEnabled=true` and target radius 512 confirmed in Studio; streamed-out/mobile behavior remains unverified |
+| Add story puzzles, secrets, room-specific narrative and finished art for the new districts | — | Not implemented; tracked as the next content phase |
+
+## Follow-up — manual tactical flashlight — 2026-12-08
+
+| Item | Files | Status |
+| ---- | ----- | ------ |
+| The existing Studio flashlight Tool stays in the Backpack until F is tapped. F only draws/stows; Tool activation switches the beam. TextBox focus and held-key repeats are ignored. Server state covers the Tool, beam, battery, death, respawn and loss cases. | `Systems/FlashlightSystem`, `Systems/FlashlightToolRig`, `Controllers/InputController`, `Controllers/FlashlightHudController`, `Shared/GameState` | Studio Play passed: one Tool in Backpack at spawn, F held for one second caused one transition, TextBox focus ignored F, LMB toggled only the beam, removal hid controls, and death/respawn restored one stowed Tool |
+| Forward beam tuned to Range 70, Angle 45, Brightness 64 (8× the previous config); SpotLight shadows are off to stop the existing large MeshPart handle from self-shadowing the beam. The restrained SurfaceLight fill and dim casing LED are unchanged; original geometry and Tool grip are retained. | `Config/FlashlightConfig`, `Systems/FlashlightSystem`, `Systems/FlashlightToolRig`, `Controllers/CameraController`, existing `StarterPack.Tactical Flashlight` | Tested in fresh Studio Play: config and runtime SpotLight both read 64/70/45; F drew the Tool and click enabled the beam. Screen capture shows the doorway and floor ahead lit while the side corridor stays dark. The existing model still occupies much of the lower view; final hand/pose review remains |
+| Bottom-left controls panel fades in when the Tool is available and after input. Existing owner-uploaded pickup, interact and flashlight-click recordings are used at reduced volume for draw, stow and beam switching. | `Controllers/FlashlightHudController`, `Config/AudioConfig`, `Systems/AudioService` | Panel text and fade appeared in Studio capture; draw/stow animation capture completed without warnings. Uploaded audio permission/playback remains unverified |
+
+## Follow-up — doors, notes, breaker puzzle and handheld flashlight — 2026-12-08
+
+| Item | Files | Status |
+| ---- | ----- | ------ |
+| Doors no longer receive Open/Close prompts, including doors tagged by an older place version. Ordinary routes start open despite stale lock attributes; only the explicit story-gate allowlist starts closed and opens on objective completion. The retired duplicate controller now forwards to `DoorSystem`. | `Systems/DoorSystem`, `Systems/WorldProps/Doors`, `Config/DoorConfig`, `Systems/DoorSystem/Rules` | Source, Rojo build, and format checks passed; Studio Play check pending |
+| Documents and logs stay readable at any mission step and reopening them shows the same document again. Reading lore no longer completes or blocks objectives. | `Systems/InteractionSystem`, `Systems/DocumentSystem`, `Config/MissionGateConfig`, `Systems/SliceDirector`, `Config/ObjectiveConfig` | Source and static checks passed; Studio Play check pending |
+| Mission object checks now use the full IDs from `PropList`; the missing transformer-room breaker has its own wall-mounted procedural model, animated handle and objective gate. | `Data/ObjectivePropIds`, `Data/PropList`, `Systems/SliceDirector`, `WorldProps/TaskArtIndustrial`, `Config/MissionGateConfig` | Implemented; prop-contract coverage and fresh Play Output passed with no missing objective props; transformer interaction remains untested |
+| Four interactive breaker panels are selected from valid wall stations each run. Placement accounts for the station's one-stud wall thickness; interaction prompts are positioned within view and repaired after streamed/runtime prop creation. Locator light uses Range 14 and Brightness 1.5. | `Systems/PowerSystem`, `Systems/BreakerPlacement`, `Shared/PowerRules`, `Config/PowerConfig`, `Controllers/InteractionPromptController`, `tests/run.luau` | Tested in Studio Play on 2026-12-09: 73/73 tagged interactables had prompts; panel prompt was enabled and projected onscreen; E changed breaker state to 1/4 and moved the handle; a repeated E left it at 1/4. Full four-panel sequence remains untested. |
+| Historical v216 flashlight behavior: `StarterPack.Tactical Flashlight` auto-equipped and F/click toggled its beam at Range 110, Angle 76, Brightness 30. The F-only draw/stow behavior and beam values were replaced by the manual-equip update above. | `Systems/FlashlightSystem`, `Controllers/CameraController`, `Config/FlashlightConfig`, Studio `StarterPack.Tactical Flashlight` | Tested at v216; this behavior is superseded. Current behavior and its pending Play checks are recorded in the section above. |
+
+Validation for v216: 4,216 standalone checks across nine test files passed; Rojo build, sourcemap, StyLua, and `git diff --check` passed. `selene` could not fetch Roblox's API dump, and the targeted `luau-lsp` run lacked Roblox definitions. Studio Play verified the then-current automatic-equip behavior; the manual-equip update above has not yet been Play tested. The place model was saved as Team Create version 216; not published.
+
+## Historical checkpoint — flashlight beam and mission start — 2026-12-08 (superseded by the held Tool update above)
+
+| Item | Files / place content | Status |
+| ---- | -------------------- | ------ |
+| The local first-person flashlight now uses a forward camera SpotLight with `Range = 80`, `Angle = 76`, and `Brightness = 11`; F toggles it and the existing battery still drains. | `Config/FlashlightConfig`, `CameraController`, `FlashlightSystem`, `InputController` | Tested in Play: F toggled on and off; the beam lit the floor and wall ahead in the dark Morgue, and the entrance view did not wash out. |
+| THE WARDEN and other players use the server-created head SpotLight with the same config. | `FlashlightSystem` | Implemented; visibility from a second player has not been tested. |
+| Runtime task-art setup recognizes `FinalLog` as a document, so it no longer errors before the session auto-starts. | `WorldProps/TaskArt`, `SliceDirector` | Tested in Play: phase reached `Playing` and the error log was empty. |
+| Access Control progression opens its three configured story doors; ordinary doors remain passable. | `DoorSystem`, `DoorConfig`, `Workspace.Station09.Doors` | Tested in Play: all three doors unlocked/open with non-collidable panels; zero ordinary doors were closed. |
+
+That checkpoint used a camera light and a head light. The current implementation is the saved hand-held Tool described above.
+
+The Studio place and map edits were saved to Team Create as version 198 after these Play checks.
+
+## Update — zone lighting, monster director, objectives and HUD — 2026-12-07
+
+| Item | Files / place content | Status |
+| ---- | -------------------- | ------ |
+| Zone lighting accepts legacy room-area labels and stable A–H IDs; new generator zones write A–H | `Shared/ZoneLighting`, `MapGenerator/Builder`, `ZoneLightingController` | Implemented; aliases and the A-area profile were checked; full room-transition review remains |
+| Blackout and radio moments request zone-light overrides; AtmosphereController leaves Lighting ownership to ZoneLightingController | `EffectsController`, `AtmosphereController`, `AtmosphereSystem` | Implemented; source and Studio startup checked; each override still needs a visual trigger test |
+| HUD receives per-player story hints for the objective chain; the in-game settings panel has been removed; lighting quality is selected automatically | `ObjectiveService`, `ObjectiveStory`, `TranslationCatalog`, `ZoneLightingController` | HUD hint appeared in Play; the current objective indicator and automatic quality selection still need a fresh runtime pass |
+| All four monster AIs registered with MonsterDirector; a sprint noise produced Listener investigation orders | `MonsterDirector`, `NoiseService`, `CopyAI`, `ListenerAI`, `CrawlerAI`, `WardenAI` | Partially tested in Play; chase/catch and persistent patrol were not verified, and no active monster appeared for the X-ray check |
+| Crawler ambush vent points | Studio map | Blocked for the current map: `TLS_Vent` tag count was 0. The map contains vent-shaped scenery, but none is authored as an ambush point |
+| Local flashlight uses only its forward SpotLight; removed missing FillRange / FillBrightness accesses and the peripheral PointLight | `CameraController`, `FlashlightConfig` | Partially tested in a fresh Play: camera light contained one SpotLight and no PointLight; beam range and aim still need a visual walk-through |
+| Legacy room-area names normalize to A–H; objective and lighting helpers have standalone coverage | `tests/zone_lighting.luau` and related test files | Tested: 9 Luau test files, 4,180 checks passed |
+
+At that earlier checkpoint, the Studio MCP connection dropped during the final Play check. It reconnected on 2026-12-08; the fresh Play verification is recorded below. The `scripts/check.sh` wrapper could not launch because this Windows environment denied its `bash.exe` alias, so its components were run individually: Rojo build/sourcemap, StyLua, Workspace guard, and all 4,180 standalone Luau checks passed. `selene src` could not fetch Roblox's API dump. Repository-wide `luau-lsp analyze` still reports existing project diagnostics; the touched HUD helper introduced no new diagnostic.
 
 ## Update — Access Control door and story route — 2026-12-07
 
 | Item | Files / place content | Status |
 | ---- | -------------------- | ------ |
-| Access Control terminal is accepted only while `UnlockAccessControl` is active; completing it unlocks and animates the red Access Control → Cargo Corridor door | `SliceDirector`, `DoorSystem`, `DoorConfig` | Implemented in source; **Not tested in Play** |
-| Reusing the terminal after its objective is complete reopens the same door if it has been closed | `SliceDirector`, `DoorSystem` | Implemented in source; **Not tested in Play** |
+| Access Control terminal is accepted only while `UnlockAccessControl` is active; completing it unlocks and animates the neutral steel Access Control → Cargo Corridor door | `SliceDirector`, `DoorSystem`, `DoorConfig` | Implemented in source; **Not tested in Play** |
+| Reusing the terminal after its objective is complete leaves the story door open; doors no longer have manual close interactions | `SliceDirector`, `DoorSystem`, `InteractionSystem` | Implemented in source; **Not tested in Play** |
 | Pipe Tunnel → Cargo Corridor starts locked and only unlocks after `EngageTransformerBreaker`, removing the early tunnel bypass | `DoorConfig` | Implemented in source; **Not tested in Play** |
 | Full strict story gating across every room, puzzle, radio event and interaction | `docs/AAA_HORROR_REWORK_ROADMAP.md` | Planned; early milestones are still remembered by the current mission system |
-| Exact wall/desk/shelf placement for every task model | `WorldProps/Placement`, `PropList`, Studio-authored anchors | Planned; prototypes exist, runtime mounting is not complete |
+| Runtime task props use their authored wall anchors or sit on visible four-leg worktables; state text is placed on task displays | `WorldProps`, `WorldProps/Placement`, `PropList`, `TaskArt` | Implemented in source; Studio Play walk-through remains |
 | THE WARDEN starts at a safe authored point after power, patrols between vantage points, chases visible players at the Aware stage, searches after lost sight, and returns to patrol without despawning | `WardenAI`, `WardenConfig` | Implemented in source; **Not tested in Play** |
 | Persistent patrol/chase for THE COPY, THE LISTENER and THE CRAWLER, distinct final models, and full graphics pass | AI systems, Studio art, `AtmosphereConfig` | Planned; current non-Warden AI still uses temporary appearances; review models remain placeholders |
 
-No Studio-owned objects changed in this source-only update. No Play session or test suite was
-run; see the new Stage 0 checks in `TESTING_CHECKLIST.md`.
+The preceding source-only update changed no Studio-owned objects. The map follow-up changed
+only door colors and lock attributes under `Workspace.Station09.Doors`; other Studio map
+objects were left untouched. The initial source pass had not run Play or tests; the later
+validation below records the checks completed after the task-placement and UI fixes.
 
-Rojo-synced code was saved to Team Create as place version 153. The map and its authored
-props were not changed.
+## Update — door access, task placement, cursor and darker lighting — 2026-12-08
+
+| Item | Files / place content | Status |
+| ---- | -------------------- | ------ |
+| Ordinary Station09 doors ignore stale saved `Locked=true`; 11 explicit story gates stay locked until their configured objective. Access Control unlocks and opens the direct Cargo Corridor gate and the checkpoint route. Door panels use one neutral steel color. | `Config/DoorConfig`, `Systems/DoorSystem`, `Systems/SliceDirector`, `MapGenerator/Builder`, `Workspace.Station09.Doors` | Earlier version tested in Play with 14 saved locks; current allowlist changed to 11 and needs a fresh Studio check |
+| Runtime task props use their authored map anchor; wall terminals face into their room. Unanchored props with a support entry get a four-leg worktable instead of a solid floating-looking plinth. | `Systems/WorldProps`, `Systems/WorldProps/Placement`, `Data/PropList` | Implemented and Rojo-synced; startup bound 93 tagged objects; room-by-room placement still needs visual review |
+| Terminal status text and state colors appear on the task display; the objective HUD marks the current task as active and no longer renders a blank image icon. | `WorldProps/TaskArtParts`, `WorldProps/TaskArt`, `WorldProps/StateVisuals`, `HudController`, `SliceDirector`, `SecurityPuzzle` | Objective HUD tested in Play: readable current task, story hint, and next two tasks visible in Lobby; simulated objective index 0 kept the first task visible |
+| Document, radio and archive keypad interfaces release the first-person mouse lock while open, then restore it on close. The in-game Settings panel and floating gear have been removed. | `InputController`, `DocumentController`, `RadioInterfaceController`, `KeypadController` | Implemented; not yet play-tested |
+| A–H local lighting was darkened; bloom and haze were reduced, and the runtime base enables global shadows and prioritizes lighting quality. | `Config/AtmosphereConfig`, `Config/ZoneLightingConfig` | Tested in Play in area A: dark emergency tint, global shadows enabled, quality priority enabled, softness 0.25, HUD readable. Other areas and mobile performance still need review |
+
+No room layout or external asset was added in this pass. The 200-room map is a future design
+target; the current layout has 64 rooms. Grow toward 200 in checksum-safe district batches
+after the upcoming map prompts are reviewed, with loops and shortcuts so one mission does not
+require sprinting through every room.
+
+Earlier Rojo-synced code was saved to Team Create as place version 153. The Studio door edits
+were saved separately as place version 183. The current Rojo-synced scripts were saved to
+Team Create as place version 188 after the Play checks. No room geometry or external asset
+was added. The lighting mood is a tested first pass; the screenshot still shows blockout
+walls and requires the planned art prompts and final environment assets.
 
 ## Update - interaction prompts, room props and entrance lighting
 
@@ -38,6 +123,10 @@ props were not changed.
 | Atmosphere flicker no longer disconnects a not-yet-assigned Heartbeat connection; flicker work is cancelled when leaving an area | AtmosphereController | Implemented; **Partially tested in one Play run** (no Disconnect error observed; full area-transition cycle not checked) |
 | Entrance circuit A remains on and is brighter; area A has a clearer warm profile | Studio place lights, AtmosphereConfig | Implemented; **Partially tested in Play** (entrance was readable at spawn) |
 | Six wall controls face into their rooms; 21 small task models sit on shelves or worktops across 13 rooms; the pharmacy battery and medkit are on the pharmacy shelf | Studio place, TLS_ArtPreview models and existing anchors | Implemented; placement and clearances checked in Edit; Play walk-through remains |
+
+## Runtime follow-up — breaker visibility and interaction — 2026-12-09
+
+The client prompt controller now subscribes before scanning, retries binding to tagged objects that arrive later, and limits descendant tracking to world targets so creating BillboardGuis cannot recursively retrigger itself. In Studio Play, the client found prompts for all 73 tagged interactables; BreakerPanel_2 showed an enabled `Switch breaker` prompt. Pressing E engaged it (`ENGAGED 1/4`) and the handle moved; pressing E again kept the count at 1/4. The prompt's projection was confirmed onscreen in the same Play run. The screenshot tool did not render the 3D world, so this does not verify the panel's full visual appearance. All edits were in Rojo-owned source/config/docs; Play-only runtime state was discarded when Play stopped.
 
 ## Stage 1 — THE_WARDEN visual prototype — 2026-12-06/07
 
@@ -62,30 +151,30 @@ The Studio viewport capture returned a black frame, so the owner still needs to 
 | Project foundation, tooling  | Tested in Studio |
 | Core systems (net, session, players, interaction) | Partially tested in Studio |
 | Map generator, layout v3 (29 rooms) | Tested in Studio by the owner (generation, top view, ceilings, lighting preset) |
-| Map generator, layout v4 (55 rooms, 8 zones) | Implemented; unit tested; **Not tested in Studio** |
+| Map generator, layout v8 (150 rooms, 8 departments) | Source geometry passed 7,786 checks; Studio regeneration and set-piece bounds passed. Visual approval, route playtest, mobile/streaming profile, and repeated monster `NoPath` logs remain open |
 | Playable slice v0.3.0 (everything in the next section) | **Partially tested** — the owner saw the objective panel, document reader, stamina and battery indicators and interactions working in Studio; the rest is unverified |
 | Main menu, lobby, party system, settings | Not implemented |
 | Frequency and security-code puzzles | Not implemented |
-| Door system (working doors, powered and locked doors) | Implemented in 0.5.0; rules unit tested; **Not tested in Studio** |
-| Audio assets                 | Blocked — no verified assets chosen; every cue id is empty |
+| Door system (working doors, powered and locked doors) | Implemented; initial open/locked/collision state tested in Play; player-operated prompts and objective unlock sequence still need testing |
+| Audio assets                 | 48 user-supplied IDs are configured; playback and experience permissions remain unverified |
 
 ## Version 0.5.0 — working doors
 
 | Item | Files | Status |
 | ---- | ----- | ------ |
-| Doors made solid at runtime (the generator's draft panels stay see-through in the place file); the panel slides up into the header and back | `Systems/DoorSystem`, `Config/DoorConfig` | Implemented; **Not tested** |
-| Use prompt "Open / Close" in the middle of the doorway (rides on an Attachment that is tweened against the panel) | `Systems/DoorSystem` | Implemented; **Not tested** |
-| Doors with `RequiresPower`: without power they are forced open by hand (3.2 s, noise radius 60, below the 80 that wakes THE COPY); with power they open normally | `Systems/DoorSystem/Rules`, `Config/DoorConfig` | Rules unit tested (23 checks); behaviour **Not tested** |
-| Locked doors refuse and say so; `DoorSystem.setLocked(id, false)` opens the way. Until the code puzzle exists, `Door_D_Antechamber_D_CommCenter` unlocks when `TraceSignal` is completed. The other three locked doors stay locked | `Config/DoorConfig.UnlockedByObjective` | Implemented; **Not tested** |
+| Doors become solid only while closed; ordinary doors start open, and story gates start closed | `Systems/DoorSystem`, `Config/DoorConfig` | Tested in Play on layout v5: 63 initialized, 49 open, 14 locked/closed, collision matched state |
+| Doors use automatic opening: ordinary routes start passable and configured story gates open when their objective completes; players receive no Open/Close prompt | `Systems/DoorSystem`, `Config/DoorConfig` | Implemented in source; fresh Studio Play check pending |
+| Doors with `RequiresPower`: without power they are forced open by hand (3.2 s, noise radius 60, below the 80 that wakes THE COPY); with power they open normally | `Systems/DoorSystem/Rules`, `Config/DoorConfig` | Rules unit tested (28 checks); manual forced-open behavior still needs Play testing |
+| Locked doors refuse and say so; `DoorSystem.setLocked(id, false)` unlocks them. The configured Access Control objective opens the direct Cargo gate. | `Config/DoorConfig.UnlockedByObjective` | Initial locked state tested; objective-triggered unlock sequence still needs Play testing |
 | A door never closes on a player: refused while someone stands in the doorway, and re-opens if someone steps in while it closes | `Systems/DoorSystem` | Implemented; **Not tested** |
 | THE COPY: closed doors block its sight but not its path planning (PathfindingModifier, PassThrough) | `Systems/DoorSystem` | Implemented; **Not tested** — needs a Studio check that the planner really routes through closed doors |
 | Door noise: open 8, close 14, forced 60 studs, through `NoiseService` | `Config/DoorConfig` | Implemented; **Not tested** |
 
-Known limits: no door sounds yet (cues `DoorOpen`/`DoorClose` are sent, ids are empty);
+Known limits: the configured door sound IDs still need a playback/permission check;
 THE COPY does not open doors itself (it passes through them); a door cannot be locked
 again by the player; doors are not yet reset by a session restart (there is no restart).
-`selene` could not run in the build container (it needs to download the Roblox API dump);
-StyLua, `luau-lsp` strict analysis, the Rojo build and all unit tests passed.
+`selene` could not fetch the Roblox API dump; repository-wide `luau-lsp` analysis has
+existing diagnostics. StyLua, the Rojo build, and the standalone unit tests passed.
 
 ## Version 0.4.0 — bug fixes, first person, escalation
 
@@ -129,7 +218,7 @@ confirmed**; the new logs will show it on the next run.
 | THE COPY escalation: Dormant → Aware → Hunting → Hostile → FinalPursuit, driven by objectives, one step at a time | `Systems/CopyAI/Escalation`, `Config/CopyConfig` | Implemented; **unit tested** (forward only, no skipped stage, per-stage fairness limits); behaviour in play **Not tested** |
 | THE COPY diagnostics and glow | `Systems/CopyAI/init`, `Body` | Implemented; **Not tested** |
 | Environmental disturbances by stage | `Systems/HorrorDirector` | Implemented; **Not tested** |
-| First-person camera with step bob; camera-aligned local flashlight | `Controllers/CameraController`, `Config/CameraConfig` | Implemented; **Not tested** — depends on engine behaviour that could not be checked here |
+| First-person camera with step bob; Tactical Flashlight Tool follows the character's hand | `Controllers/CameraController`, `Systems/FlashlightSystem`, `Config/CameraConfig` | Tool equip and beam axis tested in Studio Play; visual world illumination still needs owner review |
 | Haze, colour grade, template effects disabled, at runtime only | `Systems/AtmosphereSystem`, `Config/AtmosphereConfig` | Implemented; values are a first guess, **Not tested** |
 | Ending: rising-signal sequence before the last line | `Data/Transmissions` | Implemented as subtitles and interference; **no audio** |
 
@@ -149,8 +238,8 @@ confirmed**; the new logs will show it on the next run.
 | # | Milestone | State |
 | - | --------- | ----- |
 | 1 | Full technical audit | Done |
-| 2 | Expanded station | **Done in code**: 55 rooms, 8 zones, original 29 preserved; needs Studio verification |
-| 3 | Visual transformation | **Started**: per-zone wall materials and lamp tones, door signs. Not done: props and decoration, pipes, fog and post-processing, per-zone Lighting, graphics fallback |
+| 2 | Expanded station | **Layout v8 implemented and regenerated in Studio**: 150 rooms across eight departments; main spine widened to 16 studs; visual and route review pending |
+| 3 | Visual transformation | **Started**: per-zone materials, door signs and six themed room-signature prop families. Final authored meshes, fog/post-processing, and Studio visual approval remain |
 | 4 | Core gameplay | Slice plus first-person camera (0.4.0). Not done: working doors |
 | 5 | Puzzles and story | Power puzzle, 8-objective mission, 6 documents. Not done: frequency, archive code and containment puzzles; the remaining lore discoveries |
 | 6 | THE COPY | Six states plus five escalation stages (0.4.0). Not done: stalking state, field of view, new silhouette, animation |
@@ -162,7 +251,7 @@ The new wings are **architecture without gameplay**: they can be walked and are 
 labelled, but nothing in them is interactive yet, and the mission still runs through the
 original rooms.
 
-## Expanded station — layout v4
+## Expanded station — layout v5 (historical checkpoint)
 
 | Item | Status |
 | ---- | ------ |
@@ -192,7 +281,7 @@ the standalone Luau CLI.
 | Objectives: six, strictly ordered, server-owned, replicated by attribute | `Services/ObjectiveService`, `Config/ObjectiveConfig` | Implemented; **Not tested** |
 | Facility lights: circuits and flicker | `Systems/FacilityLights` | Implemented; **Not tested** |
 | Dark underground base lighting, applied at runtime only | `Systems/AtmosphereSystem`, `Config/AtmosphereConfig` | Implemented; **Not tested** |
-| Power Restoration puzzle: three breakers in a per-session order from the memo, main lever, trip on a wrong order | `Systems/PowerSystem`, `Config/PowerConfig` | Implemented; data unit tested; **Not tested** |
+| Power Restoration puzzle: four randomized breaker stations can be engaged in any order; the main lever requires all four | `Systems/PowerSystem`, `Config/PowerConfig` | Implemented in source; unit/static validation pending; Studio interaction check pending |
 | Documents: three, sent by the server on reading; memo text generated per session | `Systems/DocumentSystem`, `Data/Documents` | Implemented; content unit tested; **Not tested** |
 | Radio transmission with subtitles, pauses, light flicker, interference | `Systems/RadioSystem`, `Data/Transmissions` | Implemented; script unit tested; **Not tested** |
 | Scripted corridor sighting | `Systems/HorrorDirector` | Implemented; **Not tested** |
@@ -215,8 +304,8 @@ the standalone Luau CLI.
   interference.
 - **Doors do not work yet.** Door panels are half-transparent and walk-through. The
   red-framed code door is passable.
-- **The flashlight follows the head, not the camera pitch.** Looking up or down in first
-  person does not tilt the beam.
+- **The Tool grip's pitch response still needs a visual pass.** Runtime vectors confirm its
+  forward axis, but the Studio capture did not render the 3D scene.
 - **THE COPY is a placeholder figure that glides** (it is moved directly along the path
   rather than animated).
 - **Before power is restored** the corridors, laboratory and communication center are dark
@@ -236,7 +325,7 @@ the standalone Luau CLI.
 | `default.project.json` (code only)           | **Tested** — synced into the owner's Studio        |
 | Workspace safety guard in `scripts/check.sh` | Implemented; runs on every check                   |
 | `Shared/Loader`, `Logger`, bootstraps        | **Tested** — startup lines seen in Studio Output   |
-| Roblox Studio MCP                            | **Blocked** — not reachable from the cloud development environment |
+| Roblox Studio MCP                            | **Tested** — `THE LAST SIGNAL` connected in Edit and Play on 2026-12-08 |
 
 ## Phase 2 — Core systems
 
@@ -258,19 +347,19 @@ the standalone Luau CLI.
 
 ## Known limitations of the environment
 
-- Development runs in a cloud workspace with no Roblox Studio, so nothing can be executed
-  inside Roblox there. Runtime verification depends on the owner running the checklist.
+- Roblox Studio was unavailable during earlier passes; a connected Studio became available
+  on 2026-12-08 and supports focused Play verification through MCP.
 - `Session` and `Lobby` server modes and reconnecting need a published place.
 - The map lives in the Studio place file, not in this repository.
 
-## HUD localization and lighting update
+## HUD objective and lighting update — 2026-12-08
 
 | Item | Status |
 | ---- | ------ |
-| Slightly brighter zone lighting while retaining the existing flashlight settings | Implemented; **Not tested in Studio** |
-| Objective HUD uses localized objective and hint text, shows the next two steps and mission progress | Implemented; **Not tested in Studio** |
+| Darker zone lighting while retaining the existing flashlight settings; quality shadows are enabled at runtime | Implemented; entrance profile tested in Play |
+| Objective HUD uses readable objective and hint text, shows the next two steps and mission progress | Tested in Play in Lobby; zero-index fallback also tested |
 | Missing localization keys fall back to readable catalog text; locale translators can use the experience localization table | Implemented; **Not tested in Studio** |
-| Slightly brighter underground profiles and thinner global haze; compact HUD scales between 280 and 420 px with higher text contrast | `Config/AtmosphereConfig`, `Controllers/HudController` | Implemented; **not visually checked in Play or on mobile** |
+| Reduced bloom/haze, darker profiles, and higher text contrast | `Config/AtmosphereConfig`, `Config/ZoneLightingConfig`, `Controllers/HudController` | Tested in entrance; other zones/mobile remain untested. Screenshot still shows blockout geometry |
 | Blender model replacement for station props | Not started; waiting for the first model target/export |
 
 ## Version 0.6.0 — archive clearance and freight extraction
@@ -300,3 +389,11 @@ No external model assets or asset IDs were used. The six art previews are assemb
 | Main generator skid and housing collision enabled | Workspace.Station09.Placeholder_MainGenerator.TLS_ArtPreview | Implemented; CanCollide checked on both parts; Play not tested |
 
 Models use built-in Roblox parts and authored colors only. No external meshes, textures, sounds or asset IDs were added. The assemblies are stylized prototypes; final Blender meshes remain a later art pass.
+
+## Retired camera flashlight prototype
+
+| Feature | Files | Status |
+| --- | --- | --- |
+| The earlier local camera viewmodel was removed so the saved Tactical Flashlight Tool is the only model | `Controllers/CameraController`, `Systems/FlashlightSystem`, Studio `StarterPack.Tactical Flashlight` | Superseded; current Tool status and runtime checks are recorded at the top of this file |
+
+The Tool keeps the owner's existing mesh; no additional mesh asset was uploaded.

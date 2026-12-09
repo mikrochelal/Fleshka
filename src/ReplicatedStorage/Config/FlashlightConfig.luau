@@ -13,12 +13,21 @@ return table.freeze({
 	-- Battery charge restored when picking up a battery pack.
 	BatteryPickupAmount = 30,
 
-	-- Milestone A: Stronger beam, useful distance, peripheral lighting
-	Range = 80,
-	Angle = 70,
-	Brightness = 5,
+	-- Eight times the previous beam output; the weak near fill remains restrained.
+	Range = 70,
+	Angle = 45,
+	Brightness = 64,
+	-- Restrained, forward-only fill softens the first few studs of the beam.
+	NearFillRange = 10,
+	NearFillAngle = 78,
+	NearFillBrightness = 0.35,
+	-- A very small status LED lives on the existing casing detail part.
+	StatusLedRange = 3,
+	StatusLedBrightness = 0.12,
+	-- Procedural hand-grip motion; no external animation asset or geometry change.
+	DrawDuration = 0.22,
+	StowDuration = 0.18,
+	GripDrop = 0.12,
+	GripTiltDegrees = 18,
 	Color = Color3.fromRGB(226, 232, 236),
-	-- Soft glow around the player holding the light (peripheral fill).
-	FillRange = 15,
-	FillBrightness = 0.6,
 })

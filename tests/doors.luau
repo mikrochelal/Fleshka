@@ -2,6 +2,7 @@
 -- Unit tests for the door rules: `luau tests/doors.luau`
 
 local Rules = require("../src/ServerScriptService/Systems/DoorSystem/Rules")
+local PassagePlacement = require("../src/ServerStorage/DevTools/MapGenerator/PassagePlacement")
 
 local failures = 0
 local total = 0
@@ -14,80 +15,31 @@ local function check(name: string, condition: boolean)
 	end
 end
 
-local function state(overrides: { [string]: any }?): Rules.State
-	local base: any = {
-		isOpen = false,
-		busy = false,
-		locked = false,
-		requiresPower = false,
-		powerOn = false,
-		obstructed = false,
-	}
-	for key, value in overrides or {} do
-		base[key] = value
-	end
-	return base :: Rules.State
+local function close(a: number, b: number): boolean
+	return math.abs(a - b) < 0.001
 end
 
--- An ordinary closed door opens normally, with or without power.
-local plain = Rules.decide(state())
-check("plain door opens", plain.allowed and plain.action == "Open")
-check("plain door is not manual", plain.mode == "Normal")
-check("plain door ignores power", Rules.decide(state({ powerOn = true })).mode == "Normal")
+local ordinaryInitial = Rules.initialState(false, true)
+check("ordinary door starts unlocked", not ordinaryInitial.locked)
+check("ordinary door starts physically open", ordinaryInitial.isOpen)
+local storyInitial = Rules.initialState(true, true)
+check("story gate starts locked", storyInitial.locked)
+check("story gate starts physically closed", not storyInitial.isOpen)
 
--- A powered door: by hand without power, normally with it. Never refused for lack of power.
-local forced = Rules.decide(state({ requiresPower = true, powerOn = false }))
-check("unpowered powered door still opens", forced.allowed and forced.action == "Open")
-check("unpowered powered door is forced by hand", forced.mode == "Manual")
-local powered = Rules.decide(state({ requiresPower = true, powerOn = true }))
-check("powered door opens normally", powered.allowed and powered.mode == "Normal")
+-- Status lights use panel-local coordinates and follow the panel's actual width axis.
+local xWide = { x = 10, y = 4, z = 30, sx = 4, sy = 7.4, sz = 0.4 }
+local leftX = PassagePlacement.statusLightPosition(xWide, -1)
+local rightX = PassagePlacement.statusLightPosition(xWide, 1)
+check("X-wide panel left light follows width", close(leftX.x, 8.2) and close(leftX.z, 30))
+check("X-wide panel right light follows width", close(rightX.x, 11.8) and close(rightX.z, 30))
+check("X-wide panel lights sit on the header", close(leftX.y, 7.95) and close(rightX.y, 7.95))
 
--- A locked door refuses, whatever the power.
-local locked = Rules.decide(state({ locked = true }))
-check("locked door refuses", not locked.allowed and locked.reason == "locked")
-check("locked door does nothing", locked.action == "None")
-check(
-	"locked powered door refuses with power",
-	not Rules.decide(state({ locked = true, requiresPower = true, powerOn = true })).allowed
-)
-
--- Closing.
-local closing = Rules.decide(state({ isOpen = true }))
-check("open door closes", closing.allowed and closing.action == "Close")
-check("closing is never manual", closing.mode == "Normal")
-check(
-	"open powered door closes without power",
-	Rules.decide(state({ isOpen = true, requiresPower = true })).action == "Close"
-)
-check(
-	"open locked door can still close",
-	Rules.decide(state({ isOpen = true, locked = true })).allowed
-)
-local blocked = Rules.decide(state({ isOpen = true, obstructed = true }))
-check("door does not close on a player", not blocked.allowed and blocked.reason == "blocked")
-check(
-	"an obstruction does not stop a door opening",
-	Rules.decide(state({ obstructed = true })).allowed
-)
-
--- A moving door ignores further use.
-local busy = Rules.decide(state({ busy = true }))
-check("moving door refuses", not busy.allowed and busy.reason == "busy")
-check("moving open door refuses", not Rules.decide(state({ busy = true, isOpen = true })).allowed)
-
--- Prompt wording.
-local action, object = Rules.promptText(state())
-check("closed door says Open", action == "Open" and object == "Door")
-action = Rules.promptText(state({ isOpen = true }))
-check("open door says Close", action == "Close")
-action, object = Rules.promptText(state({ locked = true }))
-check("locked door says Locked", action == "Locked" and object == "Security door")
-action, object = Rules.promptText(state({ requiresPower = true }))
-check("unpowered door says Force open", action == "Force open" and object == "Door (no power)")
-action = Rules.promptText(state({ requiresPower = true, powerOn = true }))
-check("powered door says Open", action == "Open")
-action = Rules.promptText(state({ locked = true, requiresPower = true }))
-check("locked wins over power wording", action == "Locked")
+local zWide = { x = -6, y = -2, z = 12, sx = 0.4, sy = 7.4, sz = 5 }
+local leftZ = PassagePlacement.statusLightPosition(zWide, -1)
+local rightZ = PassagePlacement.statusLightPosition(zWide, 1)
+check("Z-wide panel left light follows width", close(leftZ.x, -6) and close(leftZ.z, 9.7))
+check("Z-wide panel right light follows width", close(rightZ.x, -6) and close(rightZ.z, 14.3))
+check("Z-wide panel lights use local height", close(leftZ.y, 1.95) and close(rightZ.y, 1.95))
 
 print(`doors: {total - failures}/{total} checks passed`)
 if failures > 0 then

@@ -32,6 +32,8 @@ local Senses = require(script.Senses)
 local AudioService = require(script.Parent.AudioService)
 local AnimationController = require(script.Parent.AnimationController)
 local LocalizationManager = require(ReplicatedStorage.Shared.LocalizationManager)
+local MonsterDirector = require(script.Parent.MonsterDirector)
+local MonsterDebug = require(script.Parent.MonsterDebug)
 
 local THINK_INTERVAL = 0.1
 local REPATH_INTERVAL = 0.6
@@ -83,6 +85,9 @@ local settings: WardenConfig.StageSettings = WardenConfig.Stages.Dormant
 
 local running = true
 local pendingNoise: Vector3? = nil
+local lastNoise: Vector3? = nil
+local lastDirectorReason: string? = nil
+local lastSightingReport = 0
 local target: Player? = nil
 local lastKnown: Vector3? = nil
 local searchQueue: { Vector3 } = {}
@@ -103,7 +108,7 @@ local FOOTSTEP_INTERVAL_WALK = 0.7
 local FOOTSTEP_INTERVAL_RUN = 0.4
 
 local function eye(): Vector3
-	return nav.position + Vector3.new(0, Body.EYE_HEIGHT, 0)
+	return nav.position + Vector3.new(0, Body.eyeHeight(model), 0)
 end
 
 local function roomAt(position: Vector3): string
@@ -279,11 +284,12 @@ local function catch(player: Player)
 	NetService.fire("Effect", player, "Blackout", 3)
 	AudioService.onCaught(player)
 	notifyAll("warning.warden_player_taken", "warning", { player = player.DisplayName })
-	task.delay(0.8, function()
-		if player.Parent == Players then
-			SpawnSystem.placeInRoom(player, WardenConfig.CaughtReturnRoom)
-		end
-	end)
+	local character = player.Character
+	local humanoid = character and character:FindFirstChildOfClass("Humanoid")
+	if humanoid and humanoid.Health > 0 then
+		humanoid.Health = 0
+		log:info(`{player.Name} was killed by THE WARDEN`)
+	end
 end
 
 local function onEnter(state: Brain.State, previous: Brain.State, seen: Senses.Seen?)
@@ -367,6 +373,10 @@ local function think(dt: number)
 	end
 	if seen then
 		lastKnown = seen.root.Position
+		if os.clock() - lastSightingReport >= 1 then
+			lastSightingReport = os.clock()
+			MonsterDirector.reportSighting("Warden", seen.player, seen.root.Position)
+		end
 		Navigator.face(nav, seen.root.Position)
 		AnimationController.setLookTarget(model, seen.root.Position)
 		if brain.state == "Pursuing" and seen.player ~= target then
@@ -381,6 +391,7 @@ local function think(dt: number)
 	local sawIntruder = noise ~= nil and brain.state ~= "Pursuing"
 	if sawIntruder and noise then
 		lastKnown = noise
+		lastNoise = noise
 	end
 
 	-- Catching: the target has to stay within reach and in view for a moment.
@@ -456,6 +467,16 @@ local function think(dt: number)
 	end
 
 	updateDread()
+	MonsterDebug.publish(model, {
+		name = "Warden",
+		state = brain.state,
+		stage = Escalation.stage(escalation),
+		target = scriptedDestination or lastKnown,
+		lastKnown = lastKnown,
+		lastNoise = lastNoise,
+		order = MonsterDirector.lastOrderFor("Warden"),
+		why = lastDirectorReason or `state={brain.state}`,
+	})
 end
 
 local function move(dt: number)
@@ -579,6 +600,31 @@ end
 function WardenAI.Start(_self: any)
 	log:info(`Body art source: {model:GetAttribute("ArtSource") or "CodeFallback"}`)
 	ReplicatedStorage:SetAttribute(GameState.COPY_STAGE_ATTRIBUTE, Escalation.stage(escalation))
+	MonsterDirector.register("Warden", {
+		getPosition = function(): Vector3?
+			return if model.Parent then nav.position else nil
+		end,
+		isBusy = function(): boolean
+			return brain.state == "Pursuing" or closeTime > 0
+		end,
+		order = function(kind: string, directedTarget: Vector3, reason: string)
+			if kind ~= "Investigate" or brain.state == "Pursuing" then
+				return
+			end
+			pendingNoise = directedTarget
+			lastDirectorReason = reason
+		end,
+	})
+	local function beginPatrol(phase: GameState.Phase)
+		if phase == GameState.Phase.Playing then
+			log:info("Mission started: Warden patrol is active from the opening objective")
+			WardenAI.setStage("Aware")
+		end
+	end
+	SessionService.phaseChanged:Connect(beginPatrol)
+	if SessionService.isPlaying() then
+		beginPatrol(GameState.Phase.Playing)
+	end
 
 	NoiseService.heard:Connect(function(position: Vector3, radius: number)
 		local audible = if brain.state == "Dormant"
@@ -586,6 +632,7 @@ function WardenAI.Start(_self: any)
 			else (position - nav.position).Magnitude <= radius
 		if audible then
 			pendingNoise = position
+			lastNoise = position
 		end
 	end)
 

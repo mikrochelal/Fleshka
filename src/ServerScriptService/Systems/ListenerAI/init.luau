@@ -32,10 +32,13 @@ local Senses = require(script.Senses)
 local AudioService = require(script.Parent.AudioService)
 local AnimationController = require(script.Parent.AnimationController)
 local LocalizationManager = require(ReplicatedStorage.Shared.LocalizationManager)
+local MonsterDirector = require(script.Parent.MonsterDirector)
+local MonsterDebug = require(script.Parent.MonsterDebug)
 
 local THINK_INTERVAL = 0.1
 local REPATH_INTERVAL = 0.6
 local SEARCH_RADIUS = 70
+local HEARD_REPORT_INTERVAL = 1
 local FAILURE_LOG_INTERVAL = 15
 local DREAD_ATTRIBUTE = GameState.PlayerAttribute.Dread
 
@@ -61,17 +64,7 @@ end
 
 local brain = Brain.new(ListenerConfig)
 local model: Model = Body.build()
--- Listener is ~5.8 studs tall (EYE_HEIGHT = 5.8), ~1.4 wide at torso
--- Agent height must be >= actual height to avoid ceiling penetration
--- Agent radius must cover the widest point
-local LISTENER_AGENT = {
-	AgentRadius = 1,
-	AgentHeight = 6,
-	AgentCanJump = false,
-	WaypointSpacing = 6,
-}
-local LISTENER_SENSOR_HEIGHT = 5.8
-local nav = Navigator.new(Vector3.zero, LISTENER_AGENT, LISTENER_SENSOR_HEIGHT)
+local nav = Navigator.new(Vector3.zero)
 local escalation = Escalation.new()
 local settings: ListenerConfig.StageSettings = ListenerConfig.Stages.Dormant
 
@@ -80,6 +73,9 @@ local lastEncounter = os.clock()
 local lastFailureLog = 0
 
 local pendingSound: Vector3? = nil
+local lastNoise: Vector3? = nil
+local lastDirectorReason: string? = nil
+local lastHeardReport = 0
 local appearPoint: Vector3? = nil
 local target: Player? = nil
 local lastKnown: Vector3? = nil
@@ -94,7 +90,7 @@ local FOOTSTEP_INTERVAL_WALK = 0.6
 local FOOTSTEP_INTERVAL_RUN = 0.35
 
 local function ear(): Vector3
-	return nav.position + Vector3.new(0, Body.EYE_HEIGHT, 0)
+	return nav.position + Vector3.new(0, Body.eyeHeight(model), 0)
 end
 
 local function roomAt(position: Vector3): string
@@ -106,7 +102,7 @@ local function place()
 end
 
 local function appearAt(point: Vector3)
-	nav = Navigator.new(point, LISTENER_AGENT, LISTENER_SENSOR_HEIGHT)
+	nav = Navigator.new(point)
 	Body.setTransparency(model, 0)
 	place()
 	model.Parent = WorldService.runtimeFolder()
@@ -182,11 +178,12 @@ local function catch(player: Player)
 	NetService.fire("Effect", player, "Blackout", 3)
 	AudioService.onCaught(player)
 	notifyAll("warning.listener_player_taken", "warning", { player = player.DisplayName })
-	task.delay(0.8, function()
-		if player.Parent == Players then
-			SpawnSystem.placeInRoom(player, ListenerConfig.CaughtReturnRoom)
-		end
-	end)
+	local character = player.Character
+	local humanoid = character and character:FindFirstChildOfClass("Humanoid")
+	if humanoid and humanoid.Health > 0 then
+		humanoid.Health = 0
+		log:info(`{player.Name} was killed by THE LISTENER`)
+	end
 end
 
 local function onEnter(state: Brain.State, previous: Brain.State, heard: Senses.Heard?)
@@ -280,6 +277,10 @@ local function think(dt: number)
 	end
 	if heard then
 		lastKnown = heard.position
+		if os.clock() - lastHeardReport >= HEARD_REPORT_INTERVAL then
+			lastHeardReport = os.clock()
+			MonsterDirector.reportHeard(heard.position, heard.level)
+		end
 		Navigator.face(nav, heard.position)
 		AnimationController.setLookTarget(model, heard.position)
 		if brain.state == "Pursuing" and heard.player ~= target then
@@ -287,7 +288,6 @@ local function think(dt: number)
 			closeTime = 0
 		end
 	end
-
 	local nearest = math.huge
 	local nearestPosition: Vector3? = nil
 	for _, entry in living do
@@ -304,6 +304,7 @@ local function think(dt: number)
 	local heardSound = noise ~= nil and brain.state ~= "Pursuing"
 	if heardSound and noise then
 		lastKnown = noise
+		lastNoise = noise
 	end
 
 	-- Coming out needs a fair place to appear.
@@ -372,6 +373,16 @@ local function think(dt: number)
 	end
 
 	updateDread()
+	MonsterDebug.publish(model, {
+		name = "Listener",
+		state = brain.state,
+		stage = Escalation.stage(escalation),
+		target = lastKnown,
+		lastKnown = lastKnown,
+		lastNoise = lastNoise,
+		order = MonsterDirector.lastOrderFor("Listener"),
+		why = lastDirectorReason or `state={brain.state}`,
+	})
 end
 
 local function move(dt: number)
@@ -465,6 +476,21 @@ end
 
 function ListenerAI.Start(_self: any)
 	ReplicatedStorage:SetAttribute(GameState.COPY_STAGE_ATTRIBUTE, Escalation.stage(escalation))
+	MonsterDirector.register("Listener", {
+		getPosition = function(): Vector3?
+			return if model.Parent then nav.position else nil
+		end,
+		isBusy = function(): boolean
+			return brain.state == "Pursuing" or closeTime > 0
+		end,
+		order = function(kind: string, directedTarget: Vector3, reason: string)
+			if kind ~= "Investigate" or brain.state == "Pursuing" then
+				return
+			end
+			lastDirectorReason = reason
+			pendingSound = directedTarget
+		end,
+	})
 
 	NoiseService.heard:Connect(function(position: Vector3, radius: number)
 		local audible = if brain.state == "Dormant"
@@ -472,6 +498,8 @@ function ListenerAI.Start(_self: any)
 			else (position - nav.position).Magnitude <= radius
 		if audible then
 			pendingSound = position
+			lastNoise = position
+			MonsterDirector.reportHeard(position, math.clamp(radius / 100, 0, 1))
 		end
 	end)
 

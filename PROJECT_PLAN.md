@@ -6,12 +6,34 @@ Actual status is tracked in `PROGRESS.md`.
 
 ## Current large rework — December 2026
 
-The older phase table below is a historical version 0.3.0 baseline. The active sequence is
-now [the horror rework roadmap](docs/AAA_HORROR_REWORK_ROADMAP.md): fix the Access Control
-door and freight route, enforce objective-by-objective progression, mount task models to
-their intended surfaces, convert monster appearances into persistent patrol and pursuit,
-finish distinct creature models, then run the station graphics pass. Current implementation
-and verification status are in `PROGRESS.md` and `TESTING_CHECKLIST.md`.
+The older phase table below is a historical version 0.3.0 baseline. Recent work fixes door
+access, task-prop placement, task feedback, cursor control and expands the station to 150
+rooms. Current implementation and verification status are in `PROGRESS.md` and
+`TESTING_CHECKLIST.md`.
+
+### Map expansion status and next pass
+
+Layout v8 defines 150 rooms inside the eight existing color-coded departments. It retains
+the original room identities and authored connections, redistributes 86 appended rooms by
+department, and connects the station through 166 passages. The separate 15-by-6 grid is
+removed. The main spine is widened from 12 to 16 studs, with its eight attached rooms trimmed
+at their shared edge. New room-signature props distinguish clinical, residential, industrial,
+research, ruined and signal spaces; long corridors stay clear. Studio regeneration confirms
+150 rooms, 86 room plates and 79 set-piece models. Bounds checks pass, but the viewport
+capture is black, so visual approval, route playtesting and desktop/mobile profiling remain
+open before considering a larger room count. This remains a procedural blockout, not finished
+mesh art or new mission content.
+`Workspace.StreamingEnabled` is a Studio-only setting and must be enabled and checked there,
+not from Luau. A 150-room layout does not by itself prove streaming improves performance;
+measure loaded instances and client frame time first.
+
+The December 7 integration pass added A–H zone lighting with automatic graphics-tier
+selection, objective story hints, and a shared monster clue director. The in-game Settings
+panel has since been removed. These systems now need a focused Studio verification pass:
+inspect lighting transitions, confirm the flashlight beam in a room, observe a monster
+pursue and catch, and add authored `TLS_Vent` points before testing the Crawler's ambush.
+Luau unit tests pass; Selene and repository-wide LSP analysis remain blocked/failing as
+recorded in `PROGRESS.md`.
 
 ## Where the project is (version 0.3.0)
 
@@ -28,13 +50,12 @@ across them, so the game can be played and judged early:
 | 7 Story | Title card, slice ending | Intro cinematic, full final sequence, credits |
 | 8 Polish | — | Everything |
 
-**Layout v4** expanded the station to 55 rooms in eight zones (see
+**Layout v8** expands the station to 150 rooms in eight departments (see
 `docs/ROOM_DIRECTORY.md`). The current production order is the nine-milestone list in
 `PROGRESS.md`; the recommended next steps are:
 
-1. Verify layout v4 and the slice in Studio; fix what the first run shows.
-2. Door system: doors that open, powered doors, the code door — the new wings are gated by
-   doors that are still walk-through.
+1. Review the regenerated v8 room dressing in a working Studio viewport, play-test routes and verify streaming behavior; fix issues from the walk-through.
+2. Verify powered doors, story gates, and the archive code door across objective stages.
 3. Extend the mission through the new wings (power puzzle in zone G, archive code in F,
    containment access in H, escape by the freight elevator) with the lore discoveries.
 4. Environment dressing per zone, then THE COPY upgrade and the scripted scares.

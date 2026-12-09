@@ -12,6 +12,7 @@ local Net = require(Shared:WaitForChild("Net"))
 local Theme = require(script.Parent.Parent:WaitForChild("UI"):WaitForChild("Theme"))
 local Logger = require(Shared:WaitForChild("Logger"))
 local LocalizationManager = require(Shared:WaitForChild("LocalizationManager"))
+local InputController = require(script.Parent:WaitForChild("InputController"))
 
 local CLOSE_ACTION = "TLS_CloseRadio"
 local TUNE_ACTION = "TLS_TuneRadio"
@@ -45,6 +46,7 @@ local currentRadioId = ""
 local dialRotation = 0
 local tuneConnection: RBXScriptConnection?
 local meterConnection: RBXScriptConnection?
+local transitionId = 0
 
 -- Frequency range (MHz)
 local MIN_FREQ = 88.0
@@ -195,6 +197,8 @@ local function close()
 	if not isOpen then
 		return
 	end
+	transitionId += 1
+	local closingId = transitionId
 	isOpen = false
 
 	ContextActionService:UnbindAction(CLOSE_ACTION)
@@ -207,9 +211,13 @@ local function close()
 	Theme.tween(dim, 0.15, { BackgroundTransparency = 1 })
 	Theme.tween(panel, 0.2, { Position = UDim2.fromScale(0.5, 0.6) })
 	task.delay(0.25, function()
+		if transitionId ~= closingId then
+			return
+		end
 		if screen then
 			screen.Enabled = false
 		end
+		InputController.setCursorUnlocked("Radio", false)
 	end)
 end
 
@@ -552,6 +560,7 @@ local function open(radioId: string)
 	if isOpen then
 		return
 	end
+	transitionId += 1
 	isOpen = true
 	currentRadioId = radioId
 	currentFrequency = MIN_FREQ + math.random() * (MAX_FREQ - MIN_FREQ)
@@ -563,6 +572,7 @@ local function open(radioId: string)
 	end
 
 	screen.Enabled = true
+	InputController.setCursorUnlocked("Radio", true)
 	dim.BackgroundTransparency = 1
 	panel.Position = UDim2.fromScale(0.5, 0.6)
 	Theme.tween(dim, 0.2, { BackgroundTransparency = 0.4 })

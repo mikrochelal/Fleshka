@@ -7,12 +7,15 @@
 local Layout = require("../src/ServerStorage/DevTools/MapGenerator/Layout")
 local Plan = require("../src/ServerStorage/DevTools/MapGenerator/Plan")
 local PropList = require("../src/ServerScriptService/Data/PropList")
+local ObjectivePropIds = require("../src/ServerScriptService/Data/ObjectivePropIds")
 local Placement = require("../src/ServerScriptService/Systems/WorldProps/Placement")
 local Documents = require("../src/ServerScriptService/Data/Documents")
 local Transmissions = require("../src/ServerScriptService/Data/Transmissions")
 local ObjectiveConfig = require("../src/ReplicatedStorage/Config/ObjectiveConfig")
 local PowerConfig = require("../src/ReplicatedStorage/Config/PowerConfig")
 local CopyConfig = require("../src/ReplicatedStorage/Config/CopyConfig")
+local MissionGateConfig = require("../src/ReplicatedStorage/Config/MissionGateConfig")
+local TranslationCatalog = require("../src/ReplicatedStorage/Config/TranslationCatalog")
 
 local EPSILON = 1e-6
 local WALL = Layout.wallThickness
@@ -30,6 +33,24 @@ local function check(name: string, condition: boolean)
 		failures += 1
 		print(`FAIL: {name}`)
 	end
+end
+
+local propIds: { [string]: boolean } = {}
+for _, prop in PropList do
+	propIds[prop.id] = true
+end
+for objectiveId, propId in ObjectivePropIds do
+	check(`objective {objectiveId} has a matching runtime prop {propId}`, propIds[propId] == true)
+end
+
+local function translateForTest(key: string, params: { [string]: any }?): string
+	local text = TranslationCatalog[key] or key
+	if params then
+		for name, value in params do
+			text = string.gsub(text, "{" .. name .. "}", tostring(value))
+		end
+	end
+	return text
 end
 
 local function overlaps(a: any, b: any): boolean
@@ -172,7 +193,7 @@ check("battery packs exist", (kinds.Battery or 0) >= 2)
 
 -- Documents.
 for _, def in PropList :: { any } do
-	if def.kind == "Document" then
+	if MissionGateConfig.ReadableKinds[def.kind] == true then
 		local document = Documents[def.id]
 		check(`document {def.id} is written`, document ~= nil)
 		if document then
@@ -182,21 +203,27 @@ for _, def in PropList :: { any } do
 			)
 			local body = document.body
 			local text = if type(body) == "function"
-				then body({ breakerSteps = { "FIRST STEP", "SECOND STEP", "THIRD STEP" } })
-				else body
+				then body({
+					breakerLocations = { "PANEL ALPHA", "PANEL BRAVO", "PANEL CHARLIE" },
+					archiveCode = "TEST-CODE",
+					player = {} :: any,
+					translate = translateForTest,
+				})
+				else TranslationCatalog[body] or body
 			check(`document {def.id} has text`, #text > 80)
-			if type(body) == "function" then
-				local first = string.find(text, "FIRST STEP", 1, true)
-				local third = string.find(text, "THIRD STEP", 1, true)
+			if def.id == "StartupMemo" and type(body) == "function" then
+				local first = string.find(text, "PANEL ALPHA", 1, true)
+				local third = string.find(text, "PANEL CHARLIE", 1, true)
 				check(
-					`document {def.id} lists the steps in order`,
+					`document {def.id} lists locations without a required order`,
 					first ~= nil and third ~= nil and first < third
 				)
 			end
 		end
 	end
 end
-local lore = Documents.IncidentLog.body
+local loreKey = Documents.IncidentLog.body
+local lore = if type(loreKey) == "string" then TranslationCatalog[loreKey] or loreKey else ""
 check(
 	"the incident log carries the final transmission",
 	type(lore) == "string" and string.find(lore, "IT KNOWS WE ARE LISTENING", 1, true) ~= nil
@@ -211,7 +238,7 @@ local function spoken(steps: { any }): string
 			type(step.hold) == "number" and step.hold > 0
 		)
 		if step.text then
-			table.insert(lines, step.text)
+			table.insert(lines, TranslationCatalog[step.text] or step.text)
 		end
 	end
 	return table.concat(lines, " | ")
@@ -244,9 +271,6 @@ check(
 -- Objectives.
 local expected = {
 	"EnterStation",
-	"ReadIncidentLog",
-	"ReadStartupMemo",
-	"FindAdminRecords",
 	"UnlockAccessControl",
 	"FindPowerControls",
 	"RestorePower",
@@ -263,7 +287,6 @@ local expected = {
 	"CheckColdStorage",
 	"CheckObservation",
 	"AccessContainment",
-	"CheckOperatorOffice",
 	"ReadRadioControl",
 	"ReachCommCenter",
 	"CheckServerRoom",
@@ -299,7 +322,10 @@ local expected = {
 	"AccessResearchLab",
 	"Escape",
 }
-check("forty-seven objectives", #ObjectiveConfig.List == #expected)
+check(
+	"all 51 objectives are listed in order",
+	#ObjectiveConfig.List == #expected and #expected == 51
+)
 for index, id in expected do
 	local objective = ObjectiveConfig.List[index]
 	check(
@@ -323,6 +349,8 @@ local documentIds = {
 	"PrisonerLog_ContainmentCells",
 	"FinalLog_ResearchLab",
 	"BackupTape_ServerBackup",
+	"ArchiveCodeNote",
+	"OperatorLog",
 }
 for _, docId in documentIds do
 	check(
@@ -337,13 +365,18 @@ for _, prop in Layout.props do
 	if prop.tag == "TLS_BreakerPanel" then
 		panelCount += 1
 		check(`breaker {prop.panelId} has a name`, PowerConfig.BreakerNames[prop.panelId] ~= nil)
-		check(
-			`breaker {prop.panelId} has a location`,
-			PowerConfig.BreakerLocations[prop.panelId] ~= nil
-		)
 	end
 end
-check("the puzzle has at least three breakers", panelCount >= 3)
+check("the authored map defines all four breaker IDs", panelCount == 4)
+check("the runtime has enough candidate stations for four breakers", #PowerConfig.BreakerSites >= 4)
+for _, site in PowerConfig.BreakerSites do
+	check(`breaker station {site.room} exists`, rooms[site.room] ~= nil)
+	check(`breaker station {site.room} has a readable location`, site.location ~= "")
+	check(
+		`breaker stations avoid the separate Transformer Room task control`,
+		site.room ~= "G_TransformerRoom"
+	)
+end
 local circuits: { [string]: boolean } = { Emergency = true }
 for _, area in Layout.areas do
 	circuits[area.id] = true

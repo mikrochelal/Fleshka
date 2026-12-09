@@ -154,27 +154,33 @@ The labels live in their own folder, `Workspace.TLS_DevOverlay`, never inside `S
 and the game removes that folder whenever it runs, so they cannot appear in play.
 `listRooms()` prints the same information to the Output window.
 
-## What is generated (layout v4)
+## What is generated (layout v8)
 
-**55 rooms in eight zones** — the original 29 rooms, unchanged, plus 26 new ones. The full
-list with sizes, purposes and connections is in [ROOM_DIRECTORY.md](ROOM_DIRECTORY.md).
+**150 rooms in eight color-coded departments** — the original room identities and authored
+connections remain; the 64-room station is extended by 86 rooms distributed among the
+existing A–H departments. Layout v8 widens the main spine and adjusts its eight attached bay
+footprints. The residential, medical, research, industrial, damaged and
+signal themes now form connected wings inside those departments instead of a separate grid.
+The complete list of room sizes, purposes and connections is in
+[ROOM_DIRECTORY.md](ROOM_DIRECTORY.md). All rooms are connected by 166 passages (63 doors
+and 103 open archways), and the layout test confirms every room is reachable from the spawn.
 
 | Zone | Folder | Rooms | Character |
 | ---- | ------ | ----- | --------- |
-| A Entrance | `A_Entrance` | 7 | Concrete, stable cold light |
-| B Corridors | `B_Corridors` | 13 | Concrete, muted cyan-white light |
-| C Laboratory | `C_Laboratory` | 8 | Lighter concrete, clinical light |
-| D Comm Center | `D_CommCenter` | 6 | Dark, low blue-grey light |
-| E Medical | `E_Medical` | 6 | Pale green-grey walls, weak cold light, red in quarantine |
-| F Archives | `F_Archives` | 5 | Old brick, low warm-grey light |
-| G Power | `G_Power` | 5 | Bare metal, warm electrical light |
-| H Containment | `H_Containment` | 5 | Corroded plating, minimal light, red in the deepest rooms |
+| A Entrance | `A_Entrance` | 22 | Security, staff housing, sleeping and dining spaces |
+| B Corridors | `B_Corridors` | 15 | Main and branch corridors, relay and cable service rooms |
+| C Laboratory | `C_Laboratory` | 21 | Experimental labs, cryogenics, containment and signal research |
+| D Comm Center | `D_CommCenter` | 6 | Radio operations and communications rooms |
+| E Medical | `E_Medical` | 27 | Treatment, imaging, quarantine and isolation |
+| F Archives | `F_Archives` | 9 | Records, specimen archives and restricted documents |
+| G Power | `G_Power` | 9 | Generator, electrical and heat-transfer systems |
+| H Containment | `H_Containment` | 41 | Freight, industrial service, damaged sectors and signal core |
 
-The station is one connected structure 60 studs below the default Baseplate. An east-west
-spine corridor ends in a junction hall; wings run north (laboratory, archives), east
-(medical), and south (communication center). The power wing lies south of the spine and
-leads west through a pipe tunnel to the freight and containment wing, which connects back to
-the lobby through a restricted gate. All space between rooms is solid rock.
+The station is one connected structure 60 studs below the default Baseplate. The main spine
+is 16 studs wide; its eight adjacent rooms were each shortened by two studs at their shared
+edge so the outer room boundaries stay in place. New straight branches and wider transfer
+rooms extend the medical, residential, laboratory, power, cargo and containment departments.
+The former 15-by-6 open room grid has been removed. All space between rooms is solid rock.
 
 Above every doorway, on both sides, the wall carries the name of the room beyond it.
 
@@ -186,13 +192,15 @@ Workspace.Station09            (attributes: TLS_Generated, TLS_GeneratorVersion,
                                NorthCorridor, SouthCorridor, ServiceTunnel
   C_Laboratory/                Airlock, MainLab, SignalChamber, Archive, Observation, ColdStorage
   D_CommCenter/                OperatorOffice, Antechamber, CommCenter, ServerRoom, RadioMast, ...
-  E_Medical/ F_Archives/ G_Power/ H_Containment/   (see ROOM_DIRECTORY.md)
+  E_Medical/ F_Archives/ G_Power/ H_Containment/   (all 150 rooms are in A-H)
     <Room>/
       Floor, Ceiling           (Ceiling: tag TLS_Overhead)
       Walls/                   Wall_<side>_<n>, Lintel_<side>_<n> (Lintels carry a Sign SurfaceGui)
       Lights/                  Light_<n>  (PointLight inside; tag TLS_Light, attribute Circuit)
       Zone                     invisible room volume (tag TLS_Zone, attributes Area, ZoneId)
       Props/                   Placeholder_* boxes and BreakerPanel_* (tag TLS_BreakerPanel)
+      RoomSetPieces/            Room-specific themed assemblies where a large prop fits;
+                                corridor plates and identifying attributes remain on every new room
   Doors/                       Door_<RoomA>_<RoomB> models: Frame/ (Jamb_1, Jamb_2, Header,
                                Threshold) + Panel (tag TLS_Door; attributes DoorId,
                                RequiresPower, Locked, RoomA, RoomB)
@@ -204,15 +212,35 @@ Workspace.Station09            (attributes: TLS_Generated, TLS_GeneratorVersion,
   Markers/                     Spawn_Start (TLS_Spawn), CopyVantage_* (TLS_CopyVantage)
 ```
 
-Proportions: main corridors are 12 studs wide and 12 high, the service tunnel 8 wide and
+Proportions: `B_MainCorridor` is 16 studs wide and 12 high; other main corridors are 12 wide,
+the service tunnel is 8 wide and
 10 high, ordinary rooms 12 high, the lobby and junction 14, the main lab and communication
 center 16. Doorways are 4–8 studs wide with 7.4 studs of headroom.
+
+Expansion content and limits:
+
+- The 86 appended rooms have varied footprints and ceiling heights, and use six procedural
+  themes: industrial, residential, medical, research, ruined and signal. Room-signature props
+  distinguish equipment such as washers, imaging tables, relay racks, treatment beds,
+  process tanks, antennas and damaged supports. Long corridors and narrow passages remain
+  clear. The current Studio map has 79 set-piece models (409 anchored BaseParts); bounds
+  checks found no pieces outside room footprints or beyond floors/ceilings. Builder logic is
+  split between shared `RoomSignatureParts` and small themed `RoomSignature*` modules. No
+  external model or texture IDs are used.
+- The generated room dressing is a strong blockout pass, not hand-authored AAA environment
+  art. It does not yet add room-specific puzzles, hidden routes, story documents, monster
+  encounters or bespoke set dressing for the original 64 rooms.
+- The v7 layout creates 175 dim room PointLights; `tests/map.luau` checks the total stays below
+  180. Visual lighting and mobile performance still need a Studio review.
+- The new district links are open archways. Existing story-gated doors in the original
+  mission remain governed by the gameplay systems; the expansion itself has no new mission
+  locks or objectives yet.
 
 Draft conventions:
 
 - Door panels are half-transparent and can be walked through until the door system exists.
-- Frame colour shows the kind of passage: dark = ordinary, cyan = needs power (bulkheads and
-  the shortcut), red = the security-code door.
+- Passage frames use neutral steel. Small indicators show access state; department identity
+  comes from room/zone styling rather than red or blue door frames.
 - Muted-cyan boxes are stand-ins for puzzle objects; grey boxes for furniture.
 - The service tunnel and the airlock use red emergency lamps; every other room uses the same
   dim cold lamp.
@@ -238,9 +266,10 @@ an edge. Then:
 
 1. Run `scripts/check.sh` — `tests/map.luau` verifies that no two solid parts overlap, every
    passage is clear, and a character-sized flood fill from the spawn point reaches every
-   room, marker and doorway. It also pins the original 29 rooms and 30 connections:
-   add new rooms and connections only after them, and give every room an entry in
-   `purposes`.
+   room, marker and doorway. It pins the approved core footprint and connections, including
+   the owner-requested v8 spine width. Append future rooms and connections after the current
+   plan unless the owner explicitly requests another core-geometry change, and give every
+   room an entry in `purposes`.
 2. Increase `version` in `Layout.luau`.
 3. Run `regenerate()` in Studio.
 

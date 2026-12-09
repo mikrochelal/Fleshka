@@ -3,6 +3,7 @@
 -- parts, no external assets. Anchored, no collision/queries/touch.
 
 local Body = {}
+local MonsterModels = require(script.Parent.Parent.MonsterModels)
 
 Body.EYE_HEIGHT = 5.8
 
@@ -20,6 +21,16 @@ local PARTS: { { any } } = {
 	{ "Head", Vector3.new(1.2, 1.4, 1.1), Vector3.new(0, 5.8, 0) },
 	{ "EarLeft", Vector3.new(0.8, 1.6, 0.15), Vector3.new(-1.3, 6.2, 0.2) },
 	{ "EarRight", Vector3.new(0.8, 1.6, 0.15), Vector3.new(1.3, 6.2, 0.2) },
+	{ "InnerEarLeft", Vector3.new(0.42, 0.94, 0.08), Vector3.new(-1.3, 6.23, 0.09) },
+	{ "InnerEarRight", Vector3.new(0.42, 0.94, 0.08), Vector3.new(1.3, 6.23, 0.09) },
+	{ "LongNeck", Vector3.new(0.46, 1.22, 0.42), Vector3.new(0, 5.02, 0.05) },
+	{ "JawPlate", Vector3.new(0.78, 0.34, 0.12), Vector3.new(0, 5.42, -0.5) },
+	{ "ListeningPortLeft", Vector3.new(0.15, 0.15, 0.08), Vector3.new(-0.2, 5.9, -0.57) },
+	{ "ListeningPortRight", Vector3.new(0.15, 0.15, 0.08), Vector3.new(0.2, 5.9, -0.57) },
+	{ "RibBandUpper", Vector3.new(1.48, 0.12, 0.7), Vector3.new(0, 4.65, 0) },
+	{ "RibBandLower", Vector3.new(1.3, 0.1, 0.66), Vector3.new(0, 4.0, 0) },
+	{ "ShoulderReceiverLeft", Vector3.new(0.46, 0.46, 0.46), Vector3.new(-1.08, 4.72, 0) },
+	{ "ShoulderReceiverRight", Vector3.new(0.46, 0.46, 0.46), Vector3.new(1.08, 4.72, 0) },
 }
 
 local function newPart(name: string, size: Vector3, offset: Vector3, parent: Instance): Part
@@ -41,10 +52,18 @@ end
 
 -- Returns an unparented model whose pivot is at the figure's feet, facing -Z.
 function Body.build(): Model
+	local custom = MonsterModels.clone("Listener")
+	if custom then
+		custom.Name = "TheListener"
+		custom:SetAttribute("MonsterType", "Listener")
+		return custom
+	end
+
 	local model = Instance.new("Model")
 	model.Name = "TheListener"
 	model:SetAttribute("Placeholder", true)
 	model:SetAttribute("MonsterType", "Listener")
+	model:SetAttribute("EyeHeight", Body.EYE_HEIGHT)
 
 	local root = newPart(ROOT_NAME, Vector3.new(1, 1, 1), Vector3.new(0, 0.5, 0), model)
 	root.Transparency = 1
@@ -53,7 +72,18 @@ function Body.build(): Model
 	model.PrimaryPart = root
 
 	for _, definition in PARTS do
-		newPart(definition[1], definition[2], definition[3], model)
+		local part = newPart(definition[1], definition[2], definition[3], model)
+		if definition[1]:match("InnerEar") or definition[1]:match("ListeningPort") then
+			part.Color = Color3.fromRGB(105, 190, 218)
+			part.Material = Enum.Material.Neon
+		elseif definition[1]:match("Receiver") then
+			part.Shape = Enum.PartType.Ball
+			part.Color = Color3.fromRGB(51, 77, 89)
+			part.Material = Enum.Material.Metal
+		elseif definition[1]:match("RibBand") or definition[1] == "JawPlate" then
+			part.Color = Color3.fromRGB(34, 39, 45)
+			part.Material = Enum.Material.Metal
+		end
 	end
 
 	-- Faint blue-white glow at chest height - reacts to sound.
@@ -66,6 +96,11 @@ function Body.build(): Model
 	glow.Parent = model:FindFirstChild("Torso")
 
 	return model
+end
+
+function Body.eyeHeight(model: Model): number
+	local height = model:GetAttribute("EyeHeight")
+	return if type(height) == "number" and height > 0 then height else Body.EYE_HEIGHT
 end
 
 -- 0 = solid, 1 = invisible.

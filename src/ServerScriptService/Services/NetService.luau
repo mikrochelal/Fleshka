@@ -16,6 +16,7 @@ local NetService = {}
 local remotes: { [string]: RemoteEvent } = {}
 local limiters: { [string]: RateLimiter.RateLimiter } = {}
 local handled: { [string]: boolean } = {}
+local initialized = false
 
 local function argsMatch(definition: Net.Definition, args: { n: number, [number]: any }): boolean
 	if args.n ~= #definition.args then
@@ -42,6 +43,9 @@ local function ensureRemote(folder: Instance, name: string): RemoteEvent
 end
 
 function NetService.Init(_self: any)
+	if initialized then
+		return
+	end
 	local folder = ReplicatedStorage:FindFirstChild(Net.FOLDER_NAME)
 	if not folder then
 		folder = Instance.new("Folder")
@@ -62,12 +66,20 @@ function NetService.Init(_self: any)
 			limiter:forget(player)
 		end
 	end)
+	initialized = true
+end
+
+local function ensureInitialized()
+	if not initialized then
+		NetService.Init(NetService)
+	end
 end
 
 -- Registers the one handler for a client event. Call from a module's Start().
 -- The handler only runs for calls that passed rate limiting and argument type checks;
 -- game-rule validation (phase, distance, ownership) is the handler's job.
 function NetService.on(name: string, handler: (player: Player, ...any) -> ())
+	ensureInitialized()
 	local definition = Net.ClientEvents[name]
 	local remote = remotes[name]
 	assert(definition and remote, `Unknown client event "{name}"`)
@@ -90,6 +102,7 @@ function NetService.on(name: string, handler: (player: Player, ...any) -> ())
 end
 
 local function serverRemote(name: string): RemoteEvent
+	ensureInitialized()
 	assert(table.find(Net.ServerEvents, name), `Unknown server event "{name}"`)
 	return remotes[name]
 end

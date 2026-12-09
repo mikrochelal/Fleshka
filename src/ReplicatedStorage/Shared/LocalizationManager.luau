@@ -227,7 +227,8 @@ function LocalizationManager.translateForLocale(
 	locale: Locale
 ): string
 	params = params or {}
-	local translator = TranslationLoader.getTranslator(locale) or TranslationLoader.loadLocale(locale).translator
+	local translator = TranslationLoader.getTranslator(locale)
+		or TranslationLoader.loadLocale(locale).translator
 
 	if translator then
 		local success, result = pcall(function()

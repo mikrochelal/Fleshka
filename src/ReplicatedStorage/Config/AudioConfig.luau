@@ -1,7 +1,7 @@
 --!strict
--- Every sound in the game is named here. Placeholder asset IDs are used for development
--- so the audio pipeline works end-to-end. Replace with verified asset IDs before release
--- and record each in ASSET_MANIFEST.md.
+-- Every sound in the game is named here. The owner supplied the current IDs from uploaded
+-- audio assets; they remain provisional until Studio permission and playback checks pass.
+-- Record each ID in ASSET_MANIFEST.md. Never restore rejected placeholder IDs.
 --
 -- Format: "rbxassetid://<number>" for Roblox assets. Use "" (empty string) for cues that
 -- have no asset assigned yet — they will be skipped silently without breaking gameplay.
@@ -11,70 +11,69 @@
 
 export type Cue = { id: string, volume: number, looped: boolean?, rollOff: number? }
 
--- Asset IDs verified via scripts/verify_audio_assets.luau.
--- All Creator Store placeholders were INVALID (wrong type/permission). Set to "" until
--- the project owner supplies verified audio assets. See ASSET_MANIFEST.md for status.
+-- IDs supplied from the owner's uploaded audio pack. The earlier Creator Store placeholder
+-- set failed verification; these newer IDs still need a fresh Studio verification pass.
 local PLACEHOLDER = {
 	-- Shared/UI
-	Click = "rbxassetid://88954888472237", -- NEEDS ASSET: UI click/button press
-	Pickup = "rbxassetid://133728832256491", -- NEEDS ASSET: Item pickup
-	Alert = "rbxassetid://131323311985064", -- NEEDS ASSET: General alert/warning
-	RadioStatic = "rbxassetid://113890431381662", -- NEEDS ASSET: Radio static/noise
-	Hum = "rbxassetid://122383848326541", -- NEEDS ASSET: Ambient hum
-	Metal = "rbxassetid://79948163901186", -- NEEDS ASSET: Metal impact/scrape
+	Click = "rbxassetid://88954888472237", -- Owner-uploaded ID; unverified.
+	Pickup = "rbxassetid://133728832256491", -- Owner-uploaded ID; unverified.
+	Alert = "rbxassetid://131323311985064", -- Owner-uploaded ID; unverified.
+	RadioStatic = "rbxassetid://113890431381662", -- Owner-uploaded ID; unverified.
+	Hum = "rbxassetid://122383848326541", -- Owner-uploaded ID; unverified.
+	Metal = "rbxassetid://79948163901186", -- Owner-uploaded ID; unverified.
 	Door = "", -- NEEDS ASSET: Door open/close
-	PowerUp = "rbxassetid://118850674658267", -- NEEDS ASSET: Power up/machinery
-	Heartbeat = "rbxassetid://83355026329386", -- NEEDS ASSET: Heartbeat/thump
+	PowerUp = "rbxassetid://118850674658267", -- Owner-uploaded ID; unverified.
+	Heartbeat = "rbxassetid://83355026329386", -- Owner-uploaded ID; unverified.
 
 	-- THE_COPY specific
-	CopyFootstepWalk = "rbxassetid://133776864202971", -- NEEDS ASSET: Walking footsteps
-	CopyFootstepRun = "rbxassetid://126061790840382", -- NEEDS ASSET: Running footsteps
-	CopyBreathing = "rbxassetid://101064782873067", -- NEEDS ASSET: Subtle breathing
-	CopyDisappear = "rbxassetid://116508568057329", -- NEEDS ASSET: Disappearance sound
+	CopyFootstepWalk = "rbxassetid://133776864202971", -- Owner-uploaded ID; unverified.
+	CopyFootstepRun = "rbxassetid://126061790840382", -- Owner-uploaded ID; unverified.
+	CopyBreathing = "rbxassetid://101064782873067", -- Owner-uploaded ID; unverified.
+	CopyDisappear = "rbxassetid://116508568057329", -- Owner-uploaded ID; unverified.
 
 	-- THE_LISTENER specific
-	ListenerIdle = "rbxassetid://1270303894854888", -- NEEDS ASSET: Listening ambient
-	ListenerHeadTurn = "rbxassetid://96505788935739", -- NEEDS ASSET: Head/ear movement
-	ListenerAlert = "rbxassetid://131647189502997", -- NEEDS ASSET: Sound detection alert
-	ListenerFootstep = "rbxassetid://135734658202070", -- NEEDS ASSET: Movement sound
-	ListenerDisappear = "rbxassetid://138911412405533", -- NEEDS ASSET: Disappearance sound
+	ListenerIdle = "rbxassetid://1270303894854888", -- Owner-uploaded ID; unverified.
+	ListenerHeadTurn = "rbxassetid://96505788935739", -- Owner-uploaded ID; unverified.
+	ListenerAlert = "rbxassetid://131647189502997", -- Owner-uploaded ID; unverified.
+	ListenerFootstep = "rbxassetid://135734658202070", -- Owner-uploaded ID; unverified.
+	ListenerDisappear = "rbxassetid://138911412405533", -- Owner-uploaded ID; unverified.
 
 	-- THE_CRAWLER specific
-	CrawlerCrawl = "rbxassetid://84554809988664", -- NEEDS ASSET: Crawling movement
-	CrawlerFastCrawl = "rbxassetid://106280498726950", -- NEEDS ASSET: Fast crawling
-	CrawlerScrape = "rbxassetid://139573822600946", -- NEEDS ASSET: Scraping against surfaces
-	CrawlerAmbush = "rbxassetid://136120543033469", -- NEEDS ASSET: Ambush preparation
-	CrawlerEmerge = "rbxassetid://104005509670229", -- NEEDS ASSET: Sudden emergence
-	CrawlerDisappear = "rbxassetid://126537548567936", -- NEEDS ASSET: Disappearance sound
+	CrawlerCrawl = "rbxassetid://84554809988664", -- Owner-uploaded ID; unverified.
+	CrawlerFastCrawl = "rbxassetid://106280498726950", -- Owner-uploaded ID; unverified.
+	CrawlerScrape = "rbxassetid://139573822600946", -- Owner-uploaded ID; unverified.
+	CrawlerAmbush = "rbxassetid://136120543033469", -- Owner-uploaded ID; unverified.
+	CrawlerEmerge = "rbxassetid://104005509670229", -- Owner-uploaded ID; unverified.
+	CrawlerDisappear = "rbxassetid://126537548567936", -- Owner-uploaded ID; unverified.
 
 	-- THE_WARDEN specific
-	WardenFootstepHeavy = "rbxassetid://84632108804613", -- NEEDS ASSET: Heavy footsteps
-	WardenPatrol = "rbxassetid://100342407594367", -- NEEDS ASSET: Patrol movement
-	WardenAlert = "rbxassetid://125395812988091", -- NEEDS ASSET: Territorial warning
-	WardenArmorClank = "rbxassetid://97697091859262", -- NEEDS ASSET: Armor movement
-	WardenDisappear = "rbxassetid://134868118948723", -- NEEDS ASSET: Disappearance sound
+	WardenFootstepHeavy = "rbxassetid://84632108804613", -- Owner-uploaded ID; unverified.
+	WardenPatrol = "rbxassetid://100342407594367", -- Owner-uploaded ID; unverified.
+	WardenAlert = "rbxassetid://125395812988091", -- Owner-uploaded ID; unverified.
+	WardenArmorClank = "rbxassetid://97697091859262", -- Owner-uploaded ID; unverified.
+	WardenDisappear = "rbxassetid://134868118948723", -- Owner-uploaded ID; unverified.
 
 	-- Environment
-	Ventilation = "rbxassetid://71110982779627", -- NEEDS ASSET: Ventilation ambience
-	ElectricalHum = "rbxassetid://130936655214476", -- NEEDS ASSET: Electrical hum
-	Machinery = "rbxassetid://131339897239847", -- NEEDS ASSET: Machinery startup
-	RadioVoice = "rbxassetid://88907844622474", -- NEEDS ASSET: Radio transmission
-	LightFlicker = "rbxassetid://128744619044414", -- NEEDS ASSET: Light flickering
-	DistantMetal = "rbxassetid://132447222219039", -- NEEDS ASSET: Distant metal impact
-	PowerOn = "rbxassetid://83187810467036", -- NEEDS ASSET: Power restoration
-	PowerOff = "rbxassetid://77055840526150", -- NEEDS ASSET: Power failure
-	BreakerEngage = "rbxassetid://137083442588466", -- NEEDS ASSET: Breaker engage
-	BreakerTrip = "rbxassetid://102238102451332", -- NEEDS ASSET: Breaker trip
-	DoorOpen = "rbxassetid://135641712646165", -- NEEDS ASSET: Door open
-	DoorClose = "rbxassetid://103712209515654", -- NEEDS ASSET: Door close
-	FlashlightClick = "rbxassetid://113750279389889", -- NEEDS ASSET: Flashlight toggle
-	BatteryPickup = "rbxassetid://126387757514096", -- NEEDS ASSET: Battery pickup
-	Interact = "rbxassetid://79422382819952", -- NEEDS ASSET: Generic interaction
-	DocumentOpen = "rbxassetid://88395600940822", -- NEEDS ASSET: Document open
-	CopyPresence = "rbxassetid://113314940115947", -- NEEDS ASSET: Copy presence
-	CopyAlert = "rbxassetid://75932592509250", -- NEEDS ASSET: Copy alert
-	Caught = "rbxassetid://114831182647084", -- NEEDS ASSET: Player caught
-	FinalSignal = "rbxassetid://85107325365748", -- NEEDS ASSET: Ending signal
+	Ventilation = "rbxassetid://71110982779627", -- Owner-uploaded ID; unverified.
+	ElectricalHum = "rbxassetid://130936655214476", -- Owner-uploaded ID; unverified.
+	Machinery = "rbxassetid://131339897239847", -- Owner-uploaded ID; unverified.
+	RadioVoice = "rbxassetid://88907844622474", -- Owner-uploaded ID; unverified.
+	LightFlicker = "rbxassetid://128744619044414", -- Owner-uploaded ID; unverified.
+	DistantMetal = "rbxassetid://132447222219039", -- Owner-uploaded ID; unverified.
+	PowerOn = "rbxassetid://83187810467036", -- Owner-uploaded ID; unverified.
+	PowerOff = "rbxassetid://77055840526150", -- Owner-uploaded ID; unverified.
+	BreakerEngage = "rbxassetid://137083442588466", -- Owner-uploaded ID; unverified.
+	BreakerTrip = "rbxassetid://102238102451332", -- Owner-uploaded ID; unverified.
+	DoorOpen = "rbxassetid://135641712646165", -- Owner-uploaded ID; unverified.
+	DoorClose = "rbxassetid://103712209515654", -- Owner-uploaded ID; unverified.
+	FlashlightClick = "rbxassetid://113750279389889", -- Owner-uploaded ID; unverified.
+	BatteryPickup = "rbxassetid://126387757514096", -- Owner-uploaded ID; unverified.
+	Interact = "rbxassetid://79422382819952", -- Owner-uploaded ID; unverified.
+	DocumentOpen = "rbxassetid://88395600940822", -- Owner-uploaded ID; unverified.
+	CopyPresence = "rbxassetid://113314940115947", -- Owner-uploaded ID; unverified.
+	CopyAlert = "rbxassetid://75932592509250", -- Owner-uploaded ID; unverified.
+	Caught = "rbxassetid://114831182647084", -- Owner-uploaded ID; unverified.
+	FinalSignal = "rbxassetid://85107325365748", -- Owner-uploaded ID; unverified.
 }
 
 return table.freeze({
@@ -91,7 +90,9 @@ return table.freeze({
 		-- UI/Interaction
 		Interact = { id = PLACEHOLDER.Interact, volume = 0.5 },
 		DocumentOpen = { id = PLACEHOLDER.DocumentOpen, volume = 0.5 },
-		FlashlightClick = { id = PLACEHOLDER.FlashlightClick, volume = 0.4 },
+		FlashlightDraw = { id = PLACEHOLDER.Pickup, volume = 0.28 },
+		FlashlightStow = { id = PLACEHOLDER.Interact, volume = 0.2 },
+		FlashlightClick = { id = PLACEHOLDER.FlashlightClick, volume = 0.22 },
 		BatteryPickup = { id = PLACEHOLDER.BatteryPickup, volume = 0.5 },
 
 		-- Breaker/Power

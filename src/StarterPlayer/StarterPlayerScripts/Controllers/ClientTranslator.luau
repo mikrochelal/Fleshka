@@ -59,7 +59,6 @@ function ClientTranslator.preloadCommonKeys()
 		"notify.power_restored",
 		"notify.power_failed",
 		"notify.breaker_engaged",
-		"notify.breaker_failed",
 		"notify.objective_complete",
 		"notify.objective_updated",
 		-- Interactions
@@ -92,8 +91,6 @@ function ClientTranslator.preloadCommonKeys()
 		-- Doors
 		"door.locked",
 		"door.power_required",
-		"door.open",
-		"door.close",
 	}
 
 	for _, key in commonKeys do

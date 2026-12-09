@@ -11,6 +11,7 @@ local Config = ReplicatedStorage:WaitForChild("Config")
 local GameConfig = require(Config:WaitForChild("GameConfig"))
 local GameState = require(Shared:WaitForChild("GameState"))
 local Net = require(Shared:WaitForChild("Net"))
+local ZoneLightingController = require(script.Parent:WaitForChild("ZoneLightingController"))
 local Theme = require(script.Parent.Parent:WaitForChild("UI"):WaitForChild("Theme"))
 local SessionController = require(script.Parent:WaitForChild("SessionController"))
 
@@ -217,9 +218,25 @@ function EffectsController.Start(_self: any)
 		if name == "Interference" then
 			interferenceUntil = math.max(interferenceUntil, os.clock() + duration)
 		elseif name == "Blackout" then
+			ZoneLightingController.pushOverride("Blackout", duration)
 			blackout(duration)
+		elseif name == "SignalSurge" then
+			local surgeDuration = if type(seconds) == "number"
+				then math.clamp(seconds, 0, 120)
+				else 2
+			ZoneLightingController.pushOverride("SignalSurge", surgeDuration)
 		end
 	end)
+
+	local powerAttribute = GameState.POWER_ATTRIBUTE
+	ReplicatedStorage:GetAttributeChangedSignal(powerAttribute):Connect(function()
+		if ReplicatedStorage:GetAttribute(powerAttribute) == true then
+			ZoneLightingController.clearOverride()
+		end
+	end)
+	if ReplicatedStorage:GetAttribute(powerAttribute) == true then
+		ZoneLightingController.clearOverride()
+	end
 
 	SessionController.phaseChanged:Connect(onPhase)
 	onPhase(SessionController.getPhase())

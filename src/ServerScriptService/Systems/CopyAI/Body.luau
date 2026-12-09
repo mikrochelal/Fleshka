@@ -5,6 +5,7 @@
 -- player, a raycast or an interaction.
 
 local Body = {}
+local MonsterModels = require(script.Parent.Parent.MonsterModels)
 
 -- Height of the eyes above the feet, for sight checks.
 Body.EYE_HEIGHT = 6.4
@@ -21,6 +22,17 @@ local PARTS: { { any } } = {
 	{ "ArmLeft", Vector3.new(0.45, 3.6, 0.45), Vector3.new(-1.15, 3.9, 0) },
 	{ "ArmRight", Vector3.new(0.45, 3.6, 0.45), Vector3.new(1.15, 3.9, 0) },
 	{ "Head", Vector3.new(1, 1.3, 1), Vector3.new(0, 6.4, 0) },
+	{ "BrokenShoulderLeft", Vector3.new(0.92, 0.48, 0.9), Vector3.new(-0.88, 5.38, 0.02) },
+	{ "BrokenShoulderRight", Vector3.new(0.58, 0.68, 0.84), Vector3.new(0.9, 5.32, 0) },
+	{ "ChestShell", Vector3.new(1.15, 1.48, 0.12), Vector3.new(0, 4.5, -0.44) },
+	{ "FacePlate", Vector3.new(0.76, 0.54, 0.1), Vector3.new(0, 6.42, -0.54) },
+	{ "EyeLeft", Vector3.new(0.1, 0.07, 0.04), Vector3.new(-0.19, 6.47, -0.61) },
+	{ "EyeRight", Vector3.new(0.1, 0.07, 0.04), Vector3.new(0.19, 6.47, -0.61) },
+	{ "RibLeft", Vector3.new(0.4, 0.08, 0.12), Vector3.new(-0.28, 4.02, -0.48) },
+	{ "RibRight", Vector3.new(0.4, 0.08, 0.12), Vector3.new(0.28, 4.02, -0.48) },
+	{ "SignalScar", Vector3.new(0.07, 0.48, 0.04), Vector3.new(0.04, 4.55, -0.55) },
+	{ "FingerLeft", Vector3.new(0.13, 0.72, 0.15), Vector3.new(-1.28, 1.85, -0.08) },
+	{ "FingerRight", Vector3.new(0.13, 0.72, 0.15), Vector3.new(1.28, 1.85, -0.08) },
 }
 
 local function newPart(name: string, size: Vector3, offset: Vector3, parent: Instance): Part
@@ -42,9 +54,18 @@ end
 
 -- Returns an unparented model whose pivot is at the figure's feet, facing -Z.
 function Body.build(): Model
+	local custom = MonsterModels.clone("Copy")
+	if custom then
+		custom.Name = "TheCopy"
+		custom:SetAttribute("MonsterType", "Copy")
+		return custom
+	end
+
 	local model = Instance.new("Model")
 	model.Name = "TheCopy"
 	model:SetAttribute("Placeholder", true)
+	model:SetAttribute("MonsterType", "Copy")
+	model:SetAttribute("EyeHeight", Body.EYE_HEIGHT)
 
 	local root = newPart(ROOT_NAME, Vector3.new(1, 1, 1), Vector3.new(0, 0.5, 0), model)
 	root.Transparency = 1
@@ -53,7 +74,19 @@ function Body.build(): Model
 	model.PrimaryPart = root
 
 	for _, definition in PARTS do
-		newPart(definition[1], definition[2], definition[3], model)
+		local part = newPart(definition[1], definition[2], definition[3], model)
+		if definition[1] == "EyeLeft" or definition[1] == "EyeRight" then
+			part.Color = Color3.fromRGB(105, 174, 186)
+			part.Material = Enum.Material.Neon
+		elseif definition[1] == "SignalScar" then
+			part.Color = Color3.fromRGB(38, 84, 92)
+			part.Material = Enum.Material.Neon
+		elseif definition[1]:match("Shoulder") or definition[1] == "ChestShell" then
+			part.Color = Color3.fromRGB(22, 27, 31)
+			part.Material = Enum.Material.Metal
+		elseif definition[1] == "RibLeft" or definition[1] == "RibRight" then
+			part.Color = Color3.fromRGB(61, 66, 68)
+		end
 	end
 
 	-- An almost black figure is invisible in an unlit room. A faint cold glow at chest
@@ -66,6 +99,11 @@ function Body.build(): Model
 	glow.Shadows = false
 	glow.Parent = model:FindFirstChild("Torso")
 	return model
+end
+
+function Body.eyeHeight(model: Model): number
+	local height = model:GetAttribute("EyeHeight")
+	return if type(height) == "number" and height > 0 then height else Body.EYE_HEIGHT
 end
 
 -- 0 = solid, 1 = invisible.

@@ -13,13 +13,22 @@ type ArtRig = {
 
 local artRigs: { [BasePart]: ArtRig } = {}
 
+local function findArt(anchor: BasePart): Instance?
+	local art = anchor:FindFirstChild("TLS_ArtPreview")
+	if art then
+		return art
+	end
+	local parent = anchor.Parent
+	return if parent then parent:FindFirstChild("TLS_ArtPreview") else nil
+end
+
 local function getArtRig(anchor: BasePart, isMainLever: boolean): ArtRig?
 	local cached = artRigs[anchor]
 	if cached then
 		return cached
 	end
 
-	local art = anchor:FindFirstChild("TLS_ArtPreview")
+	local art = findArt(anchor)
 	if not art then
 		return nil
 	end
@@ -33,7 +42,9 @@ local function getArtRig(anchor: BasePart, isMainLever: boolean): ArtRig?
 		return nil
 	end
 
-	local pieceNames = if isMainLever then { "LeverArm", "LeverGrip" } else { "SwitchHandle", "Grip", "SelectorGrip" }
+	local pieceNames = if isMainLever
+		then { "LeverArm", "LeverGrip" }
+		else { "SwitchHandle", "Grip", "SelectorGrip" }
 	local pieces: { BasePart } = {}
 	local rest: { [BasePart]: CFrame } = {}
 	for _, name in pieceNames do
@@ -82,7 +93,7 @@ function PowerArtController.setHandle(anchor: BasePart?, isMainLever: boolean, p
 end
 
 function PowerArtController.setIndicators(anchor: BasePart, color: Color3, state: string)
-	local art = anchor:FindFirstChild("TLS_ArtPreview")
+	local art = findArt(anchor)
 	if not art then
 		return
 	end
@@ -100,7 +111,9 @@ function PowerArtController.setIndicators(anchor: BasePart, color: Color3, state
 				local pointLight = child:FindFirstChildOfClass("PointLight")
 				if pointLight then
 					pointLight.Color = color
-					pointLight.Enabled = state ~= "Off"
+					-- A dim center LED remains on while the breaker is unpowered so the
+					-- physical control can still be found in emergency lighting.
+					pointLight.Enabled = state ~= "Off" or child.Name == "FuseLight_2"
 				end
 			end
 		end
@@ -108,4 +121,3 @@ function PowerArtController.setIndicators(anchor: BasePart, color: Color3, state
 end
 
 return PowerArtController
-

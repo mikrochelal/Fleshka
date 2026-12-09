@@ -28,6 +28,11 @@ local catalog: TranslationCatalog = {
 	["ui.settings.audio"] = "Audio",
 	["ui.settings.video"] = "Video",
 	["ui.settings.controls"] = "Controls",
+	["ui.settings.graphics_quality"] = "Graphics quality",
+	["ui.settings.quality.auto"] = "Automatic",
+	["ui.settings.quality.low"] = "Low",
+	["ui.settings.quality.medium"] = "Medium",
+	["ui.settings.quality.high"] = "High",
 
 	-- ============================================================
 	-- HUD: CORE ELEMENTS
@@ -53,9 +58,8 @@ local catalog: TranslationCatalog = {
 	-- ============================================================
 	-- Power system
 	["notify.power_restored"] = "Facility power restored.",
-	["notify.power_failed"] = "Power restoration failed. Check breaker order.",
+	["notify.power_failed"] = "Restore facility power before using the relay.",
 	["notify.breaker_engaged"] = "Breaker {breakerName} engaged.",
-	["notify.breaker_failed"] = "Breaker {breakerName} tripped. Wrong order.",
 	["notify.main_lever_pulled"] = "Main lever engaged. Power restored.",
 	["notify.main_lever_failed"] = "Main lever failed. All breakers must be engaged first.",
 	["notify.relay_engaged"] = "Communications relay engaged.",
@@ -159,8 +163,6 @@ local catalog: TranslationCatalog = {
 	["interact.deactivate"] = "Deactivate",
 
 	-- Doors
-	["interact.door.open"] = "Open Door",
-	["interact.door.close"] = "Close Door",
 	["interact.door.unlock"] = "Unlock",
 	["interact.door.locked"] = "Locked",
 	["interact.door.power_required"] = "Power Required",
@@ -170,7 +172,6 @@ local catalog: TranslationCatalog = {
 	-- Breakers
 	["interact.breaker.engage"] = "Engage Breaker",
 	["interact.breaker.disengage"] = "Disengage Breaker",
-	["interact.breaker.order"] = "Order: {order}",
 
 	-- Main lever
 	["interact.lever.pull"] = "Pull Main Lever",
@@ -256,18 +257,12 @@ local catalog: TranslationCatalog = {
 	-- Each objective has .text and .hint keys
 	["objective.enter_station.text"] = "Investigate the elevator and enter STATION-09.",
 	["objective.enter_station.hint"] = "F switches your flashlight. Hold Shift to run.",
-	["objective.read_incident_log.text"] = "Read the incident log in the lobby.",
-	["objective.read_incident_log.hint"] = "The log is on a stand in the lobby.",
-	["objective.read_startup_memo.text"] = "Read the maintenance memo in the security booth.",
-	["objective.read_startup_memo.hint"] = "The memo lists the breaker start-up order. You'll need this to restore power.",
-	["objective.find_admin_records.text"] = "Check the admin office for personnel records.",
-	["objective.find_admin_records.hint"] = "The admin office is north of the lobby.",
 	["objective.unlock_access_control.text"] = "Unlock the access control gate to the freight wing.",
 	["objective.unlock_access_control.hint"] = "The access terminal is in the Access Control room, north of the lobby.",
 	["objective.find_power_controls.text"] = "Find the emergency power controls.",
 	["objective.find_power_controls.hint"] = "The Power Room is on the south side of the main corridor.",
 	["objective.restore_power.text"] = "Restore the facility power.",
-	["objective.restore_power.hint"] = "Engage the four breakers in the order on the maintenance memo, then throw the main lever.",
+	["objective.restore_power.hint"] = "Engage all four breakers in any order, then throw the main lever.",
 	["objective.check_storage_102.text"] = "Search Storage 102 for supplies.",
 	["objective.check_storage_102.hint"] = "Storage 102 is on the north side of the main corridor.",
 	["objective.read_records_104.text"] = "Review the research records.",
@@ -294,8 +289,6 @@ local catalog: TranslationCatalog = {
 	["objective.check_observation.hint"] = "The Observation Room overlooks the Main Lab.",
 	["objective.access_containment.text"] = "Access the containment room behind the signal chamber.",
 	["objective.access_containment.hint"] = "Requires power and the keypad code from Observation.",
-	["objective.check_operator_office.text"] = "Check the operator's office for radio logs.",
-	["objective.check_operator_office.hint"] = "The Operator Office is south of the South Corridor.",
 	["objective.read_radio_control.text"] = "Calibrate the radio frequency in Radio Control.",
 	["objective.read_radio_control.hint"] = "Radio Control is west of the Comm Center antechamber.",
 	["objective.reach_comm_center.text"] = "Reach the communication center.",
@@ -400,8 +393,6 @@ local catalog: TranslationCatalog = {
 	-- ============================================================
 	-- DOORS (WorldProps/Doors.luau)
 	-- ============================================================
-	["door.open"] = "Open",
-	["door.close"] = "Close",
 	["door.locked"] = "Locked",
 	["door.power_required"] = "Power Required",
 	["door.keycard_required"] = "Keycard Required",
@@ -411,22 +402,18 @@ local catalog: TranslationCatalog = {
 	-- ============================================================
 	-- POWER SYSTEM (PowerSystem.luau)
 	-- ============================================================
-	["power.breaker_order_title"] = "BREAKER START-UP ORDER",
-	["power.breaker_step"] = "{index}. {breakerName}",
 	["power.main_lever"] = "MAIN LEVER",
 	["power.engage_breakers_first"] = "Engage all breakers first.",
-	["power.wrong_order"] = "Wrong order! Breaker tripped.",
 	["power.restored"] = "Power restored.",
 	["power.failed"] = "Power restoration failed.",
 	["power.relay_status_on"] = "RELAY: ENGAGED",
 	["power.relay_status_off"] = "RELAY: DISENGAGED",
-	["notify.power.breaker_tripped"] = "{breakerName} trips straight back out. It is not next in the start-up order.",
 	["notify.power.breaker_live"] = "{breakerName} is live.",
 	["notify.power.breaker_already_engaged"] = "{breakerName} is already engaged.",
 	["notify.power.breaker_engaged"] = "{breakerName} engaged ({current}/{total}).",
 	["notify.power.all_breakers_engaged"] = "All breakers engaged. Throw the main lever in the Power Room.",
 	["notify.power.already_on"] = "Emergency power is already on.",
-	["notify.power.lever_not_ready"] = "The lever will not move yet: {current} of {total} breakers engaged. The start-up order is on the maintenance memo in the Security Booth.",
+	["notify.power.lever_not_ready"] = "The lever will not move yet: {current} of {total} breakers engaged.",
 	["notify.power.starting"] = "Emergency power starting...",
 	["notify.power.restored"] = "Emergency power restored.",
 
@@ -493,8 +480,6 @@ local catalog: TranslationCatalog = {
 
 	-- ============================================================
 	-- Archive security puzzle and freight extraction
-	["objective.find_archive_code.text"] = "Find the restricted archive access code.",
-	["objective.find_archive_code.hint"] = "Read the security note in Personnel Records.",
 	["document.archive_code_note.title"] = "Security Audit — Archive Doors",
 	["document.archive_code_note.date"] = "09/14/2014",
 	["document.archive_code_note.body"] = "Manual override for the restricted collection is still active. The four-digit code is {code}. Enter it at the terminal in Document Archive. Failed attempts are logged.",
@@ -510,7 +495,6 @@ local catalog: TranslationCatalog = {
 	["keypad.too_far"] = "Move closer to the terminal.",
 	["keypad.wrong_code"] = "CODE REJECTED. The failed attempt echoes through the archive.",
 	["keypad.unlocked"] = "ACCESS GRANTED",
-	["notify.archive_code_required"] = "Find and read the security note in Personnel Records first.",
 	["notify.use_freight_elevator"] = "The arrival elevator is unavailable. Extract through the Freight Elevator in the cargo wing.",
 	["notify.freight_elevator_close"] = "Freight elevator doors closing.",
 
@@ -547,9 +531,9 @@ local catalog: TranslationCatalog = {
 	["document.startup_memo.title"] = "MAINTENANCE MEMO 14 - EMERGENCY START-UP",
 	["document.startup_memo.date"] = "02 SEP 1998",
 	["document.startup_memo.body.1"] = "If main power is lost, the emergency supply has to be brought up by hand.",
-	["document.startup_memo.body.2"] = "Engage the breakers in this exact order:",
-	["document.startup_memo.body.3"] = "Then throw the main lever in the Power Room.",
-	["document.startup_memo.body.4"] = "A breaker thrown out of turn trips straight back out. It is also loud. Since last month I would rather not be loud down here.",
+	["document.startup_memo.body.2"] = "Breaker locations (engage them in any order):",
+	["document.startup_memo.body.3"] = "When all four are engaged, throw the main lever in the Power Room.",
+	["document.startup_memo.body.4"] = "Do not operate the main lever before all four breakers are engaged.",
 	["document.startup_memo.body.5"] = "- R. Okafor, Maintenance",
 
 	["document.research_note.title"] = "RESEARCH NOTE - SIGNAL 9",
@@ -750,6 +734,58 @@ local catalog: TranslationCatalog = {
 		"",
 		"- Petrov, Senior Comms Officer",
 	}, "\n"),
+
+	["objective.enter_station.story_hint"] = "The elevator went back up without you. Find a way to call the surface.",
+	["objective.unlock_access_control.story_hint"] = "Open the freight gate now, so there is a way out later.",
+	["objective.find_power_controls.story_hint"] = "Nothing works without power. Find the emergency controls.",
+	["objective.restore_power.story_hint"] = "Restore power: it opens doors and wakes the radio.",
+	["objective.check_storage_102.story_hint"] = "Your flashlight is dying. Spare batteries are in storage 102.",
+	["objective.read_records_104.story_hint"] = "The research records show how long they studied the signal.",
+	["objective.check_monitor_room.story_hint"] = "The cameras show the way to the lab.",
+	["objective.check_break_room.story_hint"] = "A pocket radio is still playing the station channel.",
+	["objective.check_infirmary.story_hint"] = "Take the medkit. Read the exposure log.",
+	["objective.enter_lab.story_hint"] = "The signal was studied here. Find out where it comes from.",
+	["objective.investigate_radio.story_hint"] = "The receiver is still receiving. Listen to the end.",
+	["objective.read_signal_analysis.story_hint"] = "The analysis shows whose voices are in the signal.",
+	["objective.trace_signal.story_hint"] = "Trace the signal to its source.",
+	["objective.check_cold_storage.story_hint"] = "The samples show it copies more than voices.",
+	["objective.check_observation.story_hint"] = "The observation log has the containment code.",
+	["objective.access_containment.story_hint"] = "Find out what was kept in containment.",
+	["objective.read_radio_control.story_hint"] = "Calibrate the transmitter.",
+	["objective.reach_comm_center.story_hint"] = "The central computer can call the elevator.",
+	["objective.check_server_room.story_hint"] = "The servers are overheating. The transmission needs them.",
+	["objective.align_antenna.story_hint"] = "One climbs, one reads the meter. Align the antenna.",
+	["objective.enter_medical.story_hint"] = "The exposed staff were taken to medical.",
+	["objective.check_med_reception.story_hint"] = "Check who was admitted.",
+	["objective.check_examination.story_hint"] = "Read the hearing tests of the exposed staff.",
+	["objective.enter_quarantine.story_hint"] = "Quarantine was sealed from the inside.",
+	["objective.check_patient_room.story_hint"] = "The monitor shows a heartbeat. The bed is empty.",
+	["objective.check_isolation_chamber.story_hint"] = "Inspect the isolation cell.",
+	["objective.check_morgue.story_hint"] = "Read the autopsy report.",
+	["objective.access_pharmacy.story_hint"] = "Dispense the last medkit.",
+	["objective.check_surgery.story_hint"] = "Read the surgical log.",
+	["objective.enter_archives.story_hint"] = "Retrieving the archive is part of your mission.",
+	["objective.check_document_archive.story_hint"] = "Find the 1998 signal archive.",
+	["objective.play_tapes.story_hint"] = "Play the tapes.",
+	["objective.check_personnel_records.story_hint"] = "The personnel files hold the archive code.",
+	["objective.access_restricted_archive.story_hint"] = "Enter the code at the archive terminal.",
+	["objective.access_deep_archive.story_hint"] = "Open the classified file.",
+	["objective.recover_server_backup.story_hint"] = "Recover the backup of the last transmission.",
+	["objective.check_generator_hall.story_hint"] = "Emergency power is not enough. Check the main generator.",
+	["objective.check_electrical_control.story_hint"] = "Find which systems are off.",
+	["objective.restore_systems.story_hint"] = "Switch the subsystems back on.",
+	["objective.check_ventilation.story_hint"] = "Ventilation is down and steam blocks the way.",
+	["objective.check_pipe_tunnel.story_hint"] = "The pipe tunnel is another way to the freight wing.",
+	["objective.check_fuel_storage.story_hint"] = "Send fuel to the generator.",
+	["objective.engage_transformer_breaker.story_hint"] = "The transformer breaker opens the cargo corridor.",
+	["objective.enter_freight.story_hint"] = "This is the way out.",
+	["objective.check_freight_elevator.story_hint"] = "The freight elevator needs a call from the comm center.",
+	["objective.check_checkpoint.story_hint"] = "Pass the last checkpoint.",
+	["objective.check_observation_chamber.story_hint"] = "Look at the source through the glass.",
+	["objective.reach_signal_source.story_hint"] = "Reach the signal source.",
+	["objective.check_containment_cells.story_hint"] = "Read the cell log.",
+	["objective.access_research_lab.story_hint"] = "Read the final log.",
+	["objective.escape.story_hint"] = "Get to the freight elevator.",
 }
 
 return table.freeze(catalog)

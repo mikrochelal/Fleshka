@@ -5,6 +5,7 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Signal = require(ReplicatedStorage.Shared.Signal)
+local MonsterDirector = require(script.Parent.Parent.Systems.MonsterDirector)
 
 local NoiseService = {}
 
@@ -16,9 +17,11 @@ type NoiseEvent = { position: Vector3, radius: number, time: number }
 local recentNoises: { NoiseEvent } = {}
 local NOISE_LIFETIME = 2 -- seconds
 
-function NoiseService.emit(position: Vector3, radius: number)
+function NoiseService.emit(position: Vector3, radius: number, source: string?, player: Player?)
 	NoiseService.heard:Fire(position, radius)
 	table.insert(recentNoises, { position = position, radius = radius, time = os.clock() })
+	local strength = math.clamp(radius / 100, 0, 1)
+	MonsterDirector.reportNoise(position, strength, source or "Environment", player)
 end
 
 -- Returns recent noises near `position` within `maxRange`.

@@ -2,13 +2,10 @@
 -- Power Restoration puzzle.
 --
 -- The station's breaker panels (map parts tagged `TLS_BreakerPanel` with a numeric
--- `PanelId`) must be engaged in the order written on the maintenance memo, then the main
--- lever thrown. The order is generated here for every session and never sent to clients
--- except as the memo's text.
+-- `PanelId`) can be engaged in any order; the main lever works after all four are engaged.
 --
--- Progress is never taken away. A breaker thrown out of turn trips straight back out (and
--- is loud), but the breakers already engaged stay engaged; the lever simply refuses until
--- all of them are in, and once they are it always works. Every step is logged.
+-- Progress is never taken away. Engaged breakers stay engaged; the lever refuses until all
+-- of them are in, and once they are it always works. Every action is logged.
 --
 -- Consequences of restoring power: the dead lighting circuits come on, the red emergency
 -- lamps go out, and `restored` fires so the rest of the mission can continue.
@@ -18,6 +15,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local PowerConfig = require(ReplicatedStorage.Config.PowerConfig)
 local GameState = require(ReplicatedStorage.Shared.GameState)
 local Logger = require(ReplicatedStorage.Shared.Logger)
+local PowerRules = require(ReplicatedStorage.Shared.PowerRules)
 local Signal = require(ReplicatedStorage.Shared.Signal)
 local NetService = require(script.Parent.Parent.Services.NetService)
 local NoiseService = require(script.Parent.Parent.Services.NoiseService)
@@ -27,18 +25,20 @@ local FacilityLights = require(script.Parent.FacilityLights)
 local InteractionSystem = require(script.Parent.InteractionSystem)
 local WorldProps = require(script.Parent.WorldProps)
 local PowerArtController = require(script.Parent.PowerArtController)
+local BreakerPlacement = require(script.Parent.BreakerPlacement)
+local BreakerArt = require(script.Parent.BreakerArt)
 local AudioService = require(script.Parent.AudioService)
 local LocalizationManager = require(ReplicatedStorage.Shared.LocalizationManager)
 
-type Panel = { id: number, part: BasePart, name: string }
+type Panel = { id: number, part: BasePart, name: string, location: string }
 
 local PANEL_TAG = "TLS_BreakerPanel"
 local INTERACTABLE_TAG = "TLS_Interactable"
+local BREAKER_COUNT = 4
 
 local COLOR_OFF = Color3.fromRGB(120, 40, 38)
 local COLOR_ENGAGED = Color3.fromRGB(204, 150, 56)
 local COLOR_LIVE = Color3.fromRGB(70, 170, 120)
-local COLOR_REJECT = Color3.fromRGB(230, 60, 50)
 
 local log = Logger.new("Power")
 
@@ -50,7 +50,6 @@ PowerSystem.restored = Signal.new()
 PowerSystem.controlsUsed = Signal.new()
 
 local panels: { Panel } = {}
-local solution: { number } = {}
 local engaged: { number } = {}
 local powerOn = false
 -- True while the start-up surge is playing; the lever cannot be thrown twice.
@@ -81,48 +80,144 @@ local function publish()
 	ReplicatedStorage:SetAttribute(GameState.BREAKERS_TOTAL_ATTRIBUTE, #panels)
 end
 
-local function refresh()
-    for _, panel in panels do
-        local position = table.find(engaged, panel.id)
-        local color, status, artState
-        if powerOn then
-            color, status, artState = COLOR_LIVE, "LIVE", "Online"
-        elseif position then
-            color, status, artState = COLOR_ENGAGED, "ENGAGED " .. tostring(position) .. "/" .. tostring(#panels), "Engaged"
-        else
-            color, status, artState = COLOR_OFF, "OFF", "Off"
-        end
-        panel.part:SetAttribute("BreakerState", if powerOn then "Online" elseif position then "Engaged" else "Default")
-        panel.part.Color = color
-        panel.part.Material = if color == COLOR_OFF
-            then Enum.Material.SmoothPlastic
-            else Enum.Material.Neon
-        PowerArtController.setIndicators(panel.part, color, artState)
-        PowerArtController.setHandle(panel.part, false, position ~= nil or powerOn)
-        WorldProps.setLabel(panel.part, panel.name .. "\n" .. status, color)
-    end
+type BreakerSite = { room: string, face: string, along: number, location: string }
 
-    local leverPart = lever and WorldProps.partOf(lever)
-    if lever and leverPart then
-        local ready = #engaged == #panels
-        lever:SetAttribute(
-            "LeverState",
-            if powerOn then "On" elseif starting then "Restoring" elseif ready then "Ready" else "NotReady"
-        )
-        local color = if powerOn then COLOR_LIVE elseif ready then COLOR_ENGAGED else COLOR_OFF
-        local status = if powerOn
-            then "ON"
-            elseif ready then "READY"
-            else tostring(#engaged) .. "/" .. tostring(#panels) .. " BREAKERS"
-        leverPart.Color = color
-        leverPart.Material = if color == COLOR_OFF
-            then Enum.Material.SmoothPlastic
-            else Enum.Material.Neon
-        PowerArtController.setIndicators(leverPart, color, if powerOn then "Online" elseif ready then "Ready" else "Off")
-        PowerArtController.setHandle(leverPart, true, powerOn)
-        WorldProps.setLabel(lever, "EMERGENCY POWER\n" .. status, color)
-    end
-    publish()
+local function siteCFrame(site: BreakerSite, anchorSize: Vector3): CFrame?
+	local zone = WorldService.getZone(site.room)
+	if not zone then
+		return nil
+	end
+	-- Include wall thickness so both the art and prompt anchor stay on the room side of the wall.
+	local offset = BreakerPlacement.localTransform(
+		site.face,
+		site.along,
+		{ x = zone.Size.X, y = zone.Size.Y, z = zone.Size.Z },
+		anchorSize.Z,
+		PowerConfig.BreakerWallThickness,
+		PowerConfig.BreakerWallClearance,
+		PowerConfig.BreakerCenterAboveFloor
+	)
+	if not offset then
+		return nil
+	end
+	return zone.CFrame * CFrame.new(offset.x, offset.y, offset.z) * CFrame.Angles(0, offset.yaw, 0)
+end
+
+local function buildRuntimeBreaker(id: number, site: BreakerSite, name: string): BasePart?
+	local size = Vector3.new(3, 4, 0.6)
+	local cframe = siteCFrame(site, size)
+	if not cframe then
+		return nil
+	end
+	local model = Instance.new("Model")
+	model.Name = `BreakerPanel_{id}`
+	local anchor = Instance.new("Part")
+	anchor.Name = "InteractionAnchor"
+	anchor.Anchored = true
+	anchor.CanCollide = false
+	anchor.CanQuery = true
+	anchor.CanTouch = false
+	anchor.Transparency = 1
+	anchor.Size = size
+	anchor.CFrame = cframe
+	anchor:SetAttribute("PanelId", id)
+	anchor:SetAttribute("Kind", "BreakerPanel")
+	anchor:SetAttribute("Id", tostring(id))
+	anchor:SetAttribute("ActionText", "Switch breaker")
+	anchor:SetAttribute("ObjectText", name)
+	anchor:SetAttribute("InteractEnabled", true)
+	-- The player's own head/accessories can occlude wall controls in first person.
+	-- The server still enforces objective state and interaction distance.
+	anchor:SetAttribute("RequireLineOfSight", false)
+	anchor.Parent = model
+	model.PrimaryPart = anchor
+
+	local art = Instance.new("Model")
+	art.Name = "TLS_ArtPreview"
+	art.Parent = model
+	BreakerArt.build(art, anchor, id, name, size)
+	model.Parent = WorldService.runtimeFolder()
+	anchor:AddTag(PANEL_TAG)
+	anchor:AddTag(INTERACTABLE_TAG)
+	return anchor
+end
+
+local function hideAuthoredBreaker(part: BasePart)
+	part:RemoveTag(PANEL_TAG)
+	part:RemoveTag(INTERACTABLE_TAG)
+	part.Transparency = 1
+	part.CanCollide = false
+	part.CanQuery = false
+	part.CanTouch = false
+	local art = part:FindFirstChild("TLS_ArtPreview", true)
+	if art then
+		for _, child in art:GetDescendants() do
+			if child:IsA("BasePart") then
+				child.Transparency = 1
+				child.CanCollide = false
+				child.CanQuery = false
+				child.CanTouch = false
+			end
+		end
+	end
+end
+
+local function refresh()
+	for _, panel in panels do
+		local position = table.find(engaged, panel.id)
+		local color, status, artState
+		if powerOn then
+			color, status, artState = COLOR_LIVE, "LIVE", "Online"
+		elseif position then
+			color, status, artState =
+				COLOR_ENGAGED,
+				"ENGAGED " .. tostring(position) .. "/" .. tostring(#panels),
+				"Engaged"
+		else
+			color, status, artState = COLOR_OFF, "OFF", "Off"
+		end
+		panel.part:SetAttribute(
+			"BreakerState",
+			if powerOn then "Online" elseif position then "Engaged" else "Default"
+		)
+		panel.part.Color = color
+		panel.part.Material = if color == COLOR_OFF
+			then Enum.Material.SmoothPlastic
+			else Enum.Material.Neon
+		PowerArtController.setIndicators(panel.part, color, artState)
+		PowerArtController.setHandle(panel.part, false, position ~= nil or powerOn)
+		BreakerArt.setStatus(panel.part, status, color)
+	end
+
+	local leverPart = lever and WorldProps.partOf(lever)
+	if lever and leverPart then
+		local ready = #engaged == #panels
+		lever:SetAttribute(
+			"LeverState",
+			if powerOn
+				then "On"
+				elseif starting then "Restoring"
+				elseif ready then "Ready"
+				else "NotReady"
+		)
+		local color = if powerOn then COLOR_LIVE elseif ready then COLOR_ENGAGED else COLOR_OFF
+		local status = if powerOn
+			then "ON"
+			elseif ready then "READY"
+			else tostring(#engaged) .. "/" .. tostring(#panels) .. " BREAKERS"
+		leverPart.Color = color
+		leverPart.Material = if color == COLOR_OFF
+			then Enum.Material.SmoothPlastic
+			else Enum.Material.Neon
+		PowerArtController.setIndicators(
+			leverPart,
+			color,
+			if powerOn then "Online" elseif ready then "Ready" else "Off"
+		)
+		PowerArtController.setHandle(leverPart, true, powerOn)
+		WorldProps.setLabel(lever, "EMERGENCY POWER\n" .. status, color)
+	end
+	publish()
 end
 local function restore(player: Player)
 	starting = true
@@ -155,32 +250,12 @@ local function restore(player: Player)
 	notifyAll("notify.power.restored", "info")
 	if origin then
 		AudioService.onBreakerEngaged(origin) -- Machinery sound
-		NoiseService.emit(origin, PowerConfig.SuccessNoiseRadius)
+		NoiseService.emit(origin, PowerConfig.SuccessNoiseRadius, "PowerRestored", player)
 	end
 	starting = false
 	PowerSystem.restored:Fire(player)
 end
 
--- The breaker refuses: it flashes, makes noise and stays out. Nothing else changes.
-local function reject(player: Player, panel: Panel)
-    log:info(
-        player.Name .. " threw " .. panel.name .. " out of turn (" .. tostring(#engaged) .. "/" .. tostring(#panels) .. " engaged); it tripped back out"
-    )
-    notify(player, "notify.power.breaker_tripped", "warning", { breakerName = panel.name })
-    AudioService.onBreakerTripped(panel.part.Position)
-    NoiseService.emit(panel.part.Position, PowerConfig.FailureNoiseRadius)
-
-    panel.part:SetAttribute("BreakerState", "Tripped")
-    PowerArtController.setHandle(panel.part, false, true)
-    PowerArtController.setIndicators(panel.part, COLOR_REJECT, "Tripped")
-    panel.part.Color = COLOR_REJECT
-    panel.part.Material = Enum.Material.Neon
-    WorldProps.setLabel(panel.part, panel.name .. "\nTRIPPED", COLOR_REJECT)
-    task.delay(0.28, function()
-        PowerArtController.setHandle(panel.part, false, false)
-    end)
-    task.delay(0.9, refresh)
-end
 local function onPanel(player: Player, _target: Instance, id: string)
 	local panel = panelById(tonumber(id) or -1)
 	if not panel or not SessionService.isPlaying() or starting then
@@ -192,13 +267,23 @@ local function onPanel(player: Player, _target: Instance, id: string)
 		notify(player, "notify.power.breaker_live", "info", { breakerName = panel.name })
 	elseif table.find(engaged, panel.id) then
 		notify(player, "notify.power.breaker_already_engaged", "info", { breakerName = panel.name })
-	elseif solution[#engaged + 1] == panel.id then
-        PowerArtController.setHandle(panel.part, false, true)
-		table.insert(engaged, panel.id)
+	else
+		local result = PowerRules.engage(engaged, panel.id, #panels)
+		if not result.changed then
+			notify(
+				player,
+				"notify.power.breaker_already_engaged",
+				"info",
+				{ breakerName = panel.name }
+			)
+			return
+		end
+		PowerArtController.setHandle(panel.part, false, true)
+		engaged = result.engaged
 		log:info(`{player.Name} engaged {panel.name} ({#engaged}/{#panels})`)
 		AudioService.onBreakerEngaged(panel.part.Position)
 		refresh()
-		if #engaged == #panels then
+		if PowerRules.isComplete(engaged, #panels) then
 			notifyAll("notify.power.all_breakers_engaged", "info")
 		else
 			notify(player, "notify.power.breaker_engaged", "info", {
@@ -207,8 +292,6 @@ local function onPanel(player: Player, _target: Instance, id: string)
 				total = tostring(#panels),
 			})
 		end
-	else
-		reject(player, panel)
 	end
 end
 
@@ -221,11 +304,11 @@ local function onLever(player: Player, _target: Instance, _id: string)
 
 	if powerOn then
 		notify(player, "notify.power.already_on", "info")
-	elseif #engaged < #panels then
-        PowerArtController.setHandle(leverPart, true, true)
-        task.delay(0.28, function()
-            PowerArtController.setHandle(leverPart, true, false)
-        end)
+	elseif not PowerRules.isComplete(engaged, #panels) then
+		PowerArtController.setHandle(leverPart, true, true)
+		task.delay(0.28, function()
+			PowerArtController.setHandle(leverPart, true, false)
+		end)
 		log:info(`{player.Name} tried the lever with {#engaged}/{#panels} breakers engaged`)
 		notify(
 			player,
@@ -234,32 +317,61 @@ local function onLever(player: Player, _target: Instance, _id: string)
 			{ current = tostring(#engaged), total = tostring(#panels) }
 		)
 	else
-	    PowerArtController.setHandle(leverPart, true, true)
-	    restore(player)
+		PowerArtController.setHandle(leverPart, true, true)
+		restore(player)
 	end
 end
 
 local function collectPanels()
-	for _, part in WorldService.getTagged(PANEL_TAG) do
-		local id = part:GetAttribute("PanelId")
-		if type(id) == "number" and not panelById(id) then
-			local name = PowerConfig.BreakerNames[id] or `BREAKER {id}`
-			table.insert(panels, { id = id, part = part, name = name })
-			part:SetAttribute("Kind", "BreakerPanel")
-			part:SetAttribute("Id", tostring(id))
-			part:SetAttribute("ActionText", "Switch breaker")
-			part:SetAttribute("ObjectText", name)
-			part:AddTag(INTERACTABLE_TAG)
+	local authored = WorldService.getTagged(PANEL_TAG)
+	for _, part in authored do
+		hideAuthoredBreaker(part)
+	end
+
+	local size = Vector3.new(3, 4, 0.6)
+	local sites: { BreakerSite } = {}
+	for _, site in PowerConfig.BreakerSites do
+		if siteCFrame(site, size) then
+			table.insert(sites, site)
 		end
 	end
-	table.sort(panels, function(a, b)
-		return a.id < b.id
-	end)
-
-	-- A new order every session, so it cannot be memorised.
 	local random = Random.new()
-	for _, panel in panels do
-		table.insert(solution, random:NextInteger(1, #solution + 1), panel.id)
+	for index = #sites, 2, -1 do
+		local swap = random:NextInteger(1, index)
+		sites[index], sites[swap] = sites[swap], sites[index]
+	end
+
+	local selected: { BreakerSite } = {}
+	local selectedRooms: { [string]: boolean } = {}
+	for _, site in sites do
+		if not selectedRooms[site.room] and #selected < BREAKER_COUNT then
+			selectedRooms[site.room] = true
+			table.insert(selected, site)
+		end
+	end
+	-- Legacy maps may have fewer than four eligible rooms. Use another safe wall station
+	-- (including a second wall in the Power Room) so the required four controls still exist.
+	if #selected < BREAKER_COUNT then
+		for _, site in sites do
+			if not table.find(selected, site) and #selected < BREAKER_COUNT then
+				table.insert(selected, site)
+			end
+		end
+	end
+
+	for _, site in selected do
+		local id = #panels + 1
+		local name = PowerConfig.BreakerNames[id] or `BREAKER {id}`
+		local part = buildRuntimeBreaker(id, site, name)
+		if part then
+			table.insert(panels, { id = id, part = part, name = name, location = site.location })
+			log:info(`Breaker {id} placed in {site.location}`)
+		else
+			log:warn(`Could not create breaker {id} in {site.room}`)
+		end
+	end
+	if #panels < BREAKER_COUNT then
+		log:warn(`Only {#panels}/{BREAKER_COUNT} breaker sites exist in this map`)
 	end
 end
 
@@ -267,16 +379,13 @@ function PowerSystem.isOn(): boolean
 	return powerOn
 end
 
--- The start-up order as text lines for the maintenance memo.
-function PowerSystem.orderSteps(): { string }
-	local steps: { string } = {}
-	for _, id in solution do
-		local panel = panelById(id)
-		local location = PowerConfig.BreakerLocations[id]
-		local name = if panel then panel.name else `BREAKER {id}`
-		table.insert(steps, if location then `{name}  ({location})` else name)
+-- Breaker locations for the optional maintenance memo. The order is not a puzzle rule.
+function PowerSystem.breakerLocations(): { string }
+	local locations: { string } = {}
+	for _, panel in panels do
+		table.insert(locations, `{panel.name}  ({panel.location})`)
 	end
-	return steps
+	return locations
 end
 
 function PowerSystem.Start(_self: any)
@@ -301,9 +410,8 @@ function PowerSystem.Start(_self: any)
 			FacilityLights.setCircuit(circuit, false)
 		end
 		refresh()
-		log:info(`{#panels} breaker panel(s); start-up order generated`)
+		log:info(`{#panels} breaker panel(s); any-order operation enabled`)
 	end)
 end
 
 return PowerSystem
-

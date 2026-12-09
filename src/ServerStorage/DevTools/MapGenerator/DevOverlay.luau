@@ -11,14 +11,14 @@ local Plan = require(script.Parent.Plan)
 local OVERLAY_NAME = "TLS_DevOverlay"
 
 local AREA_COLOR: { [string]: Color3 } = {
-	Entrance = Color3.fromRGB(200, 204, 210),
-	Corridors = Color3.fromRGB(120, 190, 210),
-	Laboratory = Color3.fromRGB(150, 220, 190),
-	CommCenter = Color3.fromRGB(120, 150, 230),
-	Medical = Color3.fromRGB(230, 230, 230),
-	Archives = Color3.fromRGB(220, 200, 150),
-	Power = Color3.fromRGB(240, 170, 80),
-	Containment = Color3.fromRGB(230, 90, 80),
+	A = Color3.fromRGB(200, 204, 210),
+	B = Color3.fromRGB(120, 190, 210),
+	C = Color3.fromRGB(150, 220, 190),
+	D = Color3.fromRGB(120, 150, 230),
+	E = Color3.fromRGB(230, 230, 230),
+	F = Color3.fromRGB(220, 200, 150),
+	G = Color3.fromRGB(240, 170, 80),
+	H = Color3.fromRGB(230, 90, 80),
 }
 local WHITE = Color3.fromRGB(235, 238, 240)
 

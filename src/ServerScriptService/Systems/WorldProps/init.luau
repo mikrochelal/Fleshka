@@ -125,13 +125,118 @@ local function newPart(
 	return part
 end
 
-local function create(def: Placement.PropDef, zone: BasePart): Instance
+local function buildWorktable(zone: BasePart, box: Placement.Box, parent: Instance)
+	local topThickness = math.clamp(box.sy * 0.08, 0.12, 0.22)
+	local legWidth = math.clamp(math.min(box.sx, box.sz) * 0.08, 0.12, 0.22)
+	local legHeight = math.max(box.sy - topThickness, 0.2)
+	local insetX = math.max(box.sx / 2 - legWidth / 2, 0)
+	local insetZ = math.max(box.sz / 2 - legWidth / 2, 0)
+	local railHeight = math.min(0.16, legHeight * 0.16)
+	local railY = box.sy - topThickness - railHeight / 2
+
+	newPart("Worktop", zone, {
+		ox = box.ox,
+		oy = box.sy - topThickness / 2,
+		oz = box.oz,
+		sx = box.sx,
+		sy = topThickness,
+		sz = box.sz,
+	}, STAND_LOOK, parent)
+	for xSign = -1, 1, 2 do
+		for zSign = -1, 1, 2 do
+			newPart(`Leg_{if xSign < 0 then "L" else "R"}_{if zSign < 0 then "F" else "B"}`, zone, {
+				ox = box.ox + xSign * insetX,
+				oy = legHeight / 2,
+				oz = box.oz + zSign * insetZ,
+				sx = legWidth,
+				sy = legHeight,
+				sz = legWidth,
+			}, STAND_LOOK, parent)
+		end
+	end
+	for _, zSign in { -1, 1 } do
+		newPart(`Apron_{if zSign < 0 then "Front" else "Back"}`, zone, {
+			ox = box.ox,
+			oy = railY,
+			oz = box.oz + zSign * insetZ,
+			sx = math.max(box.sx - legWidth, legWidth),
+			sy = railHeight,
+			sz = legWidth * 0.55,
+		}, STAND_LOOK, parent)
+	end
+	for _, xSign in { -1, 1 } do
+		newPart(`Apron_{if xSign < 0 then "Left" else "Right"}`, zone, {
+			ox = box.ox + xSign * insetX,
+			oy = railY,
+			oz = box.oz,
+			sx = legWidth * 0.55,
+			sy = railHeight,
+			sz = math.max(box.sz - legWidth, legWidth),
+		}, STAND_LOOK, parent)
+	end
+end
+
+local function mountedCFrame(
+	def: Placement.PropDef,
+	zone: BasePart,
+	placement: Placement.Result,
+	authoredAnchor: BasePart?
+): CFrame
+	local item = placement.item
+	local localPosition = Vector3.new(item.ox, -zone.Size.Y / 2 + item.oy, item.oz)
+	if authoredAnchor and def.wallMount then
+		local hint = zone.CFrame:PointToObjectSpace(authoredAnchor.Position)
+		local half = zone.Size / 2
+		local distanceX = half.X - math.abs(hint.X)
+		local distanceZ = half.Z - math.abs(hint.Z)
+		local normalX = distanceX <= distanceZ
+		local sign = if normalX
+			then (if hint.X >= 0 then 1 else -1)
+			else (if hint.Z >= 0 then 1 else -1)
+		local yaw = if normalX
+			then (if sign > 0 then math.pi / 2 else -math.pi / 2)
+			else (if sign > 0 then 0 else math.pi)
+		return CFrame.new(authoredAnchor.Position) * CFrame.Angles(0, yaw, 0)
+	end
+	if authoredAnchor and not def.stand then
+		return authoredAnchor.CFrame
+	end
+	if not def.wallMount then
+		return zone.CFrame * CFrame.new(localPosition)
+	end
+
+	local hint = if authoredAnchor
+		then zone.CFrame:PointToObjectSpace(authoredAnchor.Position)
+		else localPosition
+	local half = zone.Size / 2
+	local distanceX = half.X - math.abs(hint.X)
+	local distanceZ = half.Z - math.abs(hint.Z)
+	local normalX = distanceX <= distanceZ
+	local sign = if normalX
+		then (if hint.X >= 0 then 1 else -1)
+		else (if hint.Z >= 0 then 1 else -1)
+	local yaw = if normalX
+		then (if sign > 0 then math.pi / 2 else -math.pi / 2)
+		else (if sign > 0 then 0 else math.pi)
+	local x = if normalX then sign * (half.X - item.sz / 2 + 0.035) else item.ox
+	local z = if normalX then item.oz else sign * (half.Z - item.sz / 2 + 0.035)
+	return zone.CFrame * CFrame.new(x, localPosition.Y, z) * CFrame.Angles(0, yaw, 0)
+end
+
+local function create(def: Placement.PropDef, zone: BasePart, authoredAnchor: BasePart?): Instance
 	local placement = Placement.resolve(def, zone.Size.X, zone.Size.Z)
 	local model = Instance.new("Model")
 	model.Name = def.id
 
-	if placement.stand then
-		newPart("Stand", zone, placement.stand, STAND_LOOK, model)
+	if authoredAnchor and placement.stand and not def.wallMount then
+		local anchorPosition = zone.CFrame:PointToObjectSpace(authoredAnchor.Position)
+		placement.stand.ox = anchorPosition.X
+		placement.stand.oz = anchorPosition.Z
+		placement.item.ox = anchorPosition.X
+		placement.item.oz = anchorPosition.Z
+	end
+	if placement.stand and not def.wallMount then
+		buildWorktable(zone, placement.stand, model)
 	end
 	-- Determine look based on kind for more specific materials
 	local lookKey = def.look
@@ -169,6 +274,7 @@ local function create(def: Placement.PropDef, zone: BasePart): Instance
 	end
 
 	local item = newPart("Item", zone, placement.item, LOOKS[lookKey] or LOOKS.panel, model)
+	item.CFrame = mountedCFrame(def, zone, placement, authoredAnchor)
 	model.PrimaryPart = item
 	model:SetAttribute(RUNTIME_ATTRIBUTE, true)
 	model.Parent = WorldService.runtimeFolder()
@@ -179,7 +285,26 @@ local function create(def: Placement.PropDef, zone: BasePart): Instance
 	return model
 end
 
-local function findReusable(def: Placement.PropDef): Instance?
+local function hideAuthoredPlaceholder(anchor: BasePart)
+	anchor:RemoveTag(INTERACTABLE_TAG)
+	anchor.Transparency = 1
+	anchor.CanCollide = false
+	anchor.CanQuery = false
+	anchor.CanTouch = false
+	local preview = anchor:FindFirstChild("TLS_ArtPreview", true)
+	if preview then
+		for _, descendant in preview:GetDescendants() do
+			if descendant:IsA("BasePart") then
+				descendant.Transparency = 1
+				descendant.CanCollide = false
+				descendant.CanQuery = false
+				descendant.CanTouch = false
+			end
+		end
+	end
+end
+
+local function findReusable(def: Placement.PropDef): BasePart?
 	local name = def.reuse
 	local folder = WorldService.getRoomFolder(def.room)
 	if not name or not folder then
@@ -206,19 +331,19 @@ function WorldProps.ensure()
 			continue
 		end
 
-		local target = findReusable(def) or create(def, zone)
-		local isReused = findReusable(def) ~= nil
+		local authoredAnchor = findReusable(def)
+		local target = create(def, zone, authoredAnchor)
+		if authoredAnchor then
+			hideAuthoredPlaceholder(authoredAnchor)
+		end
 		target:SetAttribute("Kind", def.kind)
 		target:SetAttribute("Id", def.id)
 		target:SetAttribute("ActionText", def.action)
 		target:SetAttribute("ObjectText", def.object)
 		target:SetAttribute("InteractEnabled", def.enabled ~= false)
 		-- Tagged last: the interaction system binds as soon as the tag appears.
-		-- For reused placeholders (created by MapGenerator), the tag already exists.
-		-- Remove and re-add to fire InstanceAddedSignal so InteractionSystem binds with correct Kind/Id.
-		if isReused then
-			target:RemoveTag(INTERACTABLE_TAG)
-		end
+		-- The runtime model owns both the art and prompt. Saved placeholders are hidden for
+		-- this play session only and never moved or deleted.
 		target:AddTag(INTERACTABLE_TAG)
 
 		props[def.id] = target
@@ -264,10 +389,61 @@ function WorldProps.partOf(target: Instance): BasePart?
 	return nil
 end
 
--- Shows (or updates) a small floating text label above an object.
+local function modelOrSelf(target: Instance): Instance
+	if target:IsA("Model") then
+		return target
+	end
+	local model = target:FindFirstAncestorOfClass("Model")
+	if model and model:GetAttribute(RUNTIME_ATTRIBUTE) == true then
+		return model
+	end
+	return target
+end
+
+-- Shows status on the task display, with a small label above the object as a fallback.
 function WorldProps.setLabel(target: Instance, text: string, color: Color3)
-	local part = WorldProps.partOf(target)
+	local labelTarget = modelOrSelf(target)
+	local part = WorldProps.partOf(target) or WorldProps.partOf(labelTarget)
 	if not part then
+		return
+	end
+	local display: BasePart? = nil
+	for _, descendant in labelTarget:GetDescendants() do
+		if descendant:IsA("BasePart") and descendant:GetAttribute("TaskDisplay") == true then
+			display = descendant
+			break
+		end
+	end
+	if display then
+		local existingSurface = display:FindFirstChild(LABEL_NAME)
+		local surface: SurfaceGui
+		if existingSurface and existingSurface:IsA("SurfaceGui") then
+			surface = existingSurface
+		else
+			surface = Instance.new("SurfaceGui")
+			surface.Name = LABEL_NAME
+			surface.Face = Enum.NormalId.Front
+			surface.SizingMode = Enum.SurfaceGuiSizingMode.FixedSize
+			surface.CanvasSize = Vector2.new(640, 240)
+			surface.LightInfluence = 0
+			surface.AlwaysOnTop = true
+			local label = Instance.new("TextLabel")
+			label.Name = "Text"
+			label.Size = UDim2.fromScale(1, 1)
+			label.BackgroundColor3 = Color3.fromRGB(10, 12, 14)
+			label.BackgroundTransparency = 0.08
+			label.BorderSizePixel = 0
+			label.Font = Enum.Font.Code
+			label.TextScaled = true
+			label.TextWrapped = true
+			label.Parent = surface
+			surface.Parent = display
+		end
+		local surfaceLabel = surface:FindFirstChild("Text")
+		if surfaceLabel and surfaceLabel:IsA("TextLabel") then
+			surfaceLabel.Text = text
+			surfaceLabel.TextColor3 = color
+		end
 		return
 	end
 	local existing = part:FindFirstChild(LABEL_NAME)
@@ -302,8 +478,10 @@ function WorldProps.setLabel(target: Instance, text: string, color: Color3)
 end
 
 -- Updates visual state for interactive objects (called by interaction handlers)
-function WorldProps.setState(id: string, state: string, color: Color3?)
-	local target = props[id]
+function WorldProps.setState(idOrTarget: string | Instance, state: string, color: Color3?)
+	local target = if typeof(idOrTarget) == "string"
+		then props[idOrTarget]
+		else modelOrSelf(idOrTarget)
 	if not target then
 		return
 	end
@@ -323,5 +501,3 @@ function WorldProps.setState(id: string, state: string, color: Color3?)
 end
 
 return WorldProps
-
-

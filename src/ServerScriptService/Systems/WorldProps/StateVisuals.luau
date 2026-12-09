@@ -2,12 +2,22 @@
 -- Applies state changes to the task-specific visual assemblies.
 local StateVisuals = {}
 
+local function findDisplay(target: Instance): BasePart?
+	for _, descendant in target:GetDescendants() do
+		if descendant:IsA("BasePart") and descendant:GetAttribute("TaskDisplay") == true then
+			return descendant
+		end
+	end
+	local screen = target:FindFirstChild("Screen", true)
+	return if screen and screen:IsA("BasePart") then screen else nil
+end
+
 function StateVisuals.apply(target: Instance, primary: BasePart, state: string, color: Color3?)
 	-- Kind-specific state updates
 	local kind = (target:GetAttribute("Kind") :: string?) or ""
 
 	if kind:find("Terminal") or kind:find("Console") or kind:find("Analyzer") then
-		local screen = target:FindFirstChild("Screen", true) :: BasePart?
+		local screen = findDisplay(target)
 		if screen then
 			screen.Color = color or Color3.fromRGB(70, 170, 120)
 			local pl = screen:FindFirstChild("PointLight") :: PointLight?
@@ -169,9 +179,6 @@ function StateVisuals.apply(target: Instance, primary: BasePart, state: string, 
 			end
 		end
 	end
-
 end
 
 return StateVisuals
-
-

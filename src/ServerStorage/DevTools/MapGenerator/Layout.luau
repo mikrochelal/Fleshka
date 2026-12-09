@@ -11,8 +11,8 @@
 -- wing, which loops back to the entrance. Everything between and around the rooms is
 -- filled with solid rock by the generator.
 --
--- The first 29 rooms and 30 connections are the original station (layout v3) and are
--- pinned by tests/map.luau: new rooms are only ever appended after them.
+-- The original footprint checksum is pinned by tests/map.luau. Layout v8 widens the main
+-- corridor by four studs and trims the eight directly attached bays to preserve clear edges.
 --
 -- Rules checked by Plan.validate (and by tests/map.luau):
 --   * rooms are rectangles that never overlap;
@@ -23,9 +23,9 @@ local WALL = "wall"
 local FURNITURE = "furniture"
 local PUZZLE = "puzzle"
 
-return {
+local Layout = {
 	-- Bumped whenever the generated result changes; stored on the generated map.
-	version = 5,
+	version = 8,
 
 	rootName = "Station09",
 
@@ -36,7 +36,7 @@ return {
 	slabThickness = 1,
 	doorHeight = 8,
 	-- Roughly one ceiling light per this many studs, in each direction.
-	lightSpacing = 24,
+	lightSpacing = 48,
 	-- Solid rock kept around the outermost rooms.
 	shellMargin = 6,
 
@@ -61,15 +61,15 @@ return {
 		{ name = "A_Lockers", area = "A", x0 = 52, x1 = 76, z0 = 16, z1 = 30, height = 12 },
 
 		-- B. Research Corridors: the spine, the rooms along it, the junction and both wings.
-		{ name = "B_MainCorridor", area = "B", x0 = 76, x1 = 196, z0 = 4, z1 = 16, height = 12, style = "metal" },
-		{ name = "B_Office101", area = "B", x0 = 76, x1 = 104, z0 = -16, z1 = 4, height = 12 },
-		{ name = "B_Storage102", area = "B", x0 = 104, x1 = 128, z0 = -16, z1 = 4, height = 12 },
-		{ name = "B_MonitorRoom", area = "B", x0 = 128, x1 = 164, z0 = -16, z1 = 4, height = 12 },
-		{ name = "B_Records104", area = "B", x0 = 164, x1 = 196, z0 = -16, z1 = 4, height = 12 },
-		{ name = "B_PowerRoom", area = "B", x0 = 76, x1 = 112, z0 = 16, z1 = 40, height = 12, style = "metal" },
-		{ name = "B_Maintenance", area = "B", x0 = 112, x1 = 140, z0 = 16, z1 = 40, height = 12 },
-		{ name = "B_BreakRoom", area = "B", x0 = 140, x1 = 172, z0 = 16, z1 = 40, height = 12 },
-		{ name = "B_Infirmary", area = "B", x0 = 172, x1 = 196, z0 = 16, z1 = 40, height = 12, style = "lab" },
+		{ name = "B_MainCorridor", area = "B", x0 = 76, x1 = 196, z0 = 2, z1 = 18, height = 12, style = "metal" },
+		{ name = "B_Office101", area = "B", x0 = 76, x1 = 104, z0 = -16, z1 = 2, height = 12 },
+		{ name = "B_Storage102", area = "B", x0 = 104, x1 = 128, z0 = -16, z1 = 2, height = 12 },
+		{ name = "B_MonitorRoom", area = "B", x0 = 128, x1 = 164, z0 = -16, z1 = 2, height = 12 },
+		{ name = "B_Records104", area = "B", x0 = 164, x1 = 196, z0 = -16, z1 = 2, height = 12 },
+		{ name = "B_PowerRoom", area = "B", x0 = 76, x1 = 112, z0 = 18, z1 = 40, height = 12, style = "metal" },
+		{ name = "B_Maintenance", area = "B", x0 = 112, x1 = 140, z0 = 18, z1 = 40, height = 12 },
+		{ name = "B_BreakRoom", area = "B", x0 = 140, x1 = 172, z0 = 18, z1 = 40, height = 12 },
+		{ name = "B_Infirmary", area = "B", x0 = 172, x1 = 196, z0 = 18, z1 = 40, height = 12, style = "lab" },
 		{ name = "B_Junction", area = "B", x0 = 196, x1 = 224, z0 = -2, z1 = 22, height = 14, style = "metal" },
 		{ name = "B_NorthCorridor", area = "B", x0 = 204, x1 = 216, z0 = -50, z1 = -2, height = 12, style = "metal" },
 		{ name = "B_SouthCorridor", area = "B", x0 = 204, x1 = 216, z0 = 22, z1 = 62, height = 12, style = "metal" },
@@ -327,7 +327,14 @@ return {
 		{ a = "E_Pharmacy", b = "E_Surgery", at = 372, width = 8, door = true },
 
 		-- F. Archives expansion connections (north of restricted archive & tape storage).
-		{ a = "F_TapeStorage", b = "F_DeepArchive", at = 168, width = 5, door = true, locked = true },
+		{
+			a = "F_TapeStorage",
+			b = "F_DeepArchive",
+			at = 168,
+			width = 5,
+			door = true,
+			locked = true,
+		},
 		{
 			a = "F_RestrictedArchive",
 			b = "F_DeepArchive",
@@ -417,13 +424,13 @@ return {
 		{ name = "Placeholder_SignalCore", room = "H_SignalSource", x = 110, z = 130, sx = 10, sy = 16, sz = 10, look = PUZZLE },
 		-- ---- STAGE 6.2: PARTIAL room content enhancement ----
 		-- B_Storage102: General storage - hidden cache, battery, document
-		{ name = "Placeholder_StorageShelves", room = "B_Storage102", x = 116, z = -2, sx = 16, sy = 8, sz = 3, look = FURNITURE },
+		{ name = "Placeholder_StorageShelves", room = "B_Storage102", x = 116, z = -10, sx = 12, sy = 8, sz = 3, look = FURNITURE },
 		{ name = "Placeholder_HiddenCache", room = "B_Storage102", x = 124, z = -10, y = 0.5, sx = 2, sy = 1, sz = 2, look = PUZZLE, tag = "TLS_Interactable", interactType = "HiddenCache" },
 		{ name = "Placeholder_Battery_Storage", room = "B_Storage102", x = 110, z = -6, y = 1, sx = 1, sy = 0.5, sz = 1, look = PUZZLE, tag = "TLS_Interactable", interactType = "Battery" },
-		{ name = "Placeholder_Document_Storage", room = "B_Storage102", x = 108, z = -10, y = 1, sx = 1, sy = 1.5, sz = 1, look = PUZZLE, tag = "TLS_Interactable", interactType = "Document" },
+		{ name = "Placeholder_Document_Storage", room = "B_Storage102", x = 124, z = -6, y = 1, sx = 1, sy = 1.5, sz = 1, look = PUZZLE, tag = "TLS_Interactable", interactType = "Document" },
 
 		-- B_Records104: Day-to-day research records - document terminal, lore logs
-		{ name = "Placeholder_RecordsShelves", room = "B_Records104", x = 180, z = -2, sx = 20, sy = 8, sz = 3, look = FURNITURE },
+		{ name = "Placeholder_RecordsShelves", room = "B_Records104", x = 180, z = -13, sx = 20, sy = 8, sz = 3, look = FURNITURE },
 		{ name = "Placeholder_RecordsTerminal", room = "B_Records104", x = 172, z = -8, y = 1, sx = 4, sy = 3, sz = 2, look = PUZZLE, tag = "TLS_Interactable", interactType = "DocumentTerminal" },
 		{ name = "Placeholder_LogBook_1", room = "B_Records104", x = 184, z = -6, y = 1, sx = 1, sy = 1.5, sz = 1, look = PUZZLE, tag = "TLS_Interactable", interactType = "Document" },
 		{ name = "Placeholder_LogBook_2", room = "B_Records104", x = 188, z = -6, y = 1, sx = 1, sy = 1.5, sz = 1, look = PUZZLE, tag = "TLS_Interactable", interactType = "Document" },
@@ -434,7 +441,7 @@ return {
 		{ name = "Placeholder_PersonalRadio", room = "B_BreakRoom", x = 148, z = 30, y = 1, sx = 2, sy = 1.5, sz = 2, look = PUZZLE, tag = "TLS_Interactable", interactType = "Radio" },
 		{ name = "Placeholder_CoffeeMug", room = "B_BreakRoom", x = 162, z = 34, y = 1, sx = 0.8, sy = 1, sz = 0.8, look = PUZZLE, tag = "TLS_Interactable", interactType = "Document" },
 		{ name = "Placeholder_Battery_BreakRoom", room = "B_BreakRoom", x = 152, z = 36, y = 1, sx = 1, sy = 0.5, sz = 1, look = PUZZLE, tag = "TLS_Interactable", interactType = "Battery" },
-		{ name = "Placeholder_VendingMachine", room = "B_BreakRoom", x = 144, z = 20, sx = 4, sy = 7, sz = 3, look = FURNITURE },
+		{ name = "Placeholder_VendingMachine", room = "B_BreakRoom", x = 144, z = 22, sx = 4, sy = 7, sz = 3, look = FURNITURE },
 
 		-- B_Infirmary: First-aid room - medkit, battery, document about signal exposure
 		{ name = "Placeholder_MedCabinet", room = "B_Infirmary", x = 184, z = 36, sx = 8, sy = 6, sz = 2, look = FURNITURE },
@@ -792,3 +799,904 @@ return {
 		H_ResearchLab = "Signal research; final lore documents.",
 	},
 }
+
+-- Expansion room specifications are first collected on a temporary authoring grid; the
+-- department reflow below replaces those coordinates with connected A-H branches.
+local expansionRows = {
+	{
+		area = "I",
+		theme = "industrial",
+		style = "grating",
+		rooms = {
+			{
+				name = "I_BulkheadService",
+				purpose = "A reinforced service vestibule with a manually operated bulkhead drive.",
+				height = 12,
+			},
+			{
+				name = "I_PumpGallery",
+				purpose = "A straight service gallery linking the freight-side machinery rooms.",
+				height = 14,
+			},
+			{
+				name = "I_CoolingPlant",
+				purpose = "Cooling plant with paired heat exchangers and a local pressure panel.",
+				height = 16,
+			},
+			{
+				name = "I_HeatExchanger",
+				purpose = "A scarred heat-exchange bay with insulated pipe runs.",
+				height = 14,
+				emergency = true,
+			},
+			{
+				name = "I_CableVault",
+				purpose = "Cable vault where bundled power lines descend into the lower station.",
+				height = 12,
+			},
+			{
+				name = "I_WaterTreatment",
+				purpose = "Water treatment room with a settling tank and residue filters.",
+				height = 14,
+			},
+			{
+				name = "I_SumpRoom",
+				purpose = "Low sump chamber with a service pump and a shallow drainage channel.",
+				height = 12,
+				emergency = true,
+			},
+			{
+				name = "I_ConduitShaft",
+				purpose = "Vertical conduit transfer bay linking electrical and ventilation runs.",
+				height = 20,
+			},
+			{
+				name = "I_RelayWorkshop",
+				purpose = "A maintenance bench for relay assemblies and field repairs.",
+				height = 12,
+			},
+			{
+				name = "I_CompressorBay",
+				purpose = "Compressed-air machinery bay with a wall-mounted distribution manifold.",
+				height = 16,
+			},
+			{
+				name = "I_FilterRoom",
+				purpose = "Dust and chemical filter room with oversized removable cartridges.",
+				height = 12,
+			},
+			{
+				name = "I_SteamControl",
+				purpose = "A steam control station with pressure gauges and manual valves.",
+				height = 14,
+				emergency = true,
+			},
+			{
+				name = "I_ValveHall",
+				purpose = "Valve hall separating coolant, waste water and fire-suppression lines.",
+				height = 18,
+			},
+			{
+				name = "I_TransitJunction",
+				purpose = "A broad junction between the cargo pipe tunnel and the generator hall.",
+				height = 16,
+			},
+			{
+				name = "I_GratingCatwalk",
+				purpose = "A grated transfer bay above a deep drainage trench.",
+				height = 20,
+				emergency = true,
+			},
+		},
+	},
+	{
+		area = "J",
+		theme = "residential",
+		style = "default",
+		rooms = {
+			{
+				name = "J_DormitoryEast",
+				purpose = "An east dormitory with bolted bunks and abandoned staff effects.",
+				height = 12,
+			},
+			{
+				name = "J_DormitoryWest",
+				purpose = "A second dormitory with a different bunk arrangement and damaged lockers.",
+				height = 12,
+			},
+			{
+				name = "J_KitchenColdStore",
+				purpose = "Food cold store serving the staff kitchen before the evacuation.",
+				height = 14,
+				emergency = true,
+			},
+			{
+				name = "J_MessHall",
+				purpose = "Staff mess hall with overturned tables and a serving counter.",
+				height = 16,
+			},
+			{
+				name = "J_ShowerBlock",
+				purpose = "Communal washroom with cracked tile and stalled water pipes.",
+				height = 12,
+			},
+			{
+				name = "J_LaundryRoom",
+				purpose = "Laundry room with industrial washers and linen racks.",
+				height = 14,
+			},
+			{
+				name = "J_StaffLounge",
+				purpose = "A quiet lounge with an old sofa, table and dead wall display.",
+				height = 12,
+			},
+			{
+				name = "J_QuartersAlpha",
+				purpose = "Compact quarters assigned to the first research shift.",
+				height = 12,
+			},
+			{
+				name = "J_QuartersBeta",
+				purpose = "Compact quarters assigned to the overnight engineering shift.",
+				height = 12,
+			},
+			{
+				name = "J_CommonRoom",
+				purpose = "A shared common room with personal effects left in place.",
+				height = 14,
+			},
+			{
+				name = "J_StorageCloset",
+				purpose = "Household supply closet with empty shelves and a collapsed cart.",
+				height = 10,
+			},
+			{
+				name = "J_QuietRoom",
+				purpose = "A small quiet room intended for staff after long isolation shifts.",
+				height = 12,
+			},
+			{
+				name = "J_BunkHall",
+				purpose = "The staff housing spine, with sleeping rooms branching from both sides.",
+				height = 16,
+			},
+			{
+				name = "J_Housekeeping",
+				purpose = "Housekeeping store with a utility sink and sealed cleaning drums.",
+				height = 12,
+				emergency = true,
+			},
+			{
+				name = "J_DutyOfficerRoom",
+				purpose = "Duty officer's room with a desk facing the residential corridor.",
+				height = 14,
+			},
+		},
+	},
+	{
+		area = "K",
+		theme = "medical",
+		style = "tiles",
+		rooms = {
+			{
+				name = "K_Triage",
+				purpose = "Triage bay where exposed staff were sorted by symptom severity.",
+				height = 14,
+			},
+			{
+				name = "K_ImagingSuite",
+				purpose = "Imaging suite with a shielded diagnostic gantry.",
+				height = 16,
+			},
+			{
+				name = "K_XRayControl",
+				purpose = "Lead-lined control booth overlooking the imaging suite.",
+				height = 12,
+			},
+			{
+				name = "K_BloodLab",
+				purpose = "Blood analysis laboratory with a refrigerated sample station.",
+				height = 12,
+				emergency = true,
+			},
+			{
+				name = "K_SterileSupply",
+				purpose = "Sterile supply room with sealed cabinets and wrapped instrument trays.",
+				height = 12,
+			},
+			{
+				name = "K_RehabRoom",
+				purpose = "A rehabilitation room with support rails and a damaged exercise cycle.",
+				height = 14,
+			},
+			{
+				name = "K_DentalBay",
+				purpose = "Dental treatment bay abandoned mid-procedure.",
+				height = 12,
+			},
+			{
+				name = "K_RecoveryWard",
+				purpose = "Recovery ward with two beds divided by privacy screens.",
+				height = 16,
+			},
+			{
+				name = "K_InfectionControl",
+				purpose = "The clean-side medical corridor and contamination-control checkpoint.",
+				height = 12,
+				emergency = true,
+			},
+			{
+				name = "K_CleanRoom",
+				purpose = "A small clean room for preparing sealed medical equipment.",
+				height = 14,
+			},
+			{
+				name = "K_MedRecords",
+				purpose = "Medical records station holding treatment histories and exposure charts.",
+				height = 12,
+			},
+			{
+				name = "K_TreatmentBay",
+				purpose = "General treatment bay with a trolley, monitor and instrument stand.",
+				height = 14,
+			},
+			{
+				name = "K_DeconRoom",
+				purpose = "Decontamination room with floor drains and a disabled wash cycle.",
+				height = 14,
+				emergency = true,
+			},
+			{
+				name = "K_ObservationWard",
+				purpose = "Observation ward with one-way viewing panels facing patient spaces.",
+				height = 16,
+			},
+			{
+				name = "K_AutoclaveRoom",
+				purpose = "Instrument sterilization room with a heavy pressure vessel.",
+				height = 14,
+			},
+		},
+	},
+	{
+		area = "L",
+		theme = "research",
+		style = "lab",
+		rooms = {
+			{
+				name = "L_Cryogenics",
+				purpose = "Cryogenic plant used to preserve signal-sensitive specimens.",
+				height = 18,
+			},
+			{
+				name = "L_CognitiveTest",
+				purpose = "A test chamber designed to measure perception under signal exposure.",
+				height = 14,
+				emergency = true,
+			},
+			{
+				name = "L_AnimalLab",
+				purpose = "A restricted animal study room with empty observation cages.",
+				height = 14,
+			},
+			{
+				name = "L_SignalArray",
+				purpose = "A calibration bay for directional signal receiver arrays.",
+				height = 18,
+			},
+			{
+				name = "L_FaradayCage",
+				purpose = "Shielded Faraday enclosure used to isolate test equipment.",
+				height = 16,
+			},
+			{
+				name = "L_PrototypeChamber",
+				purpose = "Prototype workshop for a failed signal amplification device.",
+				height = 16,
+				emergency = true,
+			},
+			{
+				name = "L_ObservationVault",
+				purpose = "Sealed observation vault with a narrow reinforced viewing slit.",
+				height = 14,
+			},
+			{
+				name = "L_AnomalyLab",
+				purpose = "Anomaly lab where recorded readings stopped matching instruments.",
+				height = 18,
+			},
+			{
+				name = "L_ResonanceRoom",
+				purpose = "Resonance test room with suspended acoustic measurement panels.",
+				height = 16,
+			},
+			{
+				name = "L_ContainmentAnnex",
+				purpose = "Secondary containment annex for unstable experimental equipment.",
+				height = 16,
+				emergency = true,
+			},
+			{
+				name = "L_ExperimentControl",
+				purpose = "Control room for the deep research experiment sequence.",
+				height = 14,
+			},
+			{
+				name = "L_SpecimenArchive",
+				purpose = "Cold specimen archive with numbered sample cabinets.",
+				height = 14,
+			},
+			{
+				name = "L_TestChamber",
+				purpose = "A modular test chamber with adjustable observation positions.",
+				height = 20,
+			},
+			{
+				name = "L_ResearchSilo",
+				purpose = "A long shielded research gallery extending north from the deep archive.",
+				height = 22,
+				emergency = true,
+			},
+			{
+				name = "L_FieldLab",
+				purpose = "A field lab for comparing raw sensor recordings with station data.",
+				height = 16,
+			},
+		},
+	},
+	{
+		area = "M",
+		theme = "ruined",
+		style = "default",
+		rooms = {
+			{
+				name = "M_FloodedPassage",
+				purpose = "A shallow flooded passage marked by waterline stains and debris.",
+				height = 12,
+				emergency = true,
+			},
+			{
+				name = "M_SubsidenceHall",
+				purpose = "A settling hall with cracked supports and a dropped ceiling line.",
+				height = 16,
+			},
+			{
+				name = "M_RedSector",
+				purpose = "A sealed emergency sector lit only by its remaining warning circuit.",
+				height = 14,
+				emergency = true,
+			},
+			{
+				name = "M_RubbleTunnel",
+				purpose = "A partially collapsed service tunnel with a clear path through rubble.",
+				height = 12,
+			},
+			{
+				name = "M_EmergencyShelter",
+				purpose = "A temporary shelter assembled during the first containment failure.",
+				height = 14,
+			},
+			{
+				name = "M_ServiceCollapse",
+				purpose = "A damaged maintenance bay with fallen panels along one wall.",
+				height = 16,
+				emergency = true,
+			},
+			{
+				name = "M_QuarantineOverflow",
+				purpose = "Overflow quarantine space hastily divided by portable barriers.",
+				height = 14,
+			},
+			{
+				name = "M_LowWaterPump",
+				purpose = "A low pump room draining the station's lowest damaged sector.",
+				height = 12,
+				emergency = true,
+			},
+			{
+				name = "M_BreachCorridor",
+				purpose = "A reinforced corridor with a patched breach in its outer shell.",
+				height = 14,
+			},
+			{
+				name = "M_ShelterStore",
+				purpose = "Emergency stores stripped of most food and medical supplies.",
+				height = 12,
+			},
+			{
+				name = "M_AbandonedDorm",
+				purpose = "A dormitory abandoned before its occupants could collect their belongings.",
+				height = 14,
+				emergency = true,
+			},
+			{
+				name = "M_SealedStairwell",
+				purpose = "A stairwell sealed after structural movement below the landing.",
+				height = 20,
+			},
+			{
+				name = "M_SpillResponse",
+				purpose = "A response station for containing chemical and coolant spills.",
+				height = 14,
+				emergency = true,
+			},
+			{
+				name = "M_DamagedCrossing",
+				purpose = "A damaged crossing with exposed supports and alternate routes around debris.",
+				height = 18,
+			},
+			{
+				name = "M_RubbleBay",
+				purpose = "A quiet rubble bay where the emergency lights still hold steady.",
+				height = 16,
+			},
+		},
+	},
+	{
+		area = "N",
+		theme = "signal",
+		style = "metal",
+		rooms = {
+			{
+				name = "N_SignalDescent",
+				purpose = "The main signal transfer corridor leading east from the original source lab.",
+				height = 18,
+				emergency = true,
+			},
+			{
+				name = "N_DeepCore",
+				purpose = "A deep equipment core built around the earliest recorded signal source.",
+				height = 24,
+			},
+			{
+				name = "N_ResonanceCore",
+				purpose = "A resonant chamber where the signal pattern repeats without a transmitter.",
+				height = 22,
+				emergency = true,
+			},
+			{
+				name = "N_ObservationRing",
+				purpose = "A ring-shaped observation bay facing the sealed core chamber.",
+				height = 20,
+			},
+			{
+				name = "N_ColdVault",
+				purpose = "A cold vault holding the station's first physical signal recordings.",
+				height = 16,
+			},
+			{
+				name = "N_ExperimentPit",
+				purpose = "A sunken experiment bay with a safe perimeter path around the pit.",
+				height = 24,
+				emergency = true,
+			},
+			{
+				name = "N_CentralArray",
+				purpose = "The central array that distributed the signal through the facility.",
+				height = 24,
+			},
+			{
+				name = "N_SignalLocus",
+				purpose = "The strongest measured point of the signal, with no known power feed.",
+				height = 22,
+				emergency = true,
+			},
+			{
+				name = "N_LastControl",
+				purpose = "The final manual control station for the core containment system.",
+				height = 16,
+			},
+			{
+				name = "N_ContainmentLock",
+				purpose = "A reinforced containment lock protecting the evacuation route.",
+				height = 18,
+				emergency = true,
+			},
+			{
+				name = "N_FinalAirlock",
+				purpose = "The terminal airlock leading to the lower lift shaft.",
+				height = 18,
+			},
+		},
+	},
+}
+
+local originalConnectionCount = #Layout.connections
+local COLUMN_WIDTHS = { 20, 28, 22, 36, 18, 30, 24, 40, 20, 26, 34, 18, 28, 22, 32 }
+local ROW_DEPTHS = { 18, 26, 34, 20, 30, 24 }
+local GRID_COLUMNS = #COLUMN_WIDTHS
+local GRID_ORIGIN_X = 180
+local GRID_ORIGIN_Z = 132
+local columnStarts = {}
+local rowStarts = {}
+local cursor = 0
+for column, width in COLUMN_WIDTHS do
+	columnStarts[column] = cursor
+	cursor += width
+end
+cursor = 0
+for row, depth in ROW_DEPTHS do
+	rowStarts[row] = cursor
+	cursor += depth
+end
+
+local roomByCell: { [string]: any } = {}
+local generatedRoomCount = 0
+for rowIndex, zone in expansionRows do
+	for slot, spec in zone.rooms do
+		generatedRoomCount += 1
+		local columnIndex = if rowIndex % 2 == 1 then slot else GRID_COLUMNS - slot + 1
+		local x0 = GRID_ORIGIN_X + columnStarts[columnIndex]
+		local z0 = GRID_ORIGIN_Z + rowStarts[rowIndex]
+		local room = {
+			name = spec.name,
+			area = zone.area,
+			x0 = x0,
+			x1 = x0 + COLUMN_WIDTHS[columnIndex],
+			z0 = z0,
+			z1 = z0 + ROW_DEPTHS[rowIndex],
+			height = spec.height,
+			style = zone.style,
+			emergency = spec.emergency == true,
+			roomNumber = 64 + generatedRoomCount,
+			theme = zone.theme,
+			variation = (generatedRoomCount - 1) % 4,
+		}
+		table.insert(Layout.rooms, room)
+		Layout.purposes[room.name] = spec.purpose
+		roomByCell[`{rowIndex}:{columnIndex}`] = room
+
+		local function connect(a: any, b: any)
+			local at: number
+			if a.x1 == b.x0 or b.x1 == a.x0 then
+				at = (math.max(a.z0, b.z0) + math.min(a.z1, b.z1)) / 2
+			else
+				at = (math.max(a.x0, b.x0) + math.min(a.x1, b.x1)) / 2
+			end
+			table.insert(
+				Layout.connections,
+				{ a = a.name, b = b.name, at = at, width = 6, door = false }
+			)
+		end
+
+		if generatedRoomCount == 1 then
+			connect(Layout.rooms[64], room)
+		end
+	end
+end
+
+-- Open every shared grid edge to provide alternate, legible routes and avoid doubled walls.
+for rowIndex, zone in expansionRows do
+	for slot, _spec in zone.rooms do
+		local columnIndex = if rowIndex % 2 == 1 then slot else GRID_COLUMNS - slot + 1
+		local room = roomByCell[`{rowIndex}:{columnIndex}`]
+		local right = roomByCell[`{rowIndex}:{columnIndex + 1}`]
+		local below = roomByCell[`{rowIndex + 1}:{columnIndex}`]
+		local function connect(a: any, b: any)
+			local at: number
+			if a.x1 == b.x0 or b.x1 == a.x0 then
+				at = (math.max(a.z0, b.z0) + math.min(a.z1, b.z1)) / 2
+			else
+				at = (math.max(a.x0, b.x0) + math.min(a.x1, b.x1)) / 2
+			end
+			table.insert(
+				Layout.connections,
+				{ a = a.name, b = b.name, at = at, width = 6, door = false }
+			)
+		end
+		if right then
+			local a, b = room, right
+			if a.x0 > b.x0 then
+				a, b = b, a
+			end
+			connect(a, b)
+		end
+		if below then
+			connect(room, below)
+		end
+	end
+end
+
+-- Reflow the 86 added rooms into existing A-H departments. The old v6 grid is discarded.
+-- Layout v8 also widens the original spine and adjusts its eight attached bay footprints;
+-- authored mission connections remain unchanged.
+local placements: { [string]: any } = {}
+local expansionConnections: { { a: string, b: string, width: number? } } = {}
+local placementCount = 0
+
+local function place(
+	name: string,
+	area: string,
+	x0: number,
+	x1: number,
+	z0: number,
+	z1: number,
+	layoutRole: string?
+)
+	assert(placements[name] == nil, "duplicate expansion placement: " .. name)
+	placements[name] = { area = area, x0 = x0, x1 = x1, z0 = z0, z1 = z1, layoutRole = layoutRole }
+	placementCount += 1
+end
+
+local function connect(a: string, b: string, width: number?)
+	table.insert(expansionConnections, { a = a, b = b, width = width or 8 })
+end
+
+-- A. Staff housing: a straight hall with sleeping, dining and wash rooms on both sides.
+place("J_BunkHall", "A", -224, 0, 4, 16, "corridor")
+local housingNorth = {
+	"J_DormitoryEast",
+	"J_DormitoryWest",
+	"J_KitchenColdStore",
+	"J_MessHall",
+	"J_ShowerBlock",
+	"J_LaundryRoom",
+	"J_StaffLounge",
+}
+local housingNorthWidths = { 26, 30, 34, 28, 32, 36, 38 }
+local housingCursor = -224
+for index, name in housingNorth do
+	local width = housingNorthWidths[index]
+	place(name, "A", housingCursor, housingCursor + width, -20, 4)
+	connect("J_BunkHall", name)
+	housingCursor += width
+end
+
+local housingSouth = {
+	"J_QuartersAlpha",
+	"J_QuartersBeta",
+	"J_CommonRoom",
+	"J_StorageCloset",
+	"J_QuietRoom",
+	"J_Housekeeping",
+	"J_DutyOfficerRoom",
+}
+local housingSouthWidths = { 30, 30, 30, 32, 32, 34, 36 }
+housingCursor = -224
+for index, name in housingSouth do
+	local width = housingSouthWidths[index]
+	place(name, "A", housingCursor, housingCursor + width, 16, 40)
+	connect("J_BunkHall", name)
+	housingCursor += width
+end
+connect("A_Elevator", "J_BunkHall")
+
+-- B/C. Add a broad transfer hall and small north/south service rooms. The v8 main spine is
+-- 16 studs wide, with its adjoining rooms shortened by two studs along their shared edge.
+place("M_DamagedCrossing", "E", 284, 324, 16, 44, "hub")
+connect("E_QuarantineCorridor", "M_DamagedCrossing")
+connect("M_DamagedCrossing", "M_QuarantineOverflow", 4)
+place("I_ConduitShaft", "B", 216, 224, -20, -2, "passage")
+connect("B_NorthCorridor", "I_ConduitShaft")
+connect("I_ConduitShaft", "C_Observation", 4)
+place("I_RelayWorkshop", "B", 196, 204, 50, 62, "service")
+connect("B_SouthCorridor", "I_RelayWorkshop", 4)
+connect("I_RelayWorkshop", "D_Antechamber", 4)
+connect("G_ServiceCorridor", "I_RelayWorkshop", 4)
+connect("G_Ventilation", "I_RelayWorkshop", 4)
+
+-- C/F. Deep research branches north from the archive as a straight gallery with room bays.
+place("L_ResearchSilo", "C", 152, 184, -232, -92, "corridor")
+connect("F_DeepArchive", "L_ResearchSilo")
+local researchWest = {
+	"L_Cryogenics",
+	"L_CognitiveTest",
+	"L_AnimalLab",
+	"L_SignalArray",
+	"L_FaradayCage",
+	"L_PrototypeChamber",
+	"L_ObservationVault",
+}
+local researchWestWidths = { 24, 28, 32, 20, 30, 26, 32 }
+local researchEast = {
+	"L_AnomalyLab",
+	"L_ResonanceRoom",
+	"L_ContainmentAnnex",
+	"L_ExperimentControl",
+	"L_SpecimenArchive",
+	"L_TestChamber",
+	"L_FieldLab",
+}
+local researchEastWidths = { 28, 32, 24, 30, 22, 32, 26 }
+for index = 1, 7 do
+	local z0 = -232 + (index - 1) * 20
+	local z1 = z0 + 20
+	local westName = researchWest[index]
+	local westWidth = researchWestWidths[index]
+	local westArea = if westName == "L_ObservationVault" then "F" else "C"
+	place(westName, westArea, 152 - westWidth, 152, z0, z1)
+	connect("L_ResearchSilo", westName)
+	local eastName = researchEast[index]
+	local eastWidth = researchEastWidths[index]
+	local eastArea = if eastName == "L_SpecimenArchive" then "F" else "C"
+	place(eastName, eastArea, 184, 184 + eastWidth, z0, z1)
+	connect("L_ResearchSilo", eastName)
+end
+
+-- E. Medical wing: a wide corridor grows east from the morgue, with treatment rooms on both sides.
+place("K_InfectionControl", "E", 392, 560, 4, 16, "corridor")
+connect("E_Morgue", "K_InfectionControl")
+local medicalNorth = {
+	"K_ImagingSuite",
+	"K_XRayControl",
+	"K_BloodLab",
+	"K_SterileSupply",
+	"K_DentalBay",
+	"K_RecoveryWard",
+	"K_MedRecords",
+}
+local medicalSouth = {
+	"K_Triage",
+	"K_RehabRoom",
+	"K_CleanRoom",
+	"K_TreatmentBay",
+	"K_DeconRoom",
+	"K_ObservationWard",
+	"K_AutoclaveRoom",
+}
+local medicalDepths = { 20, 24, 28, 22, 26, 30, 24 }
+for index = 1, 7 do
+	local x0 = 392 + (index - 1) * 24
+	local x1 = x0 + 24
+	local depth = medicalDepths[index]
+	local northName = medicalNorth[index]
+	place(northName, "E", x0, x1, 4 - depth, 4)
+	connect("K_InfectionControl", northName)
+	local southName = medicalSouth[index]
+	place(southName, "E", x0, x1, 16, 16 + depth)
+	connect("K_InfectionControl", southName)
+end
+place("M_QuarantineOverflow", "E", 324, 352, 24, 52)
+place("M_SpillResponse", "E", 352, 392, 24, 52)
+connect("E_IsolationChamber", "M_QuarantineOverflow")
+connect("M_QuarantineOverflow", "M_SpillResponse")
+connect("E_Morgue", "M_SpillResponse")
+
+-- G/H. The cargo service wing is a single aisle with equipment bays along one side.
+place("I_PumpGallery", "H", -24, -8, 44, 244, "corridor")
+place("I_BulkheadService", "H", -8, 4, 44, 64, "airlock")
+connect("I_PumpGallery", "I_BulkheadService")
+connect("I_BulkheadService", "H_FreightElevator")
+local cargoServiceRooms = {
+	"I_CoolingPlant",
+	"I_CableVault",
+	"I_WaterTreatment",
+	"I_SumpRoom",
+	"I_CompressorBay",
+	"I_FilterRoom",
+	"I_SteamControl",
+	"I_ValveHall",
+	"I_GratingCatwalk",
+}
+local cargoServiceWidths = { 32, 28, 36, 30, 24, 34, 26, 32, 36 }
+for index, name in cargoServiceRooms do
+	local z0 = 64 + (index - 1) * 20
+	local width = cargoServiceWidths[index]
+	place(name, "H", -24 - width, -24, z0, z0 + 20)
+	connect("I_PumpGallery", name)
+end
+
+-- Power/cargo junction: bridge the pipe tunnel, generator hall, cargo route and observation wing.
+place("I_TransitJunction", "G", 40, 76, 68, 92, "hub")
+connect("H_CargoCorridor", "I_TransitJunction")
+connect("G_PipeTunnel", "I_TransitJunction")
+connect("G_GeneratorHall", "I_TransitJunction")
+place("I_HeatExchanger", "G", 40, 76, 92, 116)
+connect("I_TransitJunction", "I_HeatExchanger")
+connect("G_TransformerRoom", "I_HeatExchanger", 4)
+connect("H_ObservationChamber", "I_HeatExchanger")
+
+-- H. Damaged containment rooms follow the existing cells as a straight southbound branch.
+place("M_BreachCorridor", "H", 24, 40, 180, 300, "corridor")
+connect("H_ContainmentCells", "M_BreachCorridor")
+local failureWest = {
+	"M_FloodedPassage",
+	"M_SubsidenceHall",
+	"M_RubbleTunnel",
+	"M_EmergencyShelter",
+	"M_ServiceCollapse",
+	"M_LowWaterPump",
+}
+local failureWestWidths = { 32, 28, 24, 30, 26, 32 }
+local failureEast = {
+	"M_RedSector",
+	"M_ShelterStore",
+	"M_AbandonedDorm",
+	"M_SealedStairwell",
+	"M_RubbleBay",
+}
+local failureEastWidths = { 26, 32, 28, 24, 30 }
+for index, name in failureWest do
+	local z0 = 180 + (index - 1) * 20
+	local width = failureWestWidths[index]
+	place(name, "H", 24 - width, 24, z0, z0 + 20)
+	connect("M_BreachCorridor", name)
+end
+for index, name in failureEast do
+	local z0 = 180 + (index - 1) * 20
+	local width = failureEastWidths[index]
+	place(name, "H", 40, 40 + width, z0, z0 + 20)
+	connect("M_BreachCorridor", name)
+end
+
+-- H. Signal Core: a straight eastbound gallery with grouped rooms and a terminal airlock.
+place("N_SignalDescent", "H", 180, 460, 128, 140, "corridor")
+connect("H_ResearchLab", "N_SignalDescent")
+local signalNorth = {
+	{ name = "N_DeepCore", x0 = 192, x1 = 232 },
+	{ name = "N_ObservationRing", x0 = 270, x1 = 310 },
+	{ name = "N_ColdVault", x0 = 326, x1 = 366 },
+	{ name = "N_CentralArray", x0 = 382, x1 = 422 },
+}
+for _, room in signalNorth do
+	place(room.name, "H", room.x0, room.x1, 104, 128)
+	connect("N_SignalDescent", room.name)
+end
+local signalSouth = {
+	{ name = "N_ResonanceCore", x0 = 196, x1 = 236 },
+	{ name = "N_ExperimentPit", x0 = 252, x1 = 292 },
+	{ name = "N_SignalLocus", x0 = 308, x1 = 348 },
+	{ name = "N_LastControl", x0 = 364, x1 = 404 },
+	{ name = "N_ContainmentLock", x0 = 408, x1 = 448 },
+}
+for _, room in signalSouth do
+	place(room.name, "H", room.x0, room.x1, 140, 168)
+	connect("N_SignalDescent", room.name)
+end
+place("N_FinalAirlock", "H", 460, 492, 122, 146, "airlock")
+connect("N_SignalDescent", "N_FinalAirlock")
+
+assert(placementCount == 86, "expected 86 placements, got " .. tostring(placementCount))
+for index = 65, #Layout.rooms do
+	local room = Layout.rooms[index]
+	local placement = placements[room.name]
+	assert(placement ~= nil, "missing expansion placement: " .. room.name)
+	room.area = placement.area
+	room.x0 = placement.x0
+	room.x1 = placement.x1
+	room.z0 = placement.z0
+	room.z1 = placement.z1
+	room.layoutRole = placement.layoutRole
+end
+
+-- Remove the temporary v6 grid edges; keep every original connection intact.
+for index = #Layout.connections, originalConnectionCount + 1, -1 do
+	table.remove(Layout.connections, index)
+end
+
+local roomByName: { [string]: any } = {}
+for _, room in Layout.rooms do
+	roomByName[room.name] = room
+end
+for _, connection in expansionConnections do
+	local a = roomByName[connection.a]
+	local b = roomByName[connection.b]
+	assert(a and b, "unknown expansion connection: " .. connection.a .. " <-> " .. connection.b)
+	local at: number
+	if a.x1 == b.x0 or b.x1 == a.x0 then
+		local low = math.max(a.z0, b.z0)
+		local high = math.min(a.z1, b.z1)
+		assert(
+			high > low,
+			"rooms do not share an edge: " .. connection.a .. " <-> " .. connection.b
+		)
+		at = (low + high) / 2
+	else
+		local low = math.max(a.x0, b.x0)
+		local high = math.min(a.x1, b.x1)
+		assert(
+			high > low,
+			"rooms do not share an edge: " .. connection.a .. " <-> " .. connection.b
+		)
+		at = (low + high) / 2
+	end
+	table.insert(Layout.connections, {
+		a = connection.a,
+		b = connection.b,
+		at = at,
+		width = connection.width or 8,
+		door = false,
+	})
+end
+
+return Layout

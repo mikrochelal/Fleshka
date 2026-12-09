@@ -11,6 +11,7 @@ local UserInputService = game:GetService("UserInputService")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Net = require(Shared:WaitForChild("Net"))
 local GameState = require(Shared:WaitForChild("GameState"))
+local InteractionRules = require(Shared:WaitForChild("InteractionRules"))
 local Theme = require(script.Parent.Parent:WaitForChild("UI"):WaitForChild("Theme"))
 local Logger = require(Shared:WaitForChild("Logger"))
 
@@ -25,6 +26,7 @@ local InteractionPromptController = {}
 type TrackedPrompt = {
 	model: Instance,
 	anchor: BasePart,
+	prompt: ProximityPrompt?,
 	kind: string,
 	id: string,
 	connections: { RBXScriptConnection },
@@ -33,6 +35,7 @@ type TrackedPrompt = {
 	billboard: BillboardGui?,
 	label: TextLabel?,
 	icon: ImageLabel?,
+	keyHint: TextLabel?,
 	-- State
 	lastActionText: string,
 	lastObjectText: string,
@@ -44,6 +47,9 @@ type TrackedPrompt = {
 }
 
 local tracked: { [Instance]: TrackedPrompt } = {}
+local pendingKindConnections: { [Instance]: RBXScriptConnection } = {}
+local pendingWorkspaceConnections: { [Instance]: RBXScriptConnection } = {}
+local track: (Instance) -> ()
 
 -- Kind-specific state configurations
 local KIND_STATE_CONFIG = {
@@ -81,10 +87,26 @@ local KIND_STATE_CONFIG = {
 		Tripped = { text = "Breaker Tripped", color = Theme.Color.Warning, icon = "rbxassetid://0" },
 	},
 	MainLever = {
-		Default = { text = "Throw the main lever", color = Theme.Color.Text, icon = "rbxassetid://0" },
-		NotReady = { text = "Engage the breakers first", color = Theme.Color.Warning, icon = "rbxassetid://0" },
-		Ready = { text = "Pull to restore power", color = Theme.Color.Accent, icon = "rbxassetid://0" },
-		Restoring = { text = "Restoring power...", color = Theme.Color.Accent, icon = "rbxassetid://0" },
+		Default = {
+			text = "Throw the main lever",
+			color = Theme.Color.Text,
+			icon = "rbxassetid://0",
+		},
+		NotReady = {
+			text = "Engage the breakers first",
+			color = Theme.Color.Warning,
+			icon = "rbxassetid://0",
+		},
+		Ready = {
+			text = "Pull to restore power",
+			color = Theme.Color.Accent,
+			icon = "rbxassetid://0",
+		},
+		Restoring = {
+			text = "Restoring power...",
+			color = Theme.Color.Accent,
+			icon = "rbxassetid://0",
+		},
 		On = { text = "Power restored", color = Theme.Color.Accent, icon = "rbxassetid://0" },
 	},
 	Keypad = {
@@ -125,6 +147,15 @@ local function anchorPart(target: Instance): BasePart?
 	return nil
 end
 
+local function keyHintText(inputType: Enum.UserInputType): string
+	if inputType == Enum.UserInputType.Touch then
+		return "TAP"
+	elseif string.find(inputType.Name, "Gamepad") then
+		return "X"
+	end
+	return "E"
+end
+
 -- Creates the billboard UI for an interactable.
 local function createBillboard(target: Instance, kind: string): TrackedPrompt?
 	local primary = anchorPart(target)
@@ -132,7 +163,7 @@ local function createBillboard(target: Instance, kind: string): TrackedPrompt?
 		return nil
 	end
 
-	local offsetY = math.max(1.35, math.min(3.2, primary.Size.Y * 0.5 + 0.9))
+	local offsetY = InteractionRules.promptOffsetY(primary.Size.Y)
 	local billboard = Instance.new("BillboardGui")
 	billboard.Name = "TLS_InteractionPrompt"
 	billboard.Adornee = primary
@@ -162,13 +193,18 @@ local function createBillboard(target: Instance, kind: string): TrackedPrompt?
 	}, frame)
 	Theme.padding(frame, 12, 8)
 
-	local icon = Theme.make("ImageLabel", {
-		Name = "PromptIcon",
+	local keyHint = Theme.make("TextLabel", {
+		Name = "PromptKey",
 		Size = UDim2.fromOffset(32, 32),
-		BackgroundTransparency = 1,
-		Image = "",
-		ImageColor3 = Theme.Color.Text,
+		BackgroundColor3 = Theme.Color.Panel,
+		BorderSizePixel = 0,
+		Font = Theme.Font.Medium,
+		Text = keyHintText(UserInputService:GetLastInputType()),
+		TextSize = 13,
+		TextColor3 = Theme.Color.Text,
 	}, frame)
+	Theme.corner(keyHint, 6)
+	Theme.border(keyHint, Theme.Color.Accent, 0.45)
 
 	local label = Theme.make("TextLabel", {
 		Name = "PromptLabel",
@@ -185,18 +221,50 @@ local function createBillboard(target: Instance, kind: string): TrackedPrompt?
 	return {
 		model = target,
 		anchor = primary,
+		prompt = nil,
 		kind = kind,
 		id = tostring(target:GetAttribute("Id") or ""),
 		connections = {},
 		baseOffsetY = offsetY,
 		billboard = billboard,
 		label = label,
-		icon = icon,
+		icon = nil,
+		keyHint = keyHint,
 		lastActionText = "",
 		lastObjectText = "",
 		lastEnabled = true,
 		lastState = "Default",
 	}
+end
+
+local function trackWhenInWorkspace(target: Instance)
+	if not isTrackable(target) or tracked[target] then
+		return
+	end
+	if target:IsDescendantOf(workspace) then
+		track(target)
+		return
+	end
+	-- Ignore authored backups/assets outside Workspace. A replicated, tagged object can arrive
+	-- before its parent; wait for its ancestry only while it is not in another live service.
+	if target:IsDescendantOf(game) or pendingWorkspaceConnections[target] then
+		return
+	end
+	local function resolveWorkspace()
+		if not target:IsDescendantOf(workspace) then
+			return
+		end
+		local connection = pendingWorkspaceConnections[target]
+		pendingWorkspaceConnections[target] = nil
+		if connection then
+			connection:Disconnect()
+		end
+		task.defer(track, target)
+	end
+	local connection = target.AncestryChanged:Connect(resolveWorkspace)
+	pendingWorkspaceConnections[target] = connection
+	-- Close the gap where parenting changes while the listener is being installed.
+	resolveWorkspace()
 end
 
 -- Gets the current state key for an interactable based on its attributes
@@ -315,7 +383,9 @@ local function updatePrompt(data: TrackedPrompt)
 		return
 	end
 
+	local prompt = data.prompt
 	local enabled = data.model:GetAttribute("InteractEnabled") ~= false
+		and (if prompt then prompt.Enabled else data.kind == "Door")
 	local actionValue = data.model:GetAttribute("ActionText")
 	local objectValue = data.model:GetAttribute("ObjectText")
 	local actionText = if type(actionValue) == "string" then actionValue else nil
@@ -352,6 +422,9 @@ local function updatePrompt(data: TrackedPrompt)
 	if data.icon and config.icon and config.icon ~= "" then
 		data.icon.Image = config.icon
 		data.icon.ImageColor3 = config.color
+	end
+	if data.keyHint then
+		data.keyHint.TextColor3 = config.color
 	end
 
 	-- Update border color
@@ -456,13 +529,46 @@ local function watchAttributes(data: TrackedPrompt)
 	end
 end
 
-local function track(target: Instance)
+local function bindPrompt(data: TrackedPrompt, child: Instance)
+	if not child:IsA("ProximityPrompt") or child.Name ~= "TLS_Prompt" or data.prompt == child then
+		return
+	end
+	data.prompt = child
+	table.insert(
+		data.connections,
+		child:GetPropertyChangedSignal("Enabled"):Connect(function()
+			updatePrompt(data)
+		end)
+	)
+	updatePrompt(data)
+end
+
+track = function(target: Instance)
 	if not isTrackable(target) or tracked[target] then
 		return
 	end
 
 	local kindValue = target:GetAttribute("Kind")
 	if type(kindValue) ~= "string" then
+		if pendingKindConnections[target] then
+			return
+		end
+		local function resolveKind()
+			if type(target:GetAttribute("Kind")) ~= "string" then
+				return
+			end
+			local connection = pendingKindConnections[target]
+			pendingKindConnections[target] = nil
+			if connection then
+				connection:Disconnect()
+			end
+			task.defer(track, target)
+		end
+		local connection = target:GetAttributeChangedSignal("Kind"):Connect(resolveKind)
+		pendingKindConnections[target] = connection
+		-- Attributes and tags may replicate in either order. Recheck after connecting so a
+		-- Kind update between the first read and Connect cannot strand this target untracked.
+		resolveKind()
 		return
 	end
 
@@ -473,10 +579,29 @@ local function track(target: Instance)
 
 	tracked[target] = data
 	watchAttributes(data)
+	for _, child in data.anchor:GetChildren() do
+		bindPrompt(data, child)
+	end
+	table.insert(
+		data.connections,
+		data.anchor.ChildAdded:Connect(function(child)
+			bindPrompt(data, child)
+		end)
+	)
 	updatePrompt(data)
 end
 
 local function untrack(target: Instance)
+	local workspaceConnection = pendingWorkspaceConnections[target]
+	if workspaceConnection then
+		workspaceConnection:Disconnect()
+		pendingWorkspaceConnections[target] = nil
+	end
+	local pending = pendingKindConnections[target]
+	if pending then
+		pending:Disconnect()
+		pendingKindConnections[target] = nil
+	end
 	local data = tracked[target]
 	if not data then
 		return
@@ -499,31 +624,63 @@ local function untrack(target: Instance)
 end
 
 function InteractionPromptController.Start(_self: any)
-	for _, target in CollectionService:GetTagged(INTERACTABLE_TAG) do
-		if isTrackable(target) and target:IsDescendantOf(workspace) then
-			track(target)
+	UserInputService.LastInputTypeChanged:Connect(function(inputType)
+		local text = keyHintText(inputType)
+		for _, data in tracked do
+			if data.keyHint then
+				data.keyHint.Text = text
+			end
 		end
-	end
-
-	for _, target in CollectionService:GetTagged(DOOR_TAG) do
-		if isTrackable(target) and target:IsDescendantOf(workspace) then
-			track(target)
-		end
-	end
+	end)
 
 	CollectionService:GetInstanceAddedSignal(INTERACTABLE_TAG):Connect(function(target)
-		if isTrackable(target) and target:IsDescendantOf(workspace) then
-			track(target)
-		end
+		trackWhenInWorkspace(target)
 	end)
 	CollectionService:GetInstanceRemovedSignal(INTERACTABLE_TAG):Connect(untrack)
 
 	CollectionService:GetInstanceAddedSignal(DOOR_TAG):Connect(function(target)
-		if isTrackable(target) and target:IsDescendantOf(workspace) then
-			track(target)
-		end
+		trackWhenInWorkspace(target)
 	end)
 	CollectionService:GetInstanceRemovedSignal(DOOR_TAG):Connect(untrack)
+	workspace.DescendantAdded:Connect(function(instance)
+		if not (instance:IsA("Model") or instance:IsA("BasePart")) then
+			return
+		end
+		local candidate: Instance? = instance
+		while candidate and candidate ~= workspace do
+			if
+				CollectionService:HasTag(candidate, INTERACTABLE_TAG)
+				or CollectionService:HasTag(candidate, DOOR_TAG)
+			then
+				trackWhenInWorkspace(candidate)
+			end
+			candidate = candidate.Parent
+		end
+	end)
+
+	local function scanTaggedWorldObjects()
+		for _, tag in { INTERACTABLE_TAG, DOOR_TAG } do
+			for _, target in CollectionService:GetTagged(tag) do
+				if isTrackable(target) and target:IsDescendantOf(workspace) then
+					local primary = anchorPart(target)
+					local billboard = primary and primary:FindFirstChild("TLS_InteractionPrompt")
+					if type(target:GetAttribute("Kind")) == "string" and not billboard then
+						untrack(target)
+						track(target)
+					end
+				end
+			end
+		end
+	end
+	-- Subscribe first, then scan. A short second scan catches streamed runtime assemblies whose
+	-- tag, attributes, and primary part replicate in separate steps during server startup.
+	scanTaggedWorldObjects()
+	task.spawn(function()
+		for _ = 1, 12 do
+			task.wait(0.5)
+			scanTaggedWorldObjects()
+		end
+	end)
 
 	log:info("InteractionPromptController started")
 end

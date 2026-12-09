@@ -4,6 +4,7 @@
 -- procedural model built from Parts with a Root part as PrimaryPart.
 
 local RunService = game:GetService("RunService")
+local MonsterAnimator = require(script.Parent.MonsterAnimator)
 
 export type AnimationState =
 	| "Idle"
@@ -144,14 +145,16 @@ function AnimationController.new(model: Model, monsterType: string): AnimationCo
 	end
 
 	local artGroups: { ArtGroupBinding } = {}
-	for _, definition in {
-		{ "ArtTorso", "Torso" },
-		{ "ArtHead", "Head" },
-		{ "ArtArmLeft", "ArmLeft" },
-		{ "ArtArmRight", "ArmRight" },
-		{ "ArtLegLeft", "LegLeft" },
-		{ "ArtLegRight", "LegRight" },
-	} do
+	for _, definition in
+		{
+			{ "ArtTorso", "Torso" },
+			{ "ArtHead", "Head" },
+			{ "ArtArmLeft", "ArmLeft" },
+			{ "ArtArmRight", "ArmRight" },
+			{ "ArtLegLeft", "LegLeft" },
+			{ "ArtLegRight", "LegRight" },
+		}
+	do
 		local group = model:FindFirstChild(definition[1])
 		local bone = model:FindFirstChild(definition[2])
 		if group and group:IsA("Model") and bone and bone:IsA("BasePart") then
@@ -217,6 +220,8 @@ end
 -- Animation state for a monster
 export type AnimationInstance = {
 	config: AnimationConfig,
+	model: Model,
+	monsterType: string,
 	currentState: AnimationState,
 	stateTime: number,
 	connections: { RBXScriptConnection },
@@ -244,7 +249,13 @@ end
 
 -- Helper: apply a CFrame offset to a part relative to root
 local function applyOffset(root: BasePart, part: BasePart, offset: CFrame)
-	part.CFrame = root.CFrame * offset
+	local target = root.CFrame * offset
+	local motor = part:FindFirstChildWhichIsA("Motor6D")
+	if motor and motor.Part1 == part and motor.Part0 then
+		motor.Transform = motor.C0:Inverse() * motor.Part0.CFrame:ToObjectSpace(target) * motor.C1
+	else
+		part.CFrame = target
+	end
 end
 
 -- Stop all tweens for an animation instance
@@ -776,7 +787,7 @@ local function animateHeavyIdle(anim: AnimationInstance, dt: number)
 				applyOffset(root, plate, orig * CFrame.new(shift, 0, 0))
 				task.delay(0.5, function()
 					if plate and plate.Parent then
-						plate.CFrame = root.CFrame * orig
+						applyOffset(root, plate, orig)
 					end
 				end)
 			end
@@ -787,6 +798,9 @@ end
 -- Main animation update function
 local function updateAnimation(anim: AnimationInstance, dt: number)
 	local state = anim.currentState
+	if MonsterAnimator.setState(anim.model, anim.monsterType, state) then
+		return
+	end
 
 	if state == "Idle" then
 		animateIdle(anim, dt)
@@ -841,6 +855,8 @@ function AnimationController.start(model: Model, monsterType: string): Animation
 	local config = AnimationController.new(model, monsterType)
 	local anim: AnimationInstance = {
 		config = config,
+		model = model,
+		monsterType = monsterType,
 		currentState = "Idle",
 		stateTime = 0,
 		connections = {},
@@ -873,6 +889,7 @@ function AnimationController.stop(model: Model)
 
 	stopTweens(anim)
 	stopConnections(anim)
+	MonsterAnimator.stop(model)
 	activeAnimations[model] = nil
 end
 

@@ -397,7 +397,6 @@ do
 		"notify.power_restored",
 		"notify.power_failed",
 		"notify.breaker_engaged",
-		"notify.breaker_failed",
 		"notify.objective_complete",
 		"notify.objective_updated",
 		"notify.objective_hint",
@@ -413,11 +412,9 @@ do
 		"interact.calibrate",
 		"interact.engage",
 		"interact.activate",
-		"interact.door.open",
 		"interact.door.locked",
 		"interact.door.power_required",
 		"interact.breaker.engage",
-		"interact.breaker.order",
 		"interact.lever.pull",
 		"interact.radio.tune",
 		"interact.document.read",
@@ -451,14 +448,9 @@ do
 		-- Doors
 		"door.locked",
 		"door.power_required",
-		"door.open",
-		"door.close",
 		-- Power system
-		"power.breaker_order_title",
-		"power.breaker_step",
 		"power.main_lever",
 		"power.engage_breakers_first",
-		"power.wrong_order",
 		"power.restored",
 		-- Session
 		"session.waiting_players",
@@ -534,8 +526,6 @@ do
 		"interact.activate",
 		"interact.deactivate",
 		-- Doors
-		"interact.door.open",
-		"interact.door.close",
 		"interact.door.unlock",
 		"interact.door.locked",
 		"interact.door.power_required",
@@ -544,7 +534,6 @@ do
 		-- Breakers
 		"interact.breaker.engage",
 		"interact.breaker.disengage",
-		"interact.breaker.order",
 		-- Lever
 		"interact.lever.pull",
 		-- Radio

@@ -8,6 +8,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Net = require(Shared:WaitForChild("Net"))
 local Theme = require(script.Parent.Parent:WaitForChild("UI"):WaitForChild("Theme"))
+local InputController = require(script.Parent:WaitForChild("InputController"))
 
 local CLOSE_ACTION = "TLS_CloseDocument"
 local MAX_BODY_LENGTH = 6000
@@ -21,26 +22,35 @@ local titleLabel: TextLabel
 local dateLabel: TextLabel
 local bodyLabel: TextLabel
 local scroller: ScrollingFrame
+local transitionId = 0
 
 local function close()
 	if not screen.Enabled then
 		return
 	end
+	transitionId += 1
+	local closingId = transitionId
 	ContextActionService:UnbindAction(CLOSE_ACTION)
 	Theme.tween(dim, 0.15, { BackgroundTransparency = 1 })
 	Theme.tween(sheet, 0.15, { Position = UDim2.fromScale(0.5, 0.54) })
 	task.delay(0.16, function()
+		if transitionId ~= closingId then
+			return
+		end
 		screen.Enabled = false
+		InputController.setCursorUnlocked("Document", false)
 	end)
 end
 
 local function open(title: string, date: string, body: string)
+	transitionId += 1
 	titleLabel.Text = title
 	dateLabel.Text = date
 	bodyLabel.Text = body
 	scroller.CanvasPosition = Vector2.zero
 
 	screen.Enabled = true
+	InputController.setCursorUnlocked("Document", true)
 	dim.BackgroundTransparency = 1
 	sheet.Position = UDim2.fromScale(0.5, 0.54)
 	Theme.tween(dim, 0.2, { BackgroundTransparency = 0.45 })
@@ -150,8 +160,6 @@ local function build()
 		TextSize = 15,
 		TextColor3 = Theme.Color.Paper,
 		Text = "CLOSE  [X]",
-		-- Frees the mouse when the camera is in first person.
-		Modal = true,
 	}, sheet)
 	closeButton.Activated:Connect(close)
 end

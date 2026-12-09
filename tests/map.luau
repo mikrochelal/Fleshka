@@ -69,6 +69,8 @@ local shell = buildShell(Layout)
 
 check("one room plan per room", #plan.rooms == #Layout.rooms)
 check("one passage per connection", #plan.passages == #Layout.connections)
+check("150-room station target", #Layout.rooms == 150)
+check("layout v8 is active", Layout.version == 8)
 
 -- All four required areas contain rooms.
 local roomsPerArea = {}
@@ -79,8 +81,8 @@ for _, area in Layout.areas do
 	check(`area {area.id} has rooms`, (roomsPerArea[area.id] or 0) > 0)
 end
 
--- The reference floor plan must not drift: room footprints and connections are pinned.
--- The original station (layout v3) is the first 29 rooms and 30 connections.
+-- The approved core footprint and connections are pinned. Layout v8 widens the main spine
+-- and adjusts its eight adjoining bays; later edits must preserve that approved geometry.
 local ORIGINAL_ROOMS, ORIGINAL_CONNECTIONS = 29, 30
 local footprintSum, connectionSum = 0, 0
 for index = 1, ORIGINAL_ROOMS do
@@ -92,13 +94,42 @@ for index = 1, ORIGINAL_CONNECTIONS do
 	connectionSum += index * (connection.at + 3 * connection.width)
 end
 check(
-	"expanded station: 64 rooms, 70 connections",
-	#Layout.rooms == 64 and #Layout.connections == 70
+	"departmental station: 150 rooms, 166 connections",
+	#Layout.rooms == 150 and #Layout.connections == 166
 )
-check(`reference floor plan: room footprints unchanged ({footprintSum})`, footprintSum == 361936)
+check(`approved core floor plan footprint ({footprintSum})`, footprintSum == 361920)
 check(`reference floor plan: connections unchanged ({connectionSum})`, connectionSum == 66752)
 
-check("eight areas", #Layout.areas == 8)
+local function roomByName(name: string): any?
+	for _, room in Layout.rooms do
+		if room.name == name then
+			return room
+		end
+	end
+	return nil
+end
+
+local mainCorridor = roomByName("B_MainCorridor")
+check(
+	"main corridor widened to 16 studs",
+	mainCorridor ~= nil and mainCorridor.z1 - mainCorridor.z0 == 16
+)
+for _, roomName in { "B_Office101", "B_Storage102", "B_MonitorRoom", "B_Records104" } do
+	local room = roomByName(roomName)
+	check(
+		`{roomName}: north bay meets the widened corridor`,
+		room ~= nil and mainCorridor ~= nil and room.z1 == mainCorridor.z0
+	)
+end
+for _, roomName in { "B_PowerRoom", "B_Maintenance", "B_BreakRoom", "B_Infirmary" } do
+	local room = roomByName(roomName)
+	check(
+		`{roomName}: south bay meets the widened corridor`,
+		room ~= nil and mainCorridor ~= nil and room.z0 == mainCorridor.z1
+	)
+end
+
+check("eight color-coded departments", #Layout.areas == 8)
 local originalNames =
 	{ "A_Elevator", "A_Lobby", "B_MainCorridor", "C_MainLab", "D_CommCenter", "D_RadioMast" }
 for _, name in originalNames do
@@ -112,6 +143,57 @@ for _, room in Layout.rooms do
 	local purpose = Layout.purposes[room.name]
 	check(`{room.name}: has a documented purpose`, type(purpose) == "string" and #purpose > 10)
 end
+
+local expansionNumbers = {}
+local distinctFootprints = {}
+local expansionThemes = {}
+for index = 65, #Layout.rooms do
+	local room = Layout.rooms[index]
+	check(`{room.name}: room number follows station order`, room.roomNumber == index)
+	check(`{room.name}: assigned to an existing department`, room.area >= "A" and room.area <= "H")
+	check(`{room.name}: has a theme`, type(room.theme) == "string")
+	check(
+		`{room.name}: has a variation`,
+		room.variation ~= nil and room.variation >= 0 and room.variation <= 3
+	)
+	expansionNumbers[room.roomNumber] = true
+	expansionThemes[room.theme] = true
+	distinctFootprints[string.format("%g:%g:%g", room.x1 - room.x0, room.z1 - room.z0, room.height)] =
+		true
+end
+check("86 numbered expansion rooms", #Layout.rooms - 64 == 86)
+check(
+	"all expansion numbers 65-150 are unique",
+	(function()
+		for number = 65, 150 do
+			if not expansionNumbers[number] then
+				return false
+			end
+		end
+		return true
+	end)()
+)
+check(
+	"six distinct expansion themes",
+	(function()
+		local count = 0
+		for _ in expansionThemes do
+			count += 1
+		end
+		return count == 6
+	end)()
+)
+local footprintCount = 0
+for _ in distinctFootprints do
+	footprintCount += 1
+end
+check("expansion has varied room footprints", footprintCount >= 50)
+
+local roomLightCount = 0
+for _, roomPlan in plan.rooms do
+	roomLightCount += #roomPlan.lights
+end
+check("room light count stays below 180", roomLightCount < 180)
 
 -- Door signs: every doorway is labelled on both sides with the room beyond it.
 local signCount = 0
@@ -210,7 +292,7 @@ for _, box in elevator.walls do
 	end
 end
 check("elevator east wall is split around its door", eastPieces == 3)
-check("elevator west wall is one piece", westPieces == 1)
+check("elevator west wall is split around the housing passage", westPieces == 3)
 
 -- Shell: rock fills exactly the space that is not a room.
 local bounds = shell.bounds
