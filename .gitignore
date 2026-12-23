@@ -14,3 +14,6 @@
 Thumbs.db
 .vscode/
 .idea/
+
+# Local generated code index and Obsidian vault
+/graphify-out/

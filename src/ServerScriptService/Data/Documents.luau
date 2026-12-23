@@ -132,8 +132,7 @@ local documents: { [string]: Document } = {
 			return translate(
 				context,
 				"document.archive_code_note.body",
-				{ code = context.archiveCode },
-				context.player
+				{ code = context.archiveCode }
 			)
 		end,
 	},

@@ -1,0 +1,65 @@
+Source,Key,Asset,Status,Routing or supplied replacement master,Fallback if unavailable
+AudioConfig,Click,rbxassetid://88954888472237,Unverified,Timeline.bank.click,Use an empty string until a permitted Click recording is available. Clear Timeline.bank.click as well.
+AudioConfig,Pickup,rbxassetid://133728832256491,Unverified,Cues.FlashlightDraw | Timeline.bank.ping,Use an empty string until a permitted Pickup recording is available. Clear Timeline.bank.ping as well.
+AudioConfig,Alert,rbxassetid://131323311985064,Unverified,No exported cue or Timeline bank reference,Use an empty string until a permitted Alert recording is available.
+AudioConfig,RadioStatic,rbxassetid://113890431381662,Unverified,Cues.RadioStatic | Timeline.bank.static,Use an empty string until a permitted RadioStatic recording is available. Clear Timeline.bank.static as well.
+AudioConfig,Hum,rbxassetid://122383848326541,Unverified,Timeline.bank.hum,Use an empty string until a permitted Hum recording is available. Clear Timeline.bank.hum as well.
+AudioConfig,Metal,rbxassetid://79948163901186,Unverified,Timeline.bank.metal,Use an empty string until a permitted Metal recording is available. Clear Timeline.bank.metal as well.
+AudioConfig,Door,,Unassigned,No exported cue or Timeline bank reference,Empty string. Leave DoorOpen and DoorClose separate.
+AudioConfig,PowerUp,rbxassetid://118850674658267,Unverified,Timeline.bank.motor,Use an empty string until a permitted PowerUp recording is available. Clear Timeline.bank.motor as well.
+AudioConfig,Heartbeat,rbxassetid://83355026329386,Unverified,No exported cue or Timeline bank reference,Use an empty string until a permitted Heartbeat recording is available.
+AudioConfig,CopyFootstepWalk,rbxassetid://133776864202971,Unverified,Cues.CopyFootstepWalk | Timeline.bank.step,Use an empty string until a permitted CopyFootstepWalk recording is available. Clear Timeline.bank.step as well.
+AudioConfig,CopyFootstepRun,rbxassetid://126061790840382,Unverified,Cues.CopyFootstepRun,Use an empty string until a permitted CopyFootstepRun recording is available.
+AudioConfig,CopyBreathing,rbxassetid://101064782873067,Unverified,Ambient.CopyBreathing | Cues.CopyBreathing | Timeline.bank.air,Use an empty string until a permitted CopyBreathing recording is available. Clear Timeline.bank.air as well.
+AudioConfig,CopyDisappear,rbxassetid://116508568057329,Unverified,Cues.CopyDisappear,Use an empty string until a permitted CopyDisappear recording is available.
+AudioConfig,ListenerIdle,rbxassetid://1270303894854888,"Not found in Studio. Inactive. TODO_ASSET_AUDIO_LISTENER_IDLE",Ambient.ListenerIdle,Use an empty string until a permitted ListenerIdle recording is available.
+AudioConfig,ListenerHeadTurn,rbxassetid://96505788935739,Unverified,Cues.ListenerHeadTurn,Use an empty string until a permitted ListenerHeadTurn recording is available.
+AudioConfig,ListenerAlert,rbxassetid://131647189502997,Unverified,Cues.ListenerAlert,Use an empty string until a permitted ListenerAlert recording is available.
+AudioConfig,ListenerFootstep,rbxassetid://135734658202070,Unverified,Cues.ListenerFootstep,Use an empty string until a permitted ListenerFootstep recording is available.
+AudioConfig,ListenerDisappear,rbxassetid://138911412405533,Unverified,Cues.ListenerDisappear,Use an empty string until a permitted ListenerDisappear recording is available.
+AudioConfig,CrawlerCrawl,rbxassetid://84554809988664,Unverified,Cues.CrawlerCrawl,Use an empty string until a permitted CrawlerCrawl recording is available.
+AudioConfig,CrawlerFastCrawl,rbxassetid://106280498726950,Unverified,Cues.CrawlerFastCrawl,Use an empty string until a permitted CrawlerFastCrawl recording is available.
+AudioConfig,CrawlerScrape,rbxassetid://139573822600946,Unverified,Cues.CrawlerScrape,Use an empty string until a permitted CrawlerScrape recording is available.
+AudioConfig,CrawlerAmbush,rbxassetid://136120543033469,Unverified,Cues.CrawlerAmbush,Use an empty string until a permitted CrawlerAmbush recording is available.
+AudioConfig,CrawlerEmerge,rbxassetid://104005509670229,Unverified,Cues.CrawlerEmerge,Use an empty string until a permitted CrawlerEmerge recording is available.
+AudioConfig,CrawlerDisappear,rbxassetid://126537548567936,Unverified,Cues.CrawlerDisappear,Use an empty string until a permitted CrawlerDisappear recording is available.
+AudioConfig,WardenFootstepHeavy,rbxassetid://84632108804613,Unverified,Cues.WardenFootstepHeavy,Use an empty string until a permitted WardenFootstepHeavy recording is available.
+AudioConfig,WardenPatrol,rbxassetid://100342407594367,Unverified,Cues.WardenPatrol,Use an empty string until a permitted WardenPatrol recording is available.
+AudioConfig,WardenAlert,rbxassetid://125395812988091,Unverified,Cues.WardenAlert,Use an empty string until a permitted WardenAlert recording is available.
+AudioConfig,WardenArmorClank,rbxassetid://97697091859262,Unverified,Cues.WardenArmorClank,Use an empty string until a permitted WardenArmorClank recording is available.
+AudioConfig,WardenDisappear,rbxassetid://134868118948723,Unverified,Cues.WardenDisappear,Use an empty string until a permitted WardenDisappear recording is available.
+AudioConfig,Ventilation,rbxassetid://71110982779627,Unverified,Ambient.Ventilation,Use an empty string until a permitted Ventilation recording is available.
+AudioConfig,ElectricalHum,rbxassetid://130936655214476,Unverified,Ambient.ElectricalHum,Use an empty string until a permitted ElectricalHum recording is available.
+AudioConfig,Machinery,rbxassetid://131339897239847,Unverified,Cues.Machinery,Use an empty string until a permitted Machinery recording is available.
+AudioConfig,RadioVoice,rbxassetid://88907844622474,Unverified,Cues.RadioVoice,Use an empty string until a permitted RadioVoice recording is available.
+AudioConfig,LightFlicker,rbxassetid://128744619044414,Unverified,Cues.LightFlicker,Use an empty string until a permitted LightFlicker recording is available.
+AudioConfig,DistantMetal,rbxassetid://132447222219039,Unverified,Cues.DistantMetal,Use an empty string until a permitted DistantMetal recording is available.
+AudioConfig,PowerOn,rbxassetid://83187810467036,Unverified,Cues.PowerOn,Use an empty string until a permitted PowerOn recording is available.
+AudioConfig,PowerOff,rbxassetid://77055840526150,Unverified,Cues.PowerOff,Use an empty string until a permitted PowerOff recording is available.
+AudioConfig,BreakerEngage,rbxassetid://137083442588466,Unverified,Cues.BreakerEngage,Use an empty string until a permitted BreakerEngage recording is available.
+AudioConfig,BreakerTrip,rbxassetid://102238102451332,Unverified,Cues.BreakerTrip,Use an empty string until a permitted BreakerTrip recording is available.
+AudioConfig,DoorOpen,rbxassetid://135641712646165,Unverified,Cues.DoorOpen,Use an empty string until a permitted DoorOpen recording is available.
+AudioConfig,DoorClose,rbxassetid://103712209515654,Unverified,Cues.DoorClose,Use an empty string until a permitted DoorClose recording is available.
+AudioConfig,FlashlightClick,rbxassetid://113750279389889,Unverified,Cues.FlashlightClick,Use an empty string until a permitted FlashlightClick recording is available.
+AudioConfig,BatteryPickup,rbxassetid://126387757514096,Unverified,Cues.BatteryPickup,Use an empty string until a permitted BatteryPickup recording is available.
+AudioConfig,Interact,rbxassetid://79422382819952,Unverified,Cues.Interact | Cues.FlashlightStow,Use an empty string until a permitted Interact recording is available.
+AudioConfig,DocumentOpen,rbxassetid://88395600940822,Unverified,Cues.DocumentOpen,Use an empty string until a permitted DocumentOpen recording is available.
+AudioConfig,CopyPresence,rbxassetid://113314940115947,Unverified,Cues.CopyPresence,Use an empty string until a permitted CopyPresence recording is available.
+AudioConfig,CopyAlert,rbxassetid://75932592509250,Unverified,Cues.CopyAlert,Use an empty string until a permitted CopyAlert recording is available.
+AudioConfig,Caught,rbxassetid://114831182647084,Unverified,Cues.Caught,Use an empty string until a permitted Caught recording is available.
+AudioConfig,FinalSignal,rbxassetid://85107325365748,Unverified,Cues.FinalSignal,Use an empty string until a permitted FinalSignal recording is available.
+Timeline,FilmId,rbxassetid://86864953041818,Unverified,Audio/Signal09_Film.wav,Use an empty string. Keep subtitles. If necessary use a permitted upload of Audio/Signal09_Film.wav without trimming silence.
+Timeline,VoiceId.ru,rbxassetid://126699435605724,Unverified,Radio/VO_ru.wav,Use an empty string. Keep subtitles. If necessary use a permitted upload of Radio/VO_ru.wav without trimming silence.
+Timeline,VoiceId.en,rbxassetid://133504113060613,Unverified,Radio/VO_en.wav,Use an empty string. Keep subtitles. If necessary use a permitted upload of Radio/VO_en.wav without trimming silence.
+Timeline,VoiceId.es,rbxassetid://117247204582762,Unverified,Radio/VO_es.wav,Use an empty string. Keep subtitles. If necessary use a permitted upload of Radio/VO_es.wav without trimming silence.
+Timeline,VoiceId.pt,rbxassetid://114558005690780,Unverified,Radio/VO_pt.wav,Use an empty string. Keep subtitles. If necessary use a permitted upload of Radio/VO_pt.wav without trimming silence.
+Timeline,VoiceId.de,rbxassetid://99438527920512,Unverified,Radio/VO_de.wav,Use an empty string. Keep subtitles. If necessary use a permitted upload of Radio/VO_de.wav without trimming silence.
+Timeline,VoiceId.fr,rbxassetid://137084294933477,Unverified,Radio/VO_fr.wav,Use an empty string. Keep subtitles. If necessary use a permitted upload of Radio/VO_fr.wav without trimming silence.
+AudioConfig,TODO_ASSET_AUDIO_LOBBY,,Unassigned,No approved upload,Keep empty. Use subtitles or an existing permitted cue where available.
+AudioConfig,TODO_ASSET_AUDIO_WIND,,Unassigned,No approved upload,Keep empty. Use subtitles or an existing permitted cue where available.
+AudioConfig,TODO_ASSET_AUDIO_MONSTER_VENT,,Unassigned,No approved upload,Keep empty. Use subtitles or an existing permitted cue where available.
+AudioConfig,TODO_ASSET_AUDIO_MONSTER_RAGE,,Unassigned,No approved upload,Keep empty. Use subtitles or an existing permitted cue where available.
+AudioConfig,TODO_ASSET_VOICE_FINAL_SIGNAL,,Unassigned,No approved upload,Keep empty. Use subtitles or an existing permitted cue where available.
+AudioConfig,TODO_ASSET_VOICE_ECHO,,Unassigned,No approved upload,Keep empty. Use subtitles or an existing permitted cue where available.
+AudioConfig,TODO_ASSET_VOICE_UNKNOWN,,Unassigned,No approved upload,Keep empty. Use subtitles or an existing permitted cue where available.
+AudioConfig,TODO_ASSET_VOICE_COPY,,Unassigned,No approved upload,Keep empty. Use subtitles or an existing permitted cue where available.

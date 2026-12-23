@@ -142,10 +142,8 @@ function Body.setTransparency(model: Model, transparency: number)
 			then
 				child.Reflectance = (1 - transparency) * 0.15
 			end
-		elseif child:IsA("SurfaceGui") then
-			child.Enabled = transparency < 0.5
-		elseif child:IsA("PointLight") then
-			child.Enabled = transparency < 0.5
+		elseif child:IsA("SurfaceGui") or child:IsA("PointLight") then
+			(child :: any).Enabled = transparency < 0.5
 		end
 	end
 end

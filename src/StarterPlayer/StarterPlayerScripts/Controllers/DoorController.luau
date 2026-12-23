@@ -3,7 +3,6 @@
 -- Listens to TLS_Door model attribute changes and updates visual indicators.
 
 local CollectionService = game:GetService("CollectionService")
-local TweenService = game:GetService("TweenService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 
@@ -15,9 +14,10 @@ local LIGHT_NAME_PATTERN = "StatusLight_"
 local log = Logger.new("DoorController")
 
 local DoorController = {}
+local started = false
 
 -- Active door models being tracked
-local trackedDoors: { [Model]: { lights: { BasePart }, lastState: string } } = {}
+local trackedDoors: { [Model]: { lights: { BasePart }, connections: { RBXScriptConnection } } } = {}
 
 -- Blink timing
 local BLINK_SPEED = 2.5 -- blinks per second
@@ -35,7 +35,7 @@ local function updateDoorVisuals(model: Model)
 	local locked = model:GetAttribute("Locked") == true
 	local powered = model:GetAttribute("Powered") == true
 	local requiresPower = model:GetAttribute("RequiresPower") == true
-	local open = model:GetAttribute("Open") == true
+	local open = model:GetAttribute("DoorOpen") == true
 	local opening = model:GetAttribute("Opening") == true
 	local closing = model:GetAttribute("Closing") == true
 
@@ -75,7 +75,7 @@ local function updateDoorVisuals(model: Model)
 	-- Update each light
 	for _, light in lights.lights do
 		light.Color = color
-		local pointLight = light:FindFirstChild("PointLight")
+		local pointLight = light:FindFirstChildOfClass("PointLight")
 		if pointLight then
 			pointLight.Color = color
 			pointLight.Enabled = true
@@ -84,12 +84,10 @@ local function updateDoorVisuals(model: Model)
 		light:SetAttribute("BlinkColor", color)
 		light:SetAttribute("BlinkState", state)
 	end
-
-	lights.lastState = state
 end
 
 -- Handles blinking animation for lights that need it
-local function updateBlinking(deltaTime: number)
+local function updateBlinking()
 	for model, data in trackedDoors do
 		if not model:IsDescendantOf(workspace) then
 			continue
@@ -97,10 +95,10 @@ local function updateBlinking(deltaTime: number)
 		for _, light in data.lights do
 			local blink = light:GetAttribute("Blink")
 			if blink then
-				local pointLight = light:FindFirstChild("PointLight")
+				local pointLight = light:FindFirstChildOfClass("PointLight")
 				if pointLight then
 					-- Sine wave pulsing
-					local t = tick() * BLINK_SPEED * math.pi * 2
+					local t = os.clock() * BLINK_SPEED * math.pi * 2
 					local intensity = (math.sin(t) * 0.5 + 0.5) * BLINK_DUTY_CYCLE
 						+ (1 - BLINK_DUTY_CYCLE)
 					pointLight.Brightness = intensity * 2
@@ -108,7 +106,7 @@ local function updateBlinking(deltaTime: number)
 				end
 			else
 				-- Solid light
-				local pointLight = light:FindFirstChild("PointLight")
+				local pointLight = light:FindFirstChildOfClass("PointLight")
 				if pointLight then
 					pointLight.Brightness = 1
 					light.Transparency = 0
@@ -129,15 +127,6 @@ local function trackDoor(model: Model)
 	for _, child in model:GetDescendants() do
 		if child:IsA("BasePart") and child.Name:find(LIGHT_NAME_PATTERN) then
 			table.insert(lights, child)
-			-- Ensure point light exists
-			if not child:FindFirstChild("PointLight") then
-				local pl = Instance.new("PointLight")
-				pl.Name = "PointLight"
-				pl.Range = 4
-				pl.Brightness = 1
-				pl.Shadows = false
-				pl.Parent = child
-			end
 		end
 	end
 
@@ -147,28 +136,42 @@ local function trackDoor(model: Model)
 
 	trackedDoors[model] = {
 		lights = lights,
-		lastState = "Closed",
+		connections = {},
 	}
 
 	-- Initial update
 	updateDoorVisuals(model)
 
 	-- Watch for attribute changes
-	for _, attr in { "Locked", "Powered", "Sealed", "Open", "Opening", "Closing" } do
-		model:GetAttributeChangedSignal(attr):Connect(function()
-			updateDoorVisuals(model)
-		end)
+	for _, attr in
+		{ "Locked", "Powered", "Sealed", "RequiresPower", "DoorOpen", "Opening", "Closing" }
+	do
+		table.insert(
+			trackedDoors[model].connections,
+			model:GetAttributeChangedSignal(attr):Connect(function()
+				updateDoorVisuals(model)
+			end)
+		)
 	end
-
-	log:debug(`Tracking door {model.Name} with {#lights} status lights`)
 end
 
 -- Stops tracking a door model
 local function untrackDoor(model: Model)
+	local record = trackedDoors[model]
+	if not record then
+		return
+	end
+	for _, connection in record.connections do
+		connection:Disconnect()
+	end
 	trackedDoors[model] = nil
 end
 
 function DoorController.Start(_self: any)
+	if started then
+		return
+	end
+	started = true
 	-- Track existing doors
 	for _, model in CollectionService:GetTagged(DOOR_TAG) do
 		if model:IsA("Model") and model:IsDescendantOf(workspace) then
@@ -184,13 +187,19 @@ function DoorController.Start(_self: any)
 	end)
 
 	CollectionService:GetInstanceRemovedSignal(DOOR_TAG):Connect(function(model)
-		untrackDoor(model)
+		if model:IsA("Model") then
+			untrackDoor(model)
+		end
 	end)
 
 	-- Blinking update loop
 	RunService.Heartbeat:Connect(updateBlinking)
 
-	log:info("DoorController started")
+	local count = 0
+	for _ in trackedDoors do
+		count += 1
+	end
+	log:info(`Tracking {count} doors`)
 end
 
 return DoorController

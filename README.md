@@ -69,7 +69,7 @@ tests/                    Unit tests for pure-logic modules (Luau CLI)
 6. Open your place in Roblox Studio → **Plugins** tab → **Rojo** → **Connect**.
 7. Press **Play**. The Output window should show:
    ```text
-   [TLS:Server] THE LAST SIGNAL v0.5.0 started: 6 services, 16 systems
+   [TLS:Server] THE LAST SIGNAL v0.5.0 started: 7 services, 16 systems
    [TLS:Client] Client started: 8 controllers
    ```
 

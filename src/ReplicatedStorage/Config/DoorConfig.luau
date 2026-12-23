@@ -5,6 +5,16 @@
 return table.freeze({
 	-- Seconds the panel takes to slide up when a story objective opens it.
 	OpenSeconds = 0.55,
+	DoorSeconds = { Airlock = 1.35, Card = 0.54, Powered = 0.86, Jammed = 1.62 } :: { [string]: number },
+	Types = {
+		Door_A_SecurityBooth_A_Checkpoint = "Card",
+		Door_A_Checkpoint_B_MainCorridor = "Card",
+		Door_B_NorthCorridor_C_Airlock = "Airlock",
+		Door_C_Airlock_C_MainLab = "Airlock",
+		Door_G_PipeTunnel_H_CargoCorridor = "Jammed",
+		Door_F_RestrictedArchive_F_DeepArchive = "Jammed",
+		Door_H_CargoCorridor_H_FreightElevator = "Powered",
+	} :: { [string]: string },
 	-- Ordinary routes start open. Only explicit plot gates start closed.
 	StartOpenWhenUnlocked = true,
 

@@ -227,6 +227,43 @@ check("cap holds at burst", not capped:allow("k", 1000))
 capped:forget("k")
 check("forget resets the bucket", capped:allow("k", 1000))
 
+-- Descent handoff. A completed camera sequence cannot start a mission by itself.
+for _, state in { "Gathering", "Playing", "Handoff", "Complete", "Cancelled" } do
+	for _, playable in { true, false } do
+		for _, arrived in { true, false } do
+			local terminal = state == "Complete" or state == "Cancelled"
+			check(
+				`station gate: {state}, playable={playable}, arrived={arrived}`,
+				GameState.canStartAfterDescent(state, playable, arrived)
+					== (terminal and playable and arrived)
+			)
+		end
+	end
+end
+check("nil state does not start mission", not GameState.canStartAfterDescent(nil, true, true))
+check("missing playable flag", not GameState.canStartAfterDescent("Complete", nil, true))
+check("malformed playable flag", not GameState.canStartAfterDescent("Complete", "true", true))
+check("replication pending", GameState.waitingForStation(nil))
+for _, phase in { "Lobby", "Loading", "Intro" } do
+	check("film owns camera in " .. phase, GameState.waitingForStation(phase))
+end
+for _, phase in { "Playing", "Finale", "Ending" } do
+	check("game owns camera in " .. phase, not GameState.waitingForStation(phase))
+end
+local occupied: { [number]: boolean } = {}
+for _, mark in { "D", "B", "A", "C" } do
+	local slot = PlayerLifecycle.pickSlot(mark, occupied, 4)
+	check("formation " .. mark, slot == string.byte(mark) - string.byte("A") + 1)
+	if slot then
+		occupied[slot] = true
+	end
+end
+check("no fifth slot", PlayerLifecycle.pickSlot(nil, occupied, 4) == nil)
+occupied[2] = nil
+check("late player reuses vacancy", PlayerLifecycle.pickSlot(nil, occupied, 4) == 2)
+check("duplicate mark does not stack", PlayerLifecycle.pickSlot("C", occupied, 4) == 2)
+check("unknown mark", PlayerLifecycle.pickSlot("Z", {}, 4) == 1)
+
 -- PlayerLifecycle
 local lifecycle = PlayerLifecycle.new()
 local mockPlayer = {} -- mock player object

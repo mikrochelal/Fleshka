@@ -10,6 +10,7 @@ local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Config = ReplicatedStorage:WaitForChild("Config")
 local GameConfig = require(Config:WaitForChild("GameConfig"))
 local GameState = require(Shared:WaitForChild("GameState"))
+local LocalizationManager = require(Shared:WaitForChild("LocalizationManager"))
 local Net = require(Shared:WaitForChild("Net"))
 local ZoneLightingController = require(script.Parent:WaitForChild("ZoneLightingController"))
 local Theme = require(script.Parent.Parent:WaitForChild("UI"):WaitForChild("Theme"))
@@ -94,7 +95,9 @@ local function formatDuration(): string
 	if type(seconds) ~= "number" then
 		return ""
 	end
-	return string.format("\n\nTime inside: %d:%02d", seconds // 60, seconds % 60)
+	local time = string.format("%d:%02d", seconds // 60, seconds % 60)
+	local params: LocalizationManager.TranslationParams = { time = time }
+	return "\n\n" .. LocalizationManager.translate("ui.ending.time_inside", params)
 end
 
 local function onPhase(phase: GameState.Phase)
@@ -102,10 +105,12 @@ local function onPhase(phase: GameState.Phase)
 		black.Visible = true
 		black.BackgroundTransparency = 0
 		showCard(
-			"STATION-09",
-			"17 October 1998. All contact with the station is lost.\n"
-				.. 'The last transmission: "IT KNOWS WE ARE LISTENING."\n\n'
-				.. "Years later, a new signal. You have been sent down to find out why.",
+			LocalizationManager.translate("ui.intro.title"),
+			LocalizationManager.translate("ui.intro.body.1")
+				.. "\n"
+				.. LocalizationManager.translate("ui.intro.body.2")
+				.. "\n\n"
+				.. LocalizationManager.translate("ui.intro.body.3"),
 			false
 		)
 	elseif phase == GameState.Phase.Playing then
@@ -118,9 +123,13 @@ local function onPhase(phase: GameState.Phase)
 	elseif phase == GameState.Phase.Ending then
 		black.Visible = true
 		black.BackgroundTransparency = 0
+		local buildParams: LocalizationManager.TranslationParams = { version = GameConfig.Version }
+		cardButton.Text = LocalizationManager.translate("ui.ending.keep_exploring")
 		showCard(
-			"SIGNAL LOST",
-			`You reached the surface. Something came with you.\n\nEnd of the current build ({GameConfig.Version}).`
+			LocalizationManager.translate("ui.ending.title"),
+			LocalizationManager.translate("ui.ending.body")
+				.. "\n\n"
+				.. LocalizationManager.translate("ui.ending.build", buildParams)
 				.. formatDuration(),
 			true
 		)
@@ -198,7 +207,7 @@ local function build()
 		Font = Theme.Font.Medium,
 		TextSize = 15,
 		TextColor3 = Theme.Color.Text,
-		Text = "KEEP EXPLORING",
+		Text = LocalizationManager.translate("ui.ending.keep_exploring"),
 		Modal = true,
 		Visible = false,
 		ZIndex = 6,

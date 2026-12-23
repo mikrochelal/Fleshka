@@ -52,7 +52,9 @@ local stages: { [string]: StageSettings } = {
 	-- Escape: expanded territory, relentless.
 	Hostile = {
 		Pursues = true,
-		PursueSpeed = 20,
+		-- Must stay below the player's sprint (PlayerConfig.SprintSpeed = 20) or a chase
+		-- can never be escaped in a straight line.
+		PursueSpeed = 19,
 		PatrolVisionRange = 100,
 		LoseIntruderTime = 24,
 		Cooldown = 20,
@@ -62,7 +64,7 @@ local stages: { [string]: StageSettings } = {
 	-- Final: entire station is its territory.
 	FinalPursuit = {
 		Pursues = true,
-		PursueSpeed = 21,
+		PursueSpeed = 19.5,
 		PatrolVisionRange = 120,
 		LoseIntruderTime = 30,
 		Cooldown = 12,

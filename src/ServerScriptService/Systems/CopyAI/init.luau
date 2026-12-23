@@ -25,7 +25,6 @@ local NoiseService = require(script.Parent.Parent.Services.NoiseService)
 local SessionService = require(script.Parent.Parent.Services.SessionService)
 local WorldService = require(script.Parent.Parent.Services.WorldService)
 local FacilityLights = require(script.Parent.FacilityLights)
-local SpawnSystem = require(script.Parent.SpawnSystem)
 local Body = require(script.Body)
 local Brain = require(script.Brain)
 local Escalation = require(script.Escalation)
@@ -52,6 +51,7 @@ local zoneVisitCounts: { [string]: number } = {}
 local log = Logger.new("THE_COPY")
 
 local CopyAI = {}
+CopyAI.trapRequested = require(ReplicatedStorage.Shared.Signal).new()
 
 -- Helper function for localized notifications
 local function notifyAll(key: string, kind: string, params: { [string]: string }?)
@@ -69,7 +69,13 @@ local function notifyPlayer(
 	NetService.fire("Notify", player, LocalizationManager.translate(key, params, player), kind)
 end
 
-local brain = Brain.new(CopyConfig)
+local initialConfig: any = table.clone(CopyConfig)
+for k, v in CopyConfig.Stages.Dormant do
+	if type(v) == "number" and initialConfig[k] == nil then
+		initialConfig[k] = v
+	end
+end
+local brain = Brain.new(initialConfig)
 local model: Model = Body.build()
 -- Copy is ~6.5 studs tall (EYE_HEIGHT = 6.5), ~1.8 wide at shoulders
 local COPY_AGENT = {
@@ -213,6 +219,10 @@ local function nextSearchPoint()
 end
 
 local function catch(player: Player)
+	if not require(script.Parent.ThreatRules).canTouch(player, nav.position, model) then
+		return
+	end
+	player:SetAttribute(require(ReplicatedStorage.Shared.GameState).Station.Cause, "THE COPY")
 	log:info(`{player.Name} was caught`)
 	NetService.fire("Effect", player, "Blackout", 3)
 	AudioService.onCaught(player)
@@ -247,7 +257,7 @@ local function onEnter(state: Brain.State, previous: Brain.State, seen: Senses.S
 	if state == "Dormant" then
 		hide()
 	else
-		local animState = animationStateMap[state]
+		local animState: AnimationController.AnimationState = animationStateMap[state]
 		if animState then
 			AnimationController.setState(
 				model,
@@ -302,6 +312,7 @@ local function requestAppearance(interest: Vector3, reason: string): Vector3?
 	return point
 end
 
+local Hunt = require(ReplicatedStorage.Config.HuntConfig)
 local function think(dt: number)
 	local playing = running and CopyConfig.Enabled and SessionService.isPlaying()
 	local living: { { player: Player, root: BasePart } } = {}
@@ -313,7 +324,14 @@ local function think(dt: number)
 	-- Sight: keep the current target if it is still visible, otherwise the closest one.
 	local seen: Senses.Seen? = nil
 	if present and playing then
-		for _, candidate in Senses.visiblePlayers(eye(), model, settings.DetectionScale) do
+		for _, candidate in
+			Senses.visiblePlayers(
+				eye(),
+				model,
+				settings.DetectionScale
+					* (Hunt.Threat[tostring(ReplicatedStorage:GetAttribute("TLS_Difficulty"))] or 1)
+			)
+		do
 			if candidate.player == target then
 				seen = candidate
 				break
@@ -481,8 +499,7 @@ local function think(dt: number)
 		-- PART C: Try trap activation during search
 		if Brain.tryTrapActivation(brain, settings) then
 			log:info("Activating environmental trap")
-			local HorrorDirector = require(script.Parent.HorrorDirector)
-			HorrorDirector.triggerTrapNear(nav.position)
+			CopyAI.trapRequested:Fire(nav.position)
 		end
 	elseif state == "Pursuing" and not Brain.isWarning(brain) then
 		-- PART C: Proactive path prediction during pursuit
@@ -555,7 +572,16 @@ local function move(dt: number)
 	elseif state == "Pursuing" and not Brain.isWarning(brain) then
 		-- PART B: Use reaction speed multiplier for more responsive pursuit at higher stages
 		local reactionSpeed = Brain.getReactionSpeed(brain)
-		Navigator.step(nav, dt, settings.PursueSpeed * reactionSpeed)
+		Navigator.step(
+			nav,
+			dt,
+			math.min(
+				Hunt.SpeedCap,
+				settings.PursueSpeed
+					* reactionSpeed
+					* (if brain.stateTime > Hunt.RageDuration then Hunt.RageBoost else 1)
+			)
+		)
 		AnimationController.setState(model, "Running")
 		-- Footstep sounds (faster)
 		footstepTimer += dt
@@ -611,6 +637,32 @@ function CopyAI.getStageSettings(): CopyConfig.StageSettings
 end
 
 -- Stops everything; it fades out if it is in the world.
+local resistUntil = 0
+function CopyAI.disrupt(p: Player): boolean
+	local root = require(script.Parent.Parent.Services.PlayerService).getAliveRoot(p)
+	if
+		not root
+		or not SessionService.isPlaying()
+		or not model.Parent
+		or brain.state == "Disappearing"
+		or os.clock() < resistUntil
+	then
+		return false
+	end
+	if
+		(root.Position - nav.position).Magnitude > 30
+		or not Senses.clearLine(eye(), root.Position, model)
+	then
+		return false
+	end
+	resistUntil = os.clock() + Hunt.RestSeconds
+	local previous: Brain.State = brain.state
+	Brain.retreat(brain, Hunt.RestSeconds)
+	onEnter("Disappearing", previous, nil)
+	NetService.fireAll("Sound", "RadioStatic", nav.position)
+	log:info("Radio countermeasure from " .. p.Name)
+	return true
+end
 function CopyAI.shutdown()
 	running = false
 end
@@ -657,13 +709,14 @@ function CopyAI.Start(_self: any)
 			then
 				return
 			end
-			if kind == "Investigate" and brain.state ~= "Pursuing" then
-				pendingDirectorOrder = { kind = kind, target = directedTarget, reason = reason }
-			elseif
-				(kind == "Watch" or kind == "Herd")
-				and brain.state == "Dormant"
-				and settings.VisitInterval ~= nil
-			then
+			-- Pursuit was already ruled out above, so an Investigate order always lands.
+			local acceptsOrder = kind == "Investigate"
+				or (
+					(kind == "Watch" or kind == "Herd")
+					and brain.state == "Dormant"
+					and settings.VisitInterval ~= nil
+				)
+			if acceptsOrder then
 				pendingDirectorOrder = { kind = kind, target = directedTarget, reason = reason }
 			end
 		end,
@@ -696,10 +749,14 @@ function CopyAI.Start(_self: any)
 	end)
 
 	RunService.Heartbeat:Connect(function(dt)
+		if ReplicatedStorage:GetAttribute("TLS_ScenePaused") then
+			return
+		end
 		thinkTimer += dt
 		if thinkTimer >= THINK_INTERVAL then
-			think(thinkTimer)
+			local elapsed = thinkTimer
 			thinkTimer = 0
+			think(elapsed)
 		end
 		move(dt)
 	end)

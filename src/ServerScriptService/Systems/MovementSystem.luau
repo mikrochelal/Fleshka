@@ -10,6 +10,7 @@ local GameState = require(ReplicatedStorage.Shared.GameState)
 local NetService = require(script.Parent.Parent.Services.NetService)
 local NoiseService = require(script.Parent.Parent.Services.NoiseService)
 local PlayerService = require(script.Parent.Parent.Services.PlayerService)
+local SessionService = require(script.Parent.Parent.Services.SessionService)
 
 type State = {
 	stamina: number,
@@ -47,6 +48,11 @@ local function publish(player: Player, state: State)
 end
 
 local function step(dt: number)
+	if
+		SessionService.getDescentState() and GameState.waitingForStation(SessionService.getPhase())
+	then
+		return
+	end
 	local now = os.clock()
 	for player, state in states do
 		local root = PlayerService.getAliveRoot(player)
@@ -82,7 +88,10 @@ local function step(dt: number)
 			end
 		end
 
-		local speed = if state.sprinting then PlayerConfig.SprintSpeed else PlayerConfig.WalkSpeed
+		local speed = if player:GetAttribute(GameState.Station.Hidden)
+			then 0
+			elseif state.sprinting then PlayerConfig.SprintSpeed
+			else PlayerConfig.WalkSpeed
 		if humanoid.WalkSpeed ~= speed then
 			humanoid.WalkSpeed = speed
 		end

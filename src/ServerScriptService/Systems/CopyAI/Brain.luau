@@ -84,7 +84,7 @@ export type Brain = {
 	lastTarget: Player?,
 	lastTargetPosition: Vector3?,
 	targetLostTime: number,
-	routeMemory: { [Player]: { position: Vector3, time: number } },
+	routeMemory: { [Player]: { { position: Vector3, time: number } } },
 	hidingSpotVisits: { [string]: number }, -- zone name -> visit count
 	deceptionCooldown: number,
 	trapCooldown: number,
@@ -140,6 +140,11 @@ local function enter(brain: Brain, state: State)
 end
 
 -- Puts it straight into Observing for a scripted sighting with its own timing.
+function Brain.retreat(brain: Brain, seconds: number)
+	brain.nextCooldown = seconds
+	enter(brain, "Disappearing")
+end
+
 function Brain.stage(brain: Brain, duration: number, fleeDistance: number)
 	enter(brain, "Observing")
 	brain.observeLimit = duration
@@ -321,7 +326,7 @@ function Brain.isKnownHidingSpot(brain: Brain, zoneName: string): boolean
 end
 
 -- Attempts to trigger a deception event (fake sounds, false appearances)
-function Brain.tryDeception(brain: Brain, config: Config): boolean
+function Brain.tryDeception(brain: Brain, config: { DeceptionIntensity: number }): boolean
 	if config.DeceptionIntensity <= 0 then
 		return false
 	end
@@ -336,7 +341,7 @@ function Brain.tryDeception(brain: Brain, config: Config): boolean
 end
 
 -- Attempts to activate an environmental trap
-function Brain.tryTrapActivation(brain: Brain, config: Config): boolean
+function Brain.tryTrapActivation(brain: Brain, config: { TrapActivationChance: number }): boolean
 	if config.TrapActivationChance <= 0 then
 		return false
 	end

@@ -30,14 +30,45 @@ WorldService.zoneEntered = Signal.new()
 
 local zones: { [string]: BasePart } = {}
 local ready = false
+local approaches: { { room: string, frame: CFrame, half: Vector3 } } = {}
+
+-- A physical extension of a room has no separate graph node, mission or checkpoint.
+function WorldService.extendRoom(room: string, frame: CFrame, size: Vector3)
+	assert(zones[room], "The arrival must extend a live room")
+	table.insert(approaches, { room = room, frame = frame, half = size * 0.5 })
+end
+
+function WorldService.markOffstage(sets: Instance, tag: string)
+	for _, root in Workspace:GetChildren() do
+		if
+			root ~= sets
+			and root.Name ~= RUNTIME_FOLDER
+			and not root:IsA("Camera")
+			and not root:IsA("Terrain")
+			and not (root:IsA("Model") and root:FindFirstChildOfClass("Humanoid"))
+		then
+			root:AddTag(tag)
+		end
+	end
+end
 local waiting: { () -> () } = {}
 local playerZone: { [Player]: string } = setmetatable({} :: any, { __mode = "k" })
 
--- Tagged parts that are really in the world (backups in ServerStorage keep their tags).
+-- Doors are Models. Backups keep all their tags, but never participate in a session.
+function WorldService.getTaggedInstances(tag: string): { Instance }
+	local found: { Instance } = {}
+	for _, instance in CollectionService:GetTagged(tag) do
+		if instance:IsDescendantOf(Workspace) then
+			table.insert(found, instance)
+		end
+	end
+	return found
+end
+
 function WorldService.getTagged(tag: string): { BasePart }
 	local found: { BasePart } = {}
-	for _, instance in CollectionService:GetTagged(tag) do
-		if instance:IsA("BasePart") and instance:IsDescendantOf(Workspace) then
+	for _, instance in WorldService.getTaggedInstances(tag) do
+		if instance:IsA("BasePart") then
 			table.insert(found, instance)
 		end
 	end
@@ -119,6 +150,13 @@ function WorldService.zoneAt(position: Vector3): string?
 	for name, zone in zones do
 		if contains(zone, position) then
 			return name
+		end
+	end
+	for _, area in approaches do
+		local p = area.frame:PointToObjectSpace(position)
+		local h = area.half
+		if math.abs(p.X) <= h.X and math.abs(p.Y) <= h.Y and math.abs(p.Z) <= h.Z then
+			return area.room
 		end
 	end
 	return nil

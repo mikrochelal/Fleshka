@@ -786,6 +786,23 @@ local catalog: TranslationCatalog = {
 	["objective.check_containment_cells.story_hint"] = "Read the cell log.",
 	["objective.access_research_lab.story_hint"] = "Read the final log.",
 	["objective.escape.story_hint"] = "Get to the freight elevator.",
+
+	-- ============================================================
+	-- UI: TITLE / ENDING CARDS, DOCUMENT READER, CONTROLS PANEL
+	-- ============================================================
+	["ui.intro.title"] = "STATION-09",
+	["ui.intro.body.1"] = "17 October 1998. All contact with the station is lost.",
+	["ui.intro.body.2"] = 'The last transmission: "IT KNOWS WE ARE LISTENING."',
+	["ui.intro.body.3"] = "Years later, a new signal. You have been sent down to find out why.",
+	["ui.ending.title"] = "SIGNAL LOST",
+	["ui.ending.body"] = "You reached the surface. Something came with you.",
+	["ui.ending.build"] = "End of the current build ({version}).",
+	["ui.ending.time_inside"] = "Time inside: {time}",
+	["ui.ending.keep_exploring"] = "KEEP EXPLORING",
+	["ui.document.close_button"] = "CLOSE  [X]",
+	["hud.controls.heading"] = "CONTROLS",
+	["hud.controls.flashlight_toggle"] = "TAKE OUT / PUT AWAY FLASHLIGHT",
+	["hud.controls.switch_beam"] = "LMB  —  SWITCH BEAM",
 }
 
 return table.freeze(catalog)

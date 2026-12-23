@@ -54,7 +54,9 @@ end
 
 -- Returns an unparented model whose pivot is at the figure's feet, facing -Z.
 function Body.build(): Model
-	local custom = MonsterModels.clone("Copy")
+	local custom = if script:GetAttribute("UseImportedModel") == true
+		then MonsterModels.clone("Copy")
+		else nil
 	if custom then
 		custom.Name = "TheCopy"
 		custom:SetAttribute("MonsterType", "Copy")
@@ -98,6 +100,7 @@ function Body.build(): Model
 	glow.Brightness = 0.7
 	glow.Shadows = false
 	glow.Parent = model:FindFirstChild("Torso")
+	require(script.Parent.Parent.CopyFrame).mount(model)
 	return model
 end
 

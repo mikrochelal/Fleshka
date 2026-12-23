@@ -23,7 +23,6 @@ local NoiseService = require(script.Parent.Parent.Services.NoiseService)
 local SessionService = require(script.Parent.Parent.Services.SessionService)
 local WorldService = require(script.Parent.Parent.Services.WorldService)
 local FacilityLights = require(script.Parent.FacilityLights)
-local SpawnSystem = require(script.Parent.SpawnSystem)
 local Body = require(script.Body)
 local Brain = require(script.Brain)
 local Escalation = require(script.Escalation)
@@ -175,6 +174,10 @@ local function nextSearchPoint()
 end
 
 local function catch(player: Player)
+	if not require(script.Parent.ThreatRules).canTouch(player, nav.position, model) then
+		return
+	end
+	player:SetAttribute(require(ReplicatedStorage.Shared.GameState).Station.Cause, "THE CRAWLER")
 	log:info(`{player.Name} was caught by THE CRAWLER`)
 	NetService.fire("Effect", player, "Blackout", 3)
 	AudioService.onCaught(player)
@@ -549,6 +552,9 @@ function CrawlerAI.Start(_self: any)
 	end)
 
 	RunService.Heartbeat:Connect(function(dt)
+		if ReplicatedStorage:GetAttribute("TLS_ScenePaused") then
+			return
+		end
 		thinkTimer += dt
 		if thinkTimer >= THINK_INTERVAL then
 			think(thinkTimer)

@@ -79,35 +79,44 @@ local radio: Instance? = nil
 
 -- Plays a transmission to everyone. `origin` is where it is heard from; `room` is the room
 -- whose lights react. Yields until it is over.
+local Queue = require(script.Parent.Parent.Services.SignalQueue)
 function RadioSystem.play(steps: { Transmissions.Step }, origin: Vector3?, room: string?)
-	local totalDuration = 0
-	for _, step in steps do
-		totalDuration += math.max(step.hold, 0)
-	end
-	if totalDuration > 0 then
-		NetService.fireAll("Effect", "SignalSurge", totalDuration)
-	end
+	Queue.story(true)
+	local ok, err = pcall(function()
+		local totalDuration = 0
+		for _, step in steps do
+			totalDuration += math.max(step.hold, 0)
+		end
+		if totalDuration > 0 then
+			NetService.fireAll("Effect", "SignalSurge", totalDuration)
+		end
 
-	for _, step in steps do
-		if step.text then
-			subtitleAll(step.speaker or "", step.text, step.hold)
-		end
-		if step.cue then
-			if step.cue == "RadioStatic" then
-				AudioService.onRadioStatic(origin or Vector3.zero)
-			elseif step.cue == "RadioVoice" then
-				AudioService.onRadioVoice(origin or Vector3.zero)
-			else
-				NetService.fireAll("Sound", step.cue, origin)
+		for _, step in steps do
+			if step.text then
+				subtitleAll(step.speaker or "", step.text, step.hold)
 			end
+			if step.cue then
+				if step.cue == "RadioStatic" then
+					AudioService.onRadioStatic(origin or Vector3.zero)
+				elseif step.cue == "RadioVoice" then
+					AudioService.onRadioVoice(origin or Vector3.zero)
+				else
+					NetService.fireAll("Sound", step.cue, origin)
+				end
+			end
+			if step.interference then
+				NetService.fireAll("Effect", "Interference", step.hold)
+			end
+			if step.flicker and room then
+				FacilityLights.flickerRooms({ room }, step.hold)
+			end
+			task.wait(step.hold)
 		end
-		if step.interference then
-			NetService.fireAll("Effect", "Interference", step.hold)
-		end
-		if step.flicker and room then
-			FacilityLights.flickerRooms({ room }, step.hold)
-		end
-		task.wait(step.hold)
+		return true
+	end)
+	Queue.story(false)
+	if not ok then
+		warn("[TLS:Radio]", err)
 	end
 end
 

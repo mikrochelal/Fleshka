@@ -5,10 +5,66 @@
 export type Phase = "Lobby" | "Loading" | "Intro" | "Playing" | "Finale" | "Ending"
 
 local GameState = {}
+GameState.Decor = table.freeze({
+	Frame = "TLS_DecorFrame",
+	Scale = "TLS_DecorScale",
+	Kind = "TLS_DecorKind",
+	Plate = "TLS_DecorPlate",
+})
+GameState.Station = table.freeze({
+	Scene = "TLS_Scene",
+	Paused = "TLS_ScenePaused",
+	Roster = "TLS_Roster",
+	Profile = "TLS_Profile",
+	Loaded = "TLS_Loaded",
+	Board = "TLS_Parties",
+	Notice = "TLS_Notice",
+	Results = "TLS_Transmission",
+	Difficulty = "TLS_Difficulty",
+	Seed = "TLS_Seed",
+	Ready = "TLS_Ready",
+	Dead = "TLS_Dead",
+	Guard = "TLS_Guard",
+	Journal = "TLS_Journal",
+	Tension = "TLS_Tension",
+	Challenge = "TLS_Challenge",
+	Hidden = "TLS_Hidden",
+	Checkpoint = "TLS_Checkpoint",
+	Tokens = "TLS_Tokens",
+	Sanity = "TLS_Sanity",
+	Supplies = "TLS_Supplies",
+	Seen = "TLS_Seen",
+	Escape = "TLS_Escape",
+	Badge = "TLS_Badge",
+	Personal = "TLS_Personal",
+	Truth = "TLS_Truth",
+	Started = "TLS_Started",
+	Cause = "TLS_Cause",
+})
 
 -- Attributes on ReplicatedStorage through which the server replicates shared state.
 GameState.PHASE_ATTRIBUTE = "TLS_Phase"
 GameState.MODE_ATTRIBUTE = "TLS_Mode"
+-- True only when the installed cinematic owns the opening of this session.
+GameState.DESCENT_ATTRIBUTE = "TLS_Descent"
+-- A character's arrival is independent of the party's mission phase.
+GameState.FILM_EXIT_ATTRIBUTE = "TLS_OnFootArrival"
+GameState.ARRIVED_ATTRIBUTE = "Signal09Arrived"
+GameState.ARRIVAL_TARGET_ATTRIBUTE = "TLS_ArrivalTarget"
+GameState.MARK_ATTRIBUTE = "TLS_Mark"
+
+-- A terminal scene flag alone does not mean the station is playable.
+function GameState.canStartAfterDescent(
+	state: unknown,
+	playable: unknown,
+	arrived: boolean
+): boolean
+	return arrived and playable == true and (state == "Complete" or state == "Cancelled")
+end
+
+function GameState.waitingForStation(phase: unknown): boolean
+	return phase == nil or phase == "Lobby" or phase == "Loading" or phase == "Intro"
+end
 -- Index (1-based) of the current objective in Config/ObjectiveConfig; one past the end when
 -- every objective is complete.
 GameState.OBJECTIVE_ATTRIBUTE = "TLS_Objective"

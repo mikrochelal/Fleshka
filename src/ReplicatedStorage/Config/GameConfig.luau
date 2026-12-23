@@ -16,4 +16,8 @@ return table.freeze({
 	AutoStartSession = true,
 	-- Seconds the title card stays up before play begins.
 	IntroSeconds = 7,
+	-- Warm the station during the last part of the installed elevator film.
+	DescentWarmupAt = 68,
+	DescentPollSeconds = 0.1,
+	DescentReloadSeconds = 0.5,
 })

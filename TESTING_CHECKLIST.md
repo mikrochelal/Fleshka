@@ -1,5 +1,15 @@
 # Testing Checklist
 
+## Station 09 walk-in · 2026-12-21
+
+- **Tested** in Studio solo. Start the local run with F5. Film samples showed the yard, cabin and corridor without game panels, name tags or prompts. Native Roblox menu icons and the desktop pointer can remain. Before and after the last line the view stays at 09-102. Output confirms release without movement. Check the right-side RU route hint.
+- **Tested** on the movement QA copy. A client drove Humanoid movement along the stripe, right up the stairs and right into A_Lobby. EnterStation completed and UnlockAccessControl started. The [last six-leg run](build/Station09/studio-final-walk.log) verified contrast on the Checkpoint and Lockers signs and separation of the completion toast from the next objective at 880 × 545. The release excludes the test driver. The radio header cleared the native controls, and the archive note appeared with objective 2 / 51 in the lobby.
+- **Partially tested.** The server applied the finish to 150 rooms. Inspect every sector, extreme avatar sizes, portrait and landscape, alternate language and FOV, controller and weak-device frame times. Repeat these UI checks in portrait orientation and with a split group.
+- **Not tested.** Start 2–4 Studio clients with matching StudioPartySize. Check a slow member, host exit, reconnect, late join, streamed landing, character reset, collision on the stairs, split routes, shared tape progress, trials, revive, wipe and both endings.
+- **Blocked.** Verify production transfers, return, persistence, audio permissions and receipt retries in approved test places with actual IDs. No purchases or publication were performed.
+
+[Reproduction steps and static results](docs/STATION09.md)
+
 ## Departmental redistribution and widened spine — layout v8 — 2026-12-09
 
 `luau tests/map.luau` reports 7,786/7,786; all 150 rooms are reachable with no room or prop

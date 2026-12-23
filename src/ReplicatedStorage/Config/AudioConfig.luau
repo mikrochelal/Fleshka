@@ -32,7 +32,7 @@ local PLACEHOLDER = {
 	CopyDisappear = "rbxassetid://116508568057329", -- Owner-uploaded ID; unverified.
 
 	-- THE_LISTENER specific
-	ListenerIdle = "rbxassetid://1270303894854888", -- Owner-uploaded ID; unverified.
+	ListenerIdle = "", -- TODO_ASSET_AUDIO_LISTENER_IDLE. Studio could not load the ID recorded in the manifest.
 	ListenerHeadTurn = "rbxassetid://96505788935739", -- Owner-uploaded ID; unverified.
 	ListenerAlert = "rbxassetid://131647189502997", -- Owner-uploaded ID; unverified.
 	ListenerFootstep = "rbxassetid://135734658202070", -- Owner-uploaded ID; unverified.
@@ -77,6 +77,21 @@ local PLACEHOLDER = {
 }
 
 return table.freeze({
+	-- Original Station09 release mix and recordings.
+	Opening = {
+		FilmId = "86864953041818",
+		FilmGain = 0.65,
+		VoiceId = {
+			ru = "126699435605724",
+			en = "133504113060613",
+			es = "117247204582762",
+			pt = "114558005690780",
+			de = "99438527920512",
+			fr = "137084294933477",
+		},
+		VoiceGain = 0.84,
+		Drift = 0.35,
+	},
 	-- Loops started on the client when play begins.
 	Ambient = table.freeze({
 		Ventilation = { id = PLACEHOLDER.Ventilation, volume = 0.25, looped = true },
@@ -87,6 +102,18 @@ return table.freeze({
 
 	-- One-shots requested by the server through the `Sound` event.
 	Cues = table.freeze({
+		Alert = { id = PLACEHOLDER.Alert, volume = 0.39 },
+		Metal = { id = PLACEHOLDER.Metal, volume = 0.42 },
+		Hum = { id = PLACEHOLDER.Hum, volume = 0.14 },
+		Pickup = { id = PLACEHOLDER.Pickup, volume = 0.28 },
+		TODO_ASSET_AUDIO_LOBBY = { id = "", volume = 0.15, looped = true },
+		TODO_ASSET_AUDIO_WIND = { id = "", volume = 0.26, looped = true },
+		TODO_ASSET_AUDIO_MONSTER_VENT = { id = "", volume = 0.45 },
+		TODO_ASSET_AUDIO_MONSTER_RAGE = { id = "", volume = 0.54 },
+		TODO_ASSET_VOICE_FINAL_SIGNAL = { id = "", volume = 0.75 },
+		TODO_ASSET_VOICE_ECHO = { id = "", volume = 0.62 },
+		TODO_ASSET_VOICE_UNKNOWN = { id = "", volume = 0.52 },
+		TODO_ASSET_VOICE_COPY = { id = "", volume = 0.59 },
 		-- UI/Interaction
 		Interact = { id = PLACEHOLDER.Interact, volume = 0.5 },
 		DocumentOpen = { id = PLACEHOLDER.DocumentOpen, volume = 0.5 },

@@ -1,5 +1,9 @@
 # THE LAST SIGNAL — Game Design Document
 
+## Film continuity · 2026-12-21
+
+The player keeps the last shot's position. The lower corridor and stairs are part of A_Elevator for this run. EnterStation still requires entering A_Lobby. Yellow floor lines guide the first right turn. The film hides game overlays until control returns. The archive lead waits for the lobby. The original room graph and locks remain authoritative. See [Station 09 integration](docs/STATION09.md) for party, optional trials and ending rules.
+
 Version 0.1 · living document · design intent, not implementation status
 (for status see `PROGRESS.md`).
 

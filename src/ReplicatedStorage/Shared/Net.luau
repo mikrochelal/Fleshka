@@ -20,7 +20,14 @@ Net.FOLDER_NAME = "TLS_Remotes"
 -- Client -> server events. Clients send intent only; the server decides the outcome.
 Net.ClientEvents = table.freeze({
 	-- Sent once when the client has finished loading and its controllers are running.
+	SurvivalIntent = { args = { "string" }, burst = 3, perSecond = 1 },
+	RecoveryIntent = { args = { "string" }, burst = 2, perSecond = 0.5 },
+	PartyIntent = { args = { "string", "string" }, burst = 6, perSecond = 3 },
+	SceneIntent = { args = { "string", "string" }, burst = 5, perSecond = 2 },
+	FieldIntent = { args = { "string", "string" }, burst = 5, perSecond = 3 },
 	ClientReady = { args = {}, burst = 2, perSecond = 0.2 },
+	-- Presentation acknowledgements only. The server owns placement and scene time.
+	DescentAck = { args = { "string" }, burst = 3, perSecond = 1 },
 	-- The player pressed (true) or released (false) the sprint control.
 	SprintIntent = { args = { "boolean" }, burst = 8, perSecond = 4 },
 	-- The player pressed the flashlight control.
@@ -41,6 +48,7 @@ Net.ClientEvents = table.freeze({
 --   OpenRadio(radioId: string)   opens the radio tuning interface for a RadioDesk
 --   RadioCalibrationResult(success: boolean, frequency: number)   result of calibration attempt
 Net.ServerEvents = table.freeze({
+	"RadioNoise",
 	"Notify",
 	"Subtitle",
 	"ShowDocument",

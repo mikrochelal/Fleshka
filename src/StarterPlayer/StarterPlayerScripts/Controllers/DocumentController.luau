@@ -7,6 +7,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Net = require(Shared:WaitForChild("Net"))
+local LocalizationManager = require(Shared:WaitForChild("LocalizationManager"))
 local Theme = require(script.Parent.Parent:WaitForChild("UI"):WaitForChild("Theme"))
 local InputController = require(script.Parent:WaitForChild("InputController"))
 
@@ -159,7 +160,7 @@ local function build()
 		Font = Theme.Font.Medium,
 		TextSize = 15,
 		TextColor3 = Theme.Color.Paper,
-		Text = "CLOSE  [X]",
+		Text = LocalizationManager.translate("ui.document.close_button"),
 	}, sheet)
 	closeButton.Activated:Connect(close)
 end

@@ -23,7 +23,7 @@ type Entry = {
 local LIGHT_TAG = "TLS_Light"
 local OFF_COLOR = Color3.fromRGB(34, 37, 40)
 -- On/off durations of a flicker, repeated until the flicker ends.
-local FLICKER_PATTERN = { 0.07, 0.12, 0.05, 0.2, 0.06, 0.09, 0.3, 0.05, 0.14 }
+local FLICKER_PATTERN = { 0.68, 1.15, 0.84, 1.42 }
 
 local log = Logger.new("FacilityLights")
 
@@ -38,7 +38,10 @@ local function apply(entry: Entry, lit: boolean)
 		entry.light.Enabled = lit
 	end
 	entry.fixture.Material = if lit then entry.material else Enum.Material.SmoothPlastic
-	entry.fixture.Color = if lit then entry.color else OFF_COLOR
+	local tint = entry.fixture:GetAttribute("FixtureTint")
+	entry.fixture.Color = if lit
+		then (if typeof(tint) == "Color3" then tint else entry.color)
+		else OFF_COLOR
 end
 
 local function ensure()

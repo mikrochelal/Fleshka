@@ -1,0 +1,634 @@
+Key,Source,Context,Russian
+document.admin_document.body,,,"Список персонала актуален на 15 OCT. Общий штат: 47 человек.
+
+НАУЧНЫЙ ОТДЕЛ (12): Hale, Reyes, Weller, Chen, Okonkwo, Vasquez, Mori, Dubois, Singh, Kowalski, Petersen, Zhao
+ИНЖЕНЕРНЫЙ ОТДЕЛ (14): Okafor, Miller, Andersson, Ferrara, Ng, Rossi, Takahashi, Weber, Lima, Cohen, Hoffmann, Nowak, Silva, Berger
+ОХРАНА (8): Vega, Kovač, Okafor Jr., Baptiste, Lund, Moreau, Akintola, Reyes Jr.
+СВЯЗЬ (6): Petrov, Schmidt, Okafor Sr., Rios, Dvorak, Okonkwo Sr.
+МЕДПУНКТ (4): Reyes, Bergman, Kowalski, Zhao
+АДМИНИСТРАЦИЯ (3): Директор, Заместитель, Okafor
+
+ВНИМАНИЕ: Всему персоналу в 0600 прибыть на закреплённые посты. Учебная эвакуация назначена на 19 OCT.
+
+[Пометка красными чернилами:] Weller переведён в палату. Только наблюдение. - Reyes"
+document.admin_document.date,,,15 OCT 1998
+document.admin_document.title,,,АДМИНИСТРАЦИЯ - ЛИЧНЫЕ ДЕЛА ПЕРСОНАЛА
+document.archive_code_note.body,,,Ручной допуск к закрытому фонду всё ещё действует. Четырёхзначный код: {code}. Введите его на терминале в Архиве документов. Неудачные попытки фиксируются.
+document.archive_code_note.date,,,09/14/2014
+document.archive_code_note.title,,,Аудит безопасности — двери архива
+document.autopsy_report.body,,,"ОБЪЕКТ: Weller, K. (техник, научный отдел)
+ВРЕМЯ СМЕРТИ: предположительно 12 OCT 1998, 22:47
+ПРИЧИНА: не установлена. Внешних повреждений нет. Токсикологических отклонений нет.
+
+АНОМАЛЬНЫЕ НАХОДКИ:
+- Микротрещины голосовых связок, характерные для длительной высокочастотной вибрации
+- Волосковые клетки улитки полностью отсутствуют - с обеих сторон, будто никогда не развивались
+- Шишковидная железа обызвествлена так, словно прошло более 30 лет старения (объекту было 28)
+- Следы соединения в спинномозговой жидкости: не соответствует ни одному известному веществу
+
+ПРИМЕЧАНИЕ: Последнее известное местонахождение объекта: Сигнальная камера. Последние записанные слова (из стенограммы):
+«Тест сто четырнадцать. Передаю позывной.»
+
+- д-р А. Reyes, врач станции"
+document.autopsy_report.date,,,13 OCT 1998
+document.autopsy_report.title,,,ОТЧЁТ О ВСКРЫТИИ - ДЕЛО 98-0441
+document.backup_tape.body,,,"[Автоматический журнал резервного копирования - серверная, 16 OCT 1998]
+
+00:00  Запущено ежедневное резервное копирование.
+00:03  Данные ретранслятора связи: 47.2 ГБ
+00:07  Записи сигнала: 12.8 ТБ (СЖАТО)
+00:45  ОШИБКА: записи сигнала повреждены. Попытка восстановления...
+00:46  ВОССТАНОВЛЕНИЕ НЕ УДАЛОСЬ: данные проявляют свойства самомодификации.
+00:47  ВНИМАНИЕ: восстановленные фрагменты содержат голосовые образцы ТЕКУЩЕГО персонала.
+00:48  Фрагменты датированы: ЗАВТРА. 17 OCT. 18 OCT. 19 OCT.
+00:49  Фрагмент 17 OCT 04:00: «Не дайте этому добраться до поверхности.» (Голос: Reyes)
+00:50  Фрагмент 17 OCT 04:15: «Оно в стенах.» (Голос: Hale)
+00:51  Фрагмент 17 OCT 04:30: «Мы остаёмся. Мы удержим это здесь.» (Голос: Директор)
+00:52  РЕЗЕРВНОЕ КОПИРОВАНИЕ ПРЕРВАНО. Сервер изолирован.
+
+[Рукописная заметка Okafor:]
+Сейчас сервер чист. Я всё стёр. Но лента... лента помнит."
+document.backup_tape.date,,,16 OCT 1998
+document.backup_tape.title,,,РЕЗЕРВНАЯ ЛЕНТА - АРХИВ СЕРВЕРНОЙ
+document.classified_doc.body,,,"ДОПУСК: ТОЛЬКО ДИРЕКТОР
+
+ЦЕЛЬ: установить происхождение и природу Сигнала 9. Оценить возможность применения в качестве оружия.
+
+СТАТУС: Сигнал подтверждённо неземного происхождения. Глубина источника: ниже фундамента Станции 09. Сигнал обладает меметическими свойствами - воспроизводит голосовые паттерны персонала, подвергшегося воздействию более 4 часов. Точность копирования растёт с длительностью воздействия. 100% совпадение достигается за 72 часа.
+
+СОДЕРЖАНИЕ: Сигнальная камера экранирована. Все приёмники физически отключены. Карантинный протокол активен. Цепи аварийного питания изолированы. При восстановлении питания ретранслятор ДОЛЖЕН оставаться отключённым.
+
+ИНЦИДЕНТ 98-0441: техник Weller нарушил изоляцию. Голосовое копирование подтверждено. Объект ликвидирован. Вскрытие показало физиологическую адаптацию к воздействию сигнала. РЕКОМЕНДАЦИЯ: полная блокировка объекта. Источник сигнала необходимо отсечь на глубине.
+
+- Директор, Станция 09"
+document.classified_doc.date,,,01 SEP 1998
+document.classified_doc.title,,,СЕКРЕТНО - ПРОЕКТ: СЛУШАТЕЛЬ
+document.date.admin_document,,,15 OCT 1998
+document.date.autopsy_report,,,13 OCT 1998
+document.date.backup_tape,,,16 OCT 1998
+document.date.classified_doc,,,01 SEP 1998
+document.date.examination_log,,,14 OCT 1998
+document.date.feeder_note,,,16 OCT 1998
+document.date.final_log,,,17 OCT 1998
+document.date.incident_log,,,17 OCT 1998
+document.date.operator_log,,,15 OCT 1998
+document.date.prisoner_log,,,16 OCT 1998
+document.date.research_note,,,11 OCT 1998
+document.date.startup_memo,,,02 SEP 1998
+document.date.surgical_log,,,14 OCT 1998
+document.date.tape_transcript,,,12 OCT 1998
+document.examination_log.body,,,"Уже четвёртый техник на этой неделе сообщает одно и то же: слышал по интеркому собственный голос, хотя сам не говорил.
+
+Слух в норме. Температуры нет. Каждый может повторить слово в слово, что сказал голос. Никто не помнит, чтобы говорил это.
+
+Сегодня Weller спросил меня, можно ли записать то, чего ещё не произошло. Я перевёл его в палату для наблюдения.
+
+Прошу запечатать карантинный коридор, пока мы не поймём, что копируется и у кого.
+
+- д-р А. Reyes, врач станции"
+document.examination_log.date,,,14 OCT 1998
+document.examination_log.title,,,МЕДПУНКТ - ЖУРНАЛ ОСМОТРА ПЕРСОНАЛА
+document.feeder_note.body,,,"Okafor — ночной смене:
+
+Аварийное питание обеспечивает только освещение. Всё остальное нужно включать вручную из этого помещения. Ретранслятор связи стоит на большом шкафу позади вас - он не включится, пока рычаг в Силовой не поднят.
+
+Директор требует оставить ретранслятор ВЫКЛЮЧЕННЫМ на ночь. Говорит, приёмники «больше чем включены». Не знаю, что это значит, и не спрашивал.
+
+Если услышите, что ретранслятор замкнулся сам, не ходите смотреть. Звоните на пост."
+document.feeder_note.date,,,16 OCT 1998
+document.feeder_note.title,,,ПЕРЕДАЧА СМЕНЫ - ЭЛЕКТРОУПРАВЛЕНИЕ
+document.final_log.body,,,"03:00  Трассировка сигнала завершена. Источник подтверждён: этот объект. Станция И ЕСТЬ антенна.
+03:15  Сигнал идёт не снизу. Он идёт от НАС. От каждого, кто его слышал.
+03:30  Мы и есть передача. Станцию построили, чтобы усилить нас. Чтобы мы стали достаточно громкими.
+03:45  Оно хочет наружу. Ему нужен носитель. Лифт идёт до поверхности. Сигнал уйдёт вместе с ним.
+04:00  Приказ Директора: запечатать грузовой лифт. Никто не уходит. Никто.
+04:15  Питание отказывает. Только аварийное. Если включить главный рубильник... сигнал поедет по нему.
+04:30  Я не уйду. Никто из нас не уйдёт. Мы остаёмся. Мы удержим это здесь.
+
+[Последняя запись, другой почерк, дрожащий:]
+Оно в стенах. Оно в трубах. Оно в воздухе, которым мы дышим.
+Не дайте этому добраться до поверхности.
+Не дайте этому добраться до поверхности.
+Не дайте этому добраться до поверхности."
+document.final_log.date,,,17 OCT 1998
+document.final_log.title,,,ПОСЛЕДНИЙ ЖУРНАЛ - ЛАБОРАТОРИЯ ИССЛЕДОВАНИЯ СИГНАЛА
+document.incident_log.body,,,"02:10  Ночная смена сообщает о голосах на канале 4. Канал 4 не используется с августа.
+02:40  Д-р Hale позвонил на пост из лаборатории. Д-р Hale стоит передо мной.
+03:05  Камера 6 показывает кого-то в восточном конце главного коридора. Коридор пуст. Я проверил дважды.
+03:30  Директор приказывает выключить все приёмники. Они снова включаются сами.
+03:52  Основное питание потеряно. Аварийные автоматы сработали. Эвакуация через грузовой лифт.
+
+Последняя строка написана другим почерком:
+ОНО ЗНАЕТ, ЧТО МЫ СЛУШАЕМ."
+document.incident_log.date,,,17 OCT 1998
+document.incident_log.title,,,ЖУРНАЛ ИНЦИДЕНТОВ - ПОСТ ОХРАНЫ
+document.operator_log.body,,,"ЖУРНАЛ АКТИВНОСТИ КАНАЛА 4
+
+02:08  Поймана несущая на к. 4. Плановых передач нет. Частота выведена из эксплуатации в августе.
+02:15  Голосовая передача. Мужской голос. Представляется как «Petrov», но голосовой отпечаток не совпадает. Говорит: «Сегодня сигнал чистый. Они не знают, что мы слушаем.»
+02:22  Второй голос. Женский. «Они никогда не знают. В этом и смысл.» Petrov смеётся. Передача обрывается.
+02:30  Звонок из кабинета Директора. Приказ: канал 4 закрыть навсегда. «Хватит призраков в эфире.»
+02:35  Пытался отключить приёмник. Он включается сам. На дисплее зелёным: «ПРОСЛУШИВАНИЕ».
+02:40  Голос д-ра Hale в динамике. Но Hale в лаборатории. Я вижу его на Камере 6.
+02:45  Голос на к. 4 говорит: «Тест сто пятнадцать. Передаю позывной.»
+02:50  Это завтрашний номер теста. Hale его ещё не проводил.
+
+[Пометка на полях, торопливый почерк:]
+Оно отвечает раньше, чем задан вопрос. Оно знает, что мы скажем. Petrov говорит, что сигнал идёт не ОТКУДА-ТО. Он идёт от НАС. От каждого, кто его слышал. Мы - антенна.
+
+Прошу перевод. Куда угодно. Лишь бы не здесь.
+
+- Petrov, старший офицер связи"
+document.operator_log.date,,,15 OCT 1998
+document.operator_log.title,,,ЖУРНАЛ РАДИСТА - СТАНЦИЯ 09
+document.prisoner_log.body,,,"КАМЕРА 1: Пуста. Подготовлена для объекта: Weller, K. (не занималась - объект мёртв)
+КАМЕРА 2: Занята - Объект: «Слушатель» (обозначение: Сущность 9-Альфа) Захвачен 14 OCT. Голосовое копирование подтверждено. Седация неэффективна. Объект копирует голоса всего персонала в радиусе 50 м. ПРИМЕЧАНИЕ: не говорите рядом с Камерой 2. Он учится.
+
+КАМЕРА 3: Занята - Объект: неизвестен (извлечён из вентиляционной шахты G-7) Гуманоид, но... неправильный. Суставы сгибаются назад. Движется бесшумно. Агрессивно реагирует на свет. Седация: требуется 4-кратная стандартная доза.
+
+КАМЕРА 4: Пуста. Подготовлена. КАМЕРА 5: Пуста. Подготовлена.
+
+КОД ДОСТУПА: 7-3-9-1 (требуется разрешение Директора)
+
+- Начальник охраны Vega"
+document.prisoner_log.date,,,16 OCT 1998
+document.prisoner_log.title,,,ЖУРНАЛ СОДЕРЖАНИЯ - КАМЕРНЫЙ БЛОК H
+document.research_note.body,,,"Сигнал - не сообщение. Мы целый год пытались его расшифровать, но расшифровывать нечего.
+
+Он ближе к зеркалу. Всё, что мы передаём в его сторону, возвращается спустя часы, слегка искажённым. Сначала тоны. Затем наши позывные. На прошлой неделе это был голос Weller, читающий отчёт, который он ещё не написал.
+
+Записи никогда не повторяют то, что мы сказали. Они говорят то, что мы сказали бы.
+
+Рекомендация: прекратить слушать. Я понимаю, как это звучит.
+
+- д-р М. Hale"
+document.research_note.date,,,11 OCT 1998
+document.research_note.title,,,ИССЛЕДОВАТЕЛЬСКАЯ ЗАПИСКА - СИГНАЛ 9
+document.startup_memo.body.1,,,При потере основного питания аварийное необходимо запускать вручную.
+document.startup_memo.body.2,,,Расположение автоматов (включать в любом порядке):
+document.startup_memo.body.3,,,"Когда все четыре включены, опустите главный рычаг в Силовой."
+document.startup_memo.body.4,,,"Не трогайте главный рычаг, пока не включены все четыре автомата."
+document.startup_memo.body.5,,,"- R. Okafor, техобслуживание"
+document.startup_memo.date,,,02 SEP 1998
+document.startup_memo.title,,,ПАМЯТКА ПО ОБСЛУЖИВАНИЮ 14 - АВАРИЙНЫЙ ЗАПУСК
+document.surgical_log.body,,,"ПРОЦЕДУРА: Диагностическая трепанация черепа - Субъект: Веллер, К.
+ХИРУРГ: д-р А. Рейес  АНЕСТЕЗИОЛОГ: д-р Б. Ковальский
+
+10:15  Разрез. Стандартный доступ. Толщина черепа в норме.
+10:28  Твёрдая мозговая оболочка вскрыта. Поверхность мозга... изменена. Серое вещество слабо биолюминесцирует. Не воспаление. Не опухоль. Узор напоминает... электросхему.
+10:35  Субъект очнулся во время операции. Фиксаторы выдержали. Произнёс: «Оно знает, что мы слушаем». Субъект находился под общей анестезией. Прежде реакции на раздражители не было.
+10:42  ЭЭГ - изолиния. Смерть констатирована. Время смерти: 10:42.
+10:45  Вскрытие: биолюминесценция угасает. Ткани приобретают нормальный вид. Словно то, что там было... ушло.
+
+СЕКРЕТНО - НЕ ВЫНОСИТЬ ИЗ ОПЕРАЦИОННОЙ"
+document.surgical_log.date,,,14 ОКТ 1998
+document.surgical_log.title,,,ХИРУРГИЧЕСКИЙ ЖУРНАЛ - ОПЕРАЦИОННАЯ
+document.tape_transcript.body,,,"[Записано в сигнальной камере. Д-р Хейл один.]
+
+ХЕЙЛ: Тест сто четырнадцатый. Передаю позывной.
+[11 секунд несущей]
+ГОЛОС: Тест сто пятнадцатый. Передаю позывной.
+ХЕЙЛ: ...Это завтрашний тест.
+ГОЛОС: Это завтрашний тест.
+ХЕЙЛ: Кто это?
+ГОЛОС: Хейл.
+
+[Пометка на полях, почерк Хейла:] Оно ответило раньше, чем я договорил вопрос."
+document.tape_transcript.date,,,12 ОКТ 1998
+document.tape_transcript.title,,,РАСШИФРОВКА - ЛЕНТА 9-114
+document.title.admin_document,,,АДМИНИСТРАЦИЯ - ЛИЧНЫЕ ДЕЛА
+document.title.autopsy_report,,,ОТЧЁТ О ВСКРЫТИИ - ДЕЛО 98-0441
+document.title.backup_tape,,,РЕЗЕРВНАЯ ЛЕНТА - АРХИВ СЕРВЕРНОЙ
+document.title.classified_doc,,,СЕКРЕТНО - ПРОЕКТ: СЛУШАТЕЛЬ
+document.title.examination_log,,,МЕДПУНКТ - ЖУРНАЛ ОСМОТРА ПЕРСОНАЛА
+document.title.feeder_note,,,ПЕРЕДАЧА СМЕНЫ - ЭЛЕКТРОЩИТОВАЯ
+document.title.final_log,,,ПОСЛЕДНИЙ ЖУРНАЛ - ЛАБОРАТОРИЯ СИГНАЛА
+document.title.incident_log,,,ЖУРНАЛ ИНЦИДЕНТОВ - ПОСТ ОХРАНЫ
+document.title.operator_log,,,ЖУРНАЛ РАДИСТА - СТАНЦИЯ 09
+document.title.prisoner_log,,,ЖУРНАЛ СОДЕРЖАНИЯ - БЛОК H
+document.title.research_note,,,ЗАМЕТКА ИССЛЕДОВАТЕЛЯ - СИГНАЛ 9
+document.title.startup_memo,,,ПАМЯТКА ПО ОБСЛУЖИВАНИЮ 14 - АВАРИЙНЫЙ ЗАПУСК
+document.title.surgical_log,,,ХИРУРГИЧЕСКИЙ ЖУРНАЛ - ОПЕРАЦИОННАЯ
+document.title.tape_transcript,,,РАСШИФРОВКА - ЛЕНТА 9-114
+door.code_required,,,Нужен код
+door.keycard_required,,,Нужна карта доступа
+door.locked,,,Заперто
+door.power_required,,,Нужно питание
+door.to_room,,,В: {roomName}
+flashlight.empty,,,Батарея фонарика разряжена.
+flashlight.full,,,Фонарик полностью заряжен.
+flashlight.low_battery,,,Низкий заряд фонарика: {percent}%.
+flashlight.recharging,,,Фонарик заряжается...
+hud.battery,,,БАТАРЕЯ
+hud.breakers,,,РУБИЛЬНИКИ: {current}/{total}
+hud.controls.flashlight_toggle,,,ДОСТАТЬ / УБРАТЬ ФОНАРИК
+hud.controls.heading,,,УПРАВЛЕНИЕ
+hud.controls.switch_beam,,,ЛКМ  —  СМЕНИТЬ ЛУЧ
+hud.dread,,,УЖАС
+hud.escape_facility,,,Выберитесь из комплекса.
+hud.exhausted,,,ИЗМОТАН
+hud.flashlight,,,ФОНАРИК
+hud.flashlight_status,,,{label} {status} {percent}%
+hud.light_btn,,,СВЕТ
+hud.mission_complete,,,МИССИЯ ВЫПОЛНЕНА
+hud.objective,,,ЦЕЛЬ
+hud.power,,,ПИТАНИЕ
+hud.power_off,,,ОТКЛ
+hud.power_on,,,ВКЛ
+hud.run_btn,,,БЕГ
+hud.stamina,,,ВЫНОСЛИВОСТЬ
+interact.activate,,,Активировать
+interact.breaker.disengage,,,Выключить рубильник
+interact.breaker.engage,,,Включить рубильник
+interact.calibrate,,,Калибровать
+interact.close,,,Закрыть
+interact.container.locked,,,Заперто
+interact.container.open,,,Открыть
+interact.container.search,,,Обыскать
+interact.deactivate,,,Деактивировать
+interact.disengage,,,Отключить
+interact.document.close,,,Закрыть
+interact.document.read,,,Читать документ
+interact.door.code_required,,,Нужен код
+interact.door.keycard_required,,,Нужна карта доступа
+interact.door.locked,,,Заперто
+interact.door.power_required,,,Нужно питание
+interact.door.unlock,,,Отпереть
+interact.elevator.call,,,Вызвать лифт
+interact.elevator.recall,,,Вернуть лифт
+interact.elevator.use,,,Войти в лифт
+interact.engage,,,Включить
+interact.flip,,,Щёлкнуть
+interact.insert,,,Вставить
+interact.lever.pull,,,Потянуть главный рычаг
+interact.open,,,Открыть
+interact.press,,,Нажать
+interact.pull,,,Потянуть
+interact.push,,,Толкнуть
+interact.radio.calibrate,,,Калибровать
+interact.radio.power,,,Питание
+interact.radio.tune,,,Настроить частоту
+interact.read,,,Читать
+interact.remove,,,Убрать
+interact.scan,,,Сканировать
+interact.terminal.access,,,Открыть терминал
+interact.terminal.code,,,Ввести код
+interact.terminal.unlock,,,Разблокировать доступ
+interact.throw,,,Бросить
+interact.turn,,,Повернуть
+interact.use,,,Использовать
+keypad.archive_title,,,ДОПУСК В АРХИВ
+keypad.backspace,,,НАЗАД
+keypad.cancel,,,ЗАКРЫТЬ
+keypad.checking,,,ПРОВЕРКА...
+keypad.clear,,,СБРОС
+keypad.enter_four_digits,,,Введите все четыре цифры.
+keypad.instruction,,,Введите четырёхзначный код из личных дел.
+keypad.session_expired,,,СЕАНС ИСТЁК. Откройте терминал снова.
+keypad.submit,,,ОТКРЫТЬ
+keypad.too_far,,,Подойдите ближе к терминалу.
+keypad.unlocked,,,ДОСТУП РАЗРЕШЁН
+keypad.wrong_code,,,КОД ОТКЛОНЁН. Ошибка эхом разносится по архиву.
+loading.generating_map,,,Создание планировки комплекса...
+loading.preparing,,,Подготовка сеанса...
+loading.ready,,,Готово. Нажмите любую клавишу.
+loading.spawning_entities,,,Запуск систем...
+loading.syncing,,,Синхронизация...
+misc.back,,,Назад
+misc.cancel,,,Отмена
+misc.continue,,,Продолжить
+misc.disabled,,,Отключено
+misc.done,,,Готово
+misc.enabled,,,Включено
+misc.loading,,,Загрузка...
+misc.next,,,Далее
+misc.no,,,Нет
+misc.none,,,Нет
+misc.off,,,Выкл
+misc.ok,,,ОК
+misc.on,,,Вкл
+misc.please_wait,,,Подождите...
+misc.previous,,,Предыдущий
+misc.unknown,,,Неизвестно
+misc.yes,,,Да
+notify.archive_unlocked,,,Закрытый архив открыт.
+notify.backup_recovered,,,Резервные данные сервера восстановлены.
+notify.breaker_engaged,,,Рубильник {breakerName} включён.
+notify.cell_logs_accessed,,,Журналы камер содержания получены.
+notify.containment_override,,,АКТИВИРОВАН ОБХОД СОДЕРЖАНИЯ. Все камеры открыты.
+notify.deep_archive_cleared,,,Допуск в глубокий архив получен.
+notify.document_found,,,Найден документ: {title}
+notify.document_read,,,Прочитано: {title}
+notify.door_unlocked,,,Дверь отперта.
+notify.elevator_doors_close,,,Двери лифта закрываются.
+notify.elevator_recalled,,,Сигнал вызова отправлен. Лифт идёт вниз. Что-то это услышало.
+notify.flashlight_empty,,,Батарея фонарика разряжена.
+notify.flashlight_low,,,Низкий заряд фонарика: {percent}%.
+notify.flashlight_recharging,,,Фонарик заряжается...
+notify.freight_elevator_close,,,Двери грузового лифта закрываются.
+notify.generic_info,,,{message}
+notify.generic_objective,,,{message}
+notify.generic_warning,,,{message}
+notify.interaction_blocked,,,Сейчас нельзя.
+notify.interaction_requires_item,,,Требуется: {item}
+notify.interaction_requires_power,,,Нужно питание.
+notify.main_lever_failed,,,Главный рычаг не поддался. Сначала включите все рубильники.
+notify.main_lever_pulled,,,Главный рычаг опущен. Питание восстановлено.
+notify.objective_complete,,,Задача выполнена: {objective}
+notify.objective_hint,,,{hint}
+notify.objective_updated,,,Новая задача: {objective}
+notify.pharmacy_authorized,,,Выдача в аптеке разрешена.
+notify.power.all_breakers_engaged,,,Все рубильники включены. Опустите главный рычаг в энергоузле.
+notify.power.already_on,,,Аварийное питание уже включено.
+notify.power.breaker_already_engaged,,,{breakerName} уже включён.
+notify.power.breaker_engaged,,,{breakerName} включён ({current}/{total}).
+notify.power.breaker_live,,,{breakerName} под напряжением.
+notify.power.lever_not_ready,,,Рычаг пока не двигается: включено рубильников {current} из {total}.
+notify.power.restored,,,Аварийное питание восстановлено.
+notify.power.starting,,,Запуск аварийного питания...
+notify.power_failed,,,Восстановите питание комплекса перед использованием реле.
+notify.power_restored,,,Питание комплекса восстановлено.
+notify.radio.receiver_online,,,Где-то в коридорах лабораторий ожил приёмник.
+notify.radio_calibrated,,,Частота откалибрована: {frequency} МГц.
+notify.radio_calibration_failed,,,Калибровка не удалась. Слишком сильные помехи.
+notify.radio_signal_detected,,,Радиосигнал обнаружен на канале {channel}.
+notify.radio_signal_lost,,,Радиосигнал потерян.
+notify.relay_disengaged,,,Реле связи отключено.
+notify.relay_engaged,,,Реле связи включено.
+notify.signal_analysis_complete,,,Анализ сигнала завершён. Итоговая частота зафиксирована.
+notify.use_freight_elevator,,,Лифт прибытия недоступен. Эвакуируйтесь через грузовой лифт в грузовом крыле.
+objective.access_containment.hint,,,Нужны питание и код от панели из наблюдательной.
+objective.access_containment.story_hint,,,"Узнайте, что содержалось в изоляторе."
+objective.access_containment.text,,,Проникните в камеру содержания за сигнальной камерой.
+objective.access_deep_archive.hint,,,Глубокий архив к северу от хранилища лент. Нужен допуск.
+objective.access_deep_archive.story_hint,,,Откройте секретное дело.
+objective.access_deep_archive.text,,,Проникните в глубокий архив за секретными документами.
+objective.access_pharmacy.hint,,,Аптека к северу от морга. Используйте терминал выдачи.
+objective.access_pharmacy.story_hint,,,Получите последнюю аптечку.
+objective.access_pharmacy.text,,,Зайдите в аптеку за медикаментами.
+objective.access_research_lab.hint,,,Исследовательская лаборатория к востоку от источника сигнала.
+objective.access_research_lab.story_hint,,,Прочтите последний журнал.
+objective.access_research_lab.text,,,Проникните в лабораторию сигнала за итоговыми данными.
+objective.access_restricted_archive.hint,,,"Прочтите записку охраны в личных делах, затем используйте терминал в архиве документов."
+objective.access_restricted_archive.story_hint,,,Введите код на терминале архива.
+objective.access_restricted_archive.text,,,Введите найденный код на терминале архива.
+objective.align_antenna.hint,,,Радиомачта над узлом связи. Поднимитесь по лестнице.
+objective.align_antenna.story_hint,,,"Один лезет, другой следит за прибором. Наведите антенну."
+objective.align_antenna.text,,,Наведите антенную мачту на максимальную мощность сигнала.
+objective.category.communication,,,Связь
+objective.category.cooperative,,,Совместно
+objective.category.exploration,,,Разведка
+objective.category.power,,,Питание
+objective.category.research,,,Исследование
+objective.category.security,,,Безопасность
+objective.check_break_room.hint,,,Комната отдыха на южной стороне главного коридора.
+objective.check_break_room.story_hint,,,Карманный приёмник всё ещё ловит канал станции.
+objective.check_break_room.text,,,Осмотрите комнату отдыха в поисках личных вещей.
+objective.check_checkpoint.hint,,,КПП в северном конце грузового коридора. Нужно питание.
+objective.check_checkpoint.story_hint,,,Пройдите последний КПП.
+objective.check_checkpoint.text,,,Пройдите КПП зоны содержания.
+objective.check_cold_storage.hint,,,"Холодильная камера в лабораторном крыле, рядом с главной лабораторией."
+objective.check_cold_storage.story_hint,,,Образцы показывают: оно копирует не только голоса.
+objective.check_cold_storage.text,,,Проверьте холодильную камеру на наличие образцов.
+objective.check_containment_cells.hint,,,Камеры содержания к северу от КПП.
+objective.check_containment_cells.story_hint,,,Прочтите журнал камеры.
+objective.check_containment_cells.text,,,Проверьте камеры содержания на наличие журналов заключённых.
+objective.check_document_archive.hint,,,"Архив документов на западе, в архивном коридоре."
+objective.check_document_archive.story_hint,,,Найдите архив сигнала за 1998 год.
+objective.check_document_archive.text,,,Обыщите архив документов в поисках записей.
+objective.check_electrical_control.hint,,,Электрощитовая к востоку от генераторного зала.
+objective.check_electrical_control.story_hint,,,"Выясните, какие системы отключены."
+objective.check_electrical_control.text,,,Проверьте электрощитовую и состояние подсистем.
+objective.check_examination.hint,,,Смотровая напротив медицинской регистратуры.
+objective.check_examination.story_hint,,,Прочтите тесты слуха облучённых сотрудников.
+objective.check_examination.text,,,Проверьте смотровую на наличие записей о воздействии.
+objective.check_freight_elevator.hint,,,Грузовой лифт в южном конце грузового коридора.
+objective.check_freight_elevator.story_hint,,,Грузовой лифт нужно вызвать из узла связи.
+objective.check_freight_elevator.text,,,Проверьте состояние грузового лифта.
+objective.check_fuel_storage.hint,,,Хранилище топлива к югу от вентиляции. Проверьте датчик и вентиль.
+objective.check_fuel_storage.story_hint,,,Пустите топливо в генератор.
+objective.check_fuel_storage.text,,,Проверьте хранилище топлива и прочтите показания датчика.
+objective.check_generator_hall.hint,,,Генераторный зал к югу от служебного коридора.
+objective.check_generator_hall.story_hint,,,Аварийного питания мало. Проверьте главный генератор.
+objective.check_generator_hall.text,,,Осмотрите главный генераторный зал.
+objective.check_infirmary.hint,,,Лазарет в восточном конце главного коридора.
+objective.check_infirmary.story_hint,,,Возьмите аптечку. Прочтите журнал облучения.
+objective.check_infirmary.text,,,Проверьте лазарет на наличие медикаментов.
+objective.check_isolation_chamber.hint,,,Изолятор в конце карантинного коридора.
+objective.check_isolation_chamber.story_hint,,,Осмотрите камеру изоляции.
+objective.check_isolation_chamber.text,,,Проверьте изолятор в конце карантина.
+objective.check_med_reception.hint,,,Медицинская регистратура — первая комната медицинского коридора.
+objective.check_med_reception.story_hint,,,"Узнайте, кого поместили в стационар."
+objective.check_med_reception.text,,,Проверьте регистратуру на наличие журналов пациентов.
+objective.check_monitor_room.hint,,,"Комната мониторов на северной стороне, за кабинетом 104."
+objective.check_monitor_room.story_hint,,,Камеры покажут путь к лаборатории.
+objective.check_monitor_room.text,,,Проверьте комнату мониторов на наличие активных трансляций.
+objective.check_morgue.hint,,,Морг к востоку от изолятора.
+objective.check_morgue.story_hint,,,Прочтите отчёт о вскрытии.
+objective.check_morgue.text,,,Осмотрите морг на наличие протоколов вскрытия.
+objective.check_observation.hint,,,Наблюдательная нависает над главной лабораторией.
+objective.check_observation.story_hint,,,В журнале наблюдений есть код содержания.
+objective.check_observation.text,,,Проверьте наблюдательную на наличие управления содержанием.
+objective.check_observation_chamber.hint,,,Наблюдательная камера к востоку от КПП.
+objective.check_observation_chamber.story_hint,,,Взгляните на источник сквозь стекло.
+objective.check_observation_chamber.text,,,Проверьте наблюдательную камеру напротив источника сигнала.
+objective.check_patient_room.hint,,,Палата в карантинном коридоре.
+objective.check_patient_room.story_hint,,,Монитор показывает пульс. Кровать пуста.
+objective.check_patient_room.text,,,Проверьте палату на наличие данных мониторинга.
+objective.check_personnel_records.hint,,,Личные дела к северу от входа в архивный коридор.
+objective.check_personnel_records.story_hint,,,В личных делах хранится код архива.
+objective.check_personnel_records.text,,,Изучите личные дела в поисках подсказок.
+objective.check_pipe_tunnel.hint,,,Трубный туннель к западу от генераторного зала. Нужно питание.
+objective.check_pipe_tunnel.story_hint,,,Трубный туннель — другой путь в грузовое крыло.
+objective.check_pipe_tunnel.text,,,Пройдите трубным туннелем в грузовое крыло.
+objective.check_server_room.hint,,,Серверная к востоку от узла связи.
+objective.check_server_room.story_hint,,,Серверы перегреваются. Передаче они нужны.
+objective.check_server_room.text,,,Проникните в серверную за записями сигнала.
+objective.check_storage_102.hint,,,Кладовая 102 на северной стороне главного коридора.
+objective.check_storage_102.story_hint,,,Фонарик садится. Запасные батареи в кладовой 102.
+objective.check_storage_102.text,,,Обыщите кладовую 102 в поисках припасов.
+objective.check_surgery.hint,,,Операционная к северу от аптеки.
+objective.check_surgery.story_hint,,,Прочтите хирургический журнал.
+objective.check_surgery.text,,,Изучите хирургический журнал в операционной.
+objective.check_ventilation.hint,,,Вентиляция к востоку от электрощитовой.
+objective.check_ventilation.story_hint,,,"Вентиляция не работает, путь закрыт паром."
+objective.check_ventilation.text,,,Проверьте вентиляционную установку.
+objective.engage_transformer_breaker.hint,,,Трансформаторная к югу от генераторного зала. Рубильник 4.
+objective.engage_transformer_breaker.story_hint,,,Рубильник трансформатора открывает грузовой коридор.
+objective.engage_transformer_breaker.text,,,Включите рубильник шины трансформатора.
+objective.enter_archives.hint,,,Архивный коридор ответвляется на север от северного коридора.
+objective.enter_archives.story_hint,,,Извлечь архив — часть вашей миссии.
+objective.enter_archives.text,,,Войдите в архивное крыло.
+objective.enter_freight.hint,,,Грузовой коридор к западу от трубного туннеля.
+objective.enter_freight.story_hint,,,Это путь наружу.
+objective.enter_freight.text,,,Войдите в грузовое крыло.
+objective.enter_lab.hint,,,Шлюз в конце северного коридора.
+objective.enter_lab.story_hint,,,"Здесь изучали сигнал. Узнайте, откуда он идёт."
+objective.enter_lab.text,,,Войдите в лабораторию через шлюз.
+objective.enter_medical.hint,,,Медицинский коридор ответвляется на восток от Развилки.
+objective.enter_medical.story_hint,,,Облучённых сотрудников отвели в медблок.
+objective.enter_medical.text,,,Войдите в медицинское крыло.
+objective.enter_quarantine.hint,,,Нужно питание. Карантинный коридор находится к востоку от Медицинского коридора.
+objective.enter_quarantine.story_hint,,,Карантин был запечатан изнутри.
+objective.enter_quarantine.text,,,Войдите в запечатанный карантинный коридор.
+objective.enter_station.hint,,,"F включает фонарик. Удерживайте Shift, чтобы бежать."
+objective.enter_station.story_hint,,,Лифт поднялся без вас. Найдите способ вызвать поверхность.
+objective.enter_station.text,,,Осмотрите лифт и войдите в STATION-09.
+objective.escape.hint,,,Вернитесь к грузовому лифту в грузовом крыле.
+objective.escape.story_hint,,,Доберитесь до грузового лифта.
+objective.escape.text,,,Сбегите на грузовом лифте.
+objective.find_power_controls.hint,,,Электрощитовая находится на южной стороне главного коридора.
+objective.find_power_controls.story_hint,,,Без питания ничего не работает. Найдите аварийное управление.
+objective.find_power_controls.text,,,Найдите пульт аварийного питания.
+objective.investigate_radio.hint,,,"Активный приёмник стоит в Мониторной, к северу от главного коридора."
+objective.investigate_radio.story_hint,,,Приёмник всё ещё принимает. Дослушайте до конца.
+objective.investigate_radio.text,,,Исследуйте аномальную радиопередачу.
+objective.play_tapes.hint,,,"Хранилище лент — на востоке, в Архивном коридоре. Используйте магнитофон."
+objective.play_tapes.story_hint,,,Прослушайте плёнки.
+objective.play_tapes.text,,,Прослушайте аудиоленты в Хранилище лент.
+objective.reach_comm_center.hint,,,На юг от развилки. Вызовите лифт через центральный компьютер.
+objective.reach_comm_center.story_hint,,,Центральный компьютер может вызвать лифт.
+objective.reach_comm_center.text,,,Доберитесь до центра связи.
+objective.reach_signal_source.hint,,,Источник сигнала находится к востоку от Наблюдательной камеры.
+objective.reach_signal_source.story_hint,,,Доберитесь до источника сигнала.
+objective.reach_signal_source.text,,,Доберитесь до источника сигнала.
+objective.read_radio_control.hint,,,Радиоуправление находится к западу от предбанника Центра связи.
+objective.read_radio_control.story_hint,,,Откалибруйте передатчик.
+objective.read_radio_control.text,,,Откалибруйте радиочастоту в Радиоуправлении.
+objective.read_records_104.hint,,,"Архив 104 — на северной стороне главного коридора, за Складом 102."
+objective.read_records_104.story_hint,,,"Записи исследований покажут, как долго они изучали сигнал."
+objective.read_records_104.text,,,Изучите записи исследований.
+objective.read_signal_analysis.hint,,,"Анализ сигнала — в лаборатории, за Сигнальной камерой."
+objective.read_signal_analysis.story_hint,,,"Анализ покажет, чьи голоса звучат в сигнале."
+objective.read_signal_analysis.text,,,Проанализируйте данные о частоте сигнала.
+objective.recover_server_backup.hint,,,Резервная копия сервера — к западу от Архива персонала. Используйте терминал восстановления.
+objective.recover_server_backup.story_hint,,,Восстановите копию последней передачи.
+objective.recover_server_backup.text,,,Восстановите данные из автономной резервной копии сервера.
+objective.restore_power.hint,,,"Включите все четыре автомата в любом порядке, затем потяните главный рычаг."
+objective.restore_power.story_hint,,,Восстановите питание: оно откроет двери и разбудит радио.
+objective.restore_power.text,,,Восстановите питание объекта.
+objective.restore_systems.hint,,,"Распределительный щит — в Электроотсеке, за Электрощитовой."
+objective.restore_systems.story_hint,,,Снова включите подсистемы.
+objective.restore_systems.text,,,Запустите ретранслятор связи.
+objective.trace_signal.hint,,,Запустите трассировку на консоли в Анализе сигнала.
+objective.trace_signal.story_hint,,,Проследите сигнал до источника.
+objective.trace_signal.text,,,Отследите источник сигнала.
+objective.unlock_access_control.hint,,,"Терминал доступа — в комнате Контроля доступа, к северу от вестибюля."
+objective.unlock_access_control.story_hint,,,"Откройте грузовые ворота сейчас, чтобы потом был путь наружу."
+objective.unlock_access_control.text,,,Разблокируйте ворота контроля доступа в грузовое крыло.
+phase.ending,,,КОНЦОВКА
+phase.finale,,,ФИНАЛ
+phase.intro,,,ВСТУПЛЕНИЕ
+phase.loading,,,ЗАГРУЗКА
+phase.lobby,,,ЛОББИ
+phase.playing,,,ИГРА
+power.engage_breakers_first,,,Сначала включите все автоматы.
+power.failed,,,Не удалось восстановить питание.
+power.main_lever,,,ГЛАВНЫЙ РЫЧАГ
+power.relay_status_off,,,РЕЛЕ: ОТКЛЮЧЕНО
+power.relay_status_on,,,РЕЛЕ: ВКЛЮЧЕНО
+power.restored,,,Питание восстановлено.
+radio.final.1,,,"[сигнал нарастает — слоистые помехи, нечто похожее на голоса, и все они — ваши]"
+radio.final.2,,,"[он переходит в вопль, который не издать ни одному горлу]"
+radio.final.3,,,"Спасибо, что вынесли это наружу."
+radio.first_contact.1,,,Станция девять... кто-нибудь слышит меня?
+radio.first_contact.2,,,Не доверяйте голосам.
+radio.first_contact.3,,,"ОНО ЗНАЕТ, ЧТО МЫ СЛУШАЕМ."
+radio.static,,,[помехи]
+radio.trace.1,,,ТРАССИРОВКА...
+radio.trace.2,,,ИСТОЧНИК НЕ ВНЕШНИЙ.
+radio.trace.3,,,ГЛУБИНА ИСТОЧНИКА: ПОД СТАНЦИЕЙ. ПЕЛЕНГ: ЭТА КОМНАТА.
+radio.trace.4,,,ИСТОЧНИК ОТВЕЧАЕТ НА ЭТОТ ТЕРМИНАЛ.
+radio_ui.calibrate_btn,,,НАСТРОИТЬ
+radio_ui.calibrated,,,НАСТРОЕНО
+radio_ui.calibrated_btn,,,НАСТРОЕНО
+radio_ui.calibrated_notify,,,Радио настроено на {freq}.
+radio_ui.calibrating,,,НАСТРОЙКА...
+radio_ui.calibration_failed,,,СБОЙ НАСТРОЙКИ — ЧАСТОТА НЕ СОВПАДАЕТ
+radio_ui.close_btn,,,ЗАКРЫТЬ
+radio_ui.frequency_locked,,,ЧАСТОТА ЗАХВАЧЕНА — ПЕРЕДАЧА АКТИВНА
+radio_ui.no_signal,,,НЕТ СИГНАЛА
+radio_ui.signal_strength,,,УРОВЕНЬ СИГНАЛА
+radio_ui.strong_signal,,,СИЛЬНЫЙ СИГНАЛ
+radio_ui.title,,,РАДИОСВЯЗЬ
+radio_ui.weak_signal,,,СЛАБЫЙ СИГНАЛ
+session.ended,,,Сессия завершена. Длительность: {duration}
+session.escaped,,,СБЕЖАЛИ. Время: {duration}
+session.failed,,,Весь персонал потерян. Время: {duration}
+session.starting,,,Сессия начнётся через {seconds}...
+session.waiting_players,,,Ожидание игроков... ({current}/{required})
+subtitle.copy.intruder_detected,,,ОБНАРУЖЕН НАРУШИТЕЛЬ.
+subtitle.copy.player_taken,,,{player} забрала Копия.
+subtitle.copy.seen_you,,,ОНО ВАС УВИДЕЛО.
+subtitle.crawler.player_taken,,,{player} забрал Ползун.
+subtitle.crawler.senses_you,,,ОНО ВАС ЧУВСТВУЕТ.
+subtitle.final_words.1,,,ДИРЕКТОР: «Запечатайте грузовой лифт. Никто не уходит. Никто.»
+subtitle.final_words.2,,,РЕЙЕС: «Питание падает. Только аварийный резерв.»
+subtitle.final_words.3,,,ХЕЙЛ: «Если главный рубильник опустить... сигнал пойдёт по нему.»
+subtitle.final_words.4,,,ДИРЕКТОР: «Я не уйду. Никто из нас не уйдёт. Мы остаёмся. Мы удержим это здесь.»
+subtitle.final_words.5,,,"НЕИЗВЕСТНЫЙ: «Оно в стенах. Оно в трубах. Оно в воздухе, которым мы дышим.»"
+subtitle.final_words.6,,,НЕИЗВЕСТНЫЙ: «Не дайте ему добраться до поверхности.»
+subtitle.final_words.7,,,НЕИЗВЕСТНЫЙ: «Не дайте ему добраться до поверхности.»
+subtitle.final_words.8,,,НЕИЗВЕСТНЫЙ: «Не дайте ему добраться до поверхности.»
+subtitle.first_contact.1,,,ПЕТРОВ: «Говорит Петров. Кто-нибудь принимает? Канал 4... активен.»
+subtitle.first_contact.10,,,ГОЛОС: «Это завтрашний тест.»
+subtitle.first_contact.11,,,ХЕЙЛ: «Кто это?»
+subtitle.first_contact.12,,,ГОЛОС: «Хейл.»
+subtitle.first_contact.2,,,"ПЕТРОВ: «Сигнал... сегодня чистый. Они не знают, что мы слушаем.»"
+subtitle.first_contact.3,,,НЕИЗВЕСТНЫЙ: «Они никогда не знают. В этом суть.»
+subtitle.first_contact.4,,,"ПЕТРОВ: *смеётся* «Призраки в эфире, а? Директору понравится.»"
+subtitle.first_contact.5,,,ХЕЙЛ: «Петров. Выключи приёмник. Немедленно.»
+subtitle.first_contact.6,,,ПЕТРОВ: «Я... не могу. Он включается сам. На дисплее „СЛУШАЮ“.»
+subtitle.first_contact.7,,,ХЕЙЛ: «Тест сто четырнадцать. Передаю позывной.»
+subtitle.first_contact.8,,,ГОЛОС: «Тест сто пятнадцать. Передаю позывной.»
+subtitle.first_contact.9,,,ХЕЙЛ: «...Это завтрашний тест.»
+subtitle.listener.player_taken,,,{player} забрал Слушатель.
+subtitle.trace.1,,,СИСТЕМА: «Трассировка запущена. Анализ распространения сигнала...»
+subtitle.trace.2,,,СИСТЕМА: «Глубина источника подтверждена: ниже фундамента Станции 09.»
+subtitle.trace.3,,,СИСТЕМА: «Сигнал обладает меметическими свойствами. Копирует голосовые паттерны.»
+subtitle.trace.4,,,СИСТЕМА: «Точность копирования: 94%. Зависит от длительности воздействия.»
+subtitle.trace.5,,,СИСТЕМА: «ВНИМАНИЕ: источник сигнала внутренний. Станция И ЕСТЬ антенна.»
+subtitle.trace.6,,,ХЕЙЛ: «Он идёт не снизу. Он идёт от НАС.»
+subtitle.trace.7,,,"ХЕЙЛ: «От каждого, кто его слышал. Мы и есть эфир.»"
+subtitle.warden.intruder_detected,,,ОБНАРУЖЕН НАРУШИТЕЛЬ.
+subtitle.warden.player_taken,,,{player} забрал Надзиратель.
+ui.document.close_button,,,ЗАКРЫТЬ  [X]
+ui.ending.body,,,Вы выбрались на поверхность. Что-то пришло с вами.
+ui.ending.build,,,Конец текущей версии ({version}).
+ui.ending.keep_exploring,,,ПРОДОЛЖИТЬ ИССЛЕДОВАНИЕ
+ui.ending.time_inside,,,Время внутри: {time}
+ui.ending.title,,,СИГНАЛ ПОТЕРЯН
+ui.intro.body.1,,,17 октября 1998 года. Связь со станцией потеряна.
+ui.intro.body.2,,,"Последняя передача: «ОНО ЗНАЕТ, ЧТО МЫ СЛУШАЕМ.»"
+ui.intro.body.3,,,"Спустя годы — новый сигнал. Вас отправили вниз выяснить, почему."
+ui.intro.title,,,STATION-09
+ui.language.automatic,,,Автоматически (язык Roblox)
+ui.language.changed,,,Язык изменён на {locale}
+ui.language.current,,,Текущий: {locale}
+ui.language.select,,,Выбор языка
+ui.settings.apply,,,Применить
+ui.settings.audio,,,Звук
+ui.settings.cancel,,,Отмена
+ui.settings.close,,,Закрыть
+ui.settings.controls,,,Управление
+ui.settings.gameplay,,,Геймплей
+ui.settings.graphics_quality,,,Качество графики
+ui.settings.language,,,Язык
+ui.settings.quality.auto,,,Автоматически
+ui.settings.quality.high,,,Высокое
+ui.settings.quality.low,,,Низкое
+ui.settings.quality.medium,,,Среднее
+ui.settings.title,,,Настройки
+ui.settings.video,,,Видео
+warning.copy_detected,,,ОНО ВАС УВИДЕЛО.
+warning.copy_player_taken,,,{player} забрала Копия.
+warning.copy_pursuing,,,ОБНАРУЖЕН НАРУШИТЕЛЬ.
+warning.crawler_player_taken,,,{player} забрал Ползун.
+warning.crawler_pursuing,,,ОНО ВАС ЧУВСТВУЕТ.
+warning.crawler_senses,,,ОНО ВАС ЧУВСТВУЕТ.
+warning.listener_hears_something,,,ОНО ЧТО-ТО СЛЫШИТ...
+warning.listener_hears_you,,,ОНО ВАС СЛЫШИТ.
+warning.listener_player_taken,,,{player} забрал Слушатель.
+warning.warden_detected,,,ОБНАРУЖЕН НАРУШИТЕЛЬ.
+warning.warden_player_taken,,,{player} забрал Надзиратель.
+warning.warden_pursuing,,,ОБНАРУЖЕН НАРУШИТЕЛЬ.

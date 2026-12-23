@@ -8,6 +8,7 @@ local TweenService = game:GetService("TweenService")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local GameState = require(Shared:WaitForChild("GameState"))
+local LocalizationManager = require(Shared:WaitForChild("LocalizationManager"))
 local InputController = require(script.Parent:WaitForChild("InputController"))
 local Theme = require(script.Parent.Parent:WaitForChild("UI"):WaitForChild("Theme"))
 local player = Players.LocalPlayer
@@ -127,7 +128,7 @@ local function createControls()
 	heading.Size = UDim2.new(1, -26, 0, 16)
 	heading.BackgroundTransparency = 1
 	heading.Font = Enum.Font.GothamMedium
-	heading.Text = "CONTROLS"
+	heading.Text = LocalizationManager.translate("hud.controls.heading")
 	heading.TextColor3 = Color3.fromRGB(166, 174, 177)
 	heading.TextSize = 10
 	heading.TextXAlignment = Enum.TextXAlignment.Left
@@ -159,7 +160,7 @@ local function createControls()
 	instruction.Size = UDim2.new(1, -62, 0, 27)
 	instruction.BackgroundTransparency = 1
 	instruction.Font = Enum.Font.GothamMedium
-	instruction.Text = "TAKE OUT / PUT AWAY FLASHLIGHT"
+	instruction.Text = LocalizationManager.translate("hud.controls.flashlight_toggle")
 	instruction.TextColor3 = Color3.fromRGB(222, 226, 227)
 	instruction.TextSize = 11
 	instruction.TextWrapped = true
@@ -172,7 +173,7 @@ local function createControls()
 	beamInstruction.Size = UDim2.new(1, -26, 0, 14)
 	beamInstruction.BackgroundTransparency = 1
 	beamInstruction.Font = Enum.Font.Gotham
-	beamInstruction.Text = "LMB  —  SWITCH BEAM"
+	beamInstruction.Text = LocalizationManager.translate("hud.controls.switch_beam")
 	beamInstruction.TextColor3 = Color3.fromRGB(139, 148, 151)
 	beamInstruction.TextSize = 9
 	beamInstruction.TextXAlignment = Enum.TextXAlignment.Left

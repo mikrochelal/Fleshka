@@ -11,6 +11,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local AtmosphereConfig = require(ReplicatedStorage.Config.AtmosphereConfig)
 local Logger = require(ReplicatedStorage.Shared.Logger)
+local SessionService = require(script.Parent.Parent.Services.SessionService)
 
 local COLOR_CORRECTION_NAME = "TLS_ColorCorrection"
 local BLOOM_NAME = "TLS_Bloom"
@@ -32,7 +33,7 @@ local function setProperties(instance: Instance, properties: { [string]: any })
 end
 
 function AtmosphereSystem.Start(_self: any)
-	if not AtmosphereConfig.Enabled then
+	if not AtmosphereConfig.Enabled or SessionService.getDescentState() then
 		return
 	end
 	-- Apply global base properties

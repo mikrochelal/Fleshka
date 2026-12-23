@@ -168,9 +168,7 @@ local function updateEnvironmentalEffects(areaId: string?)
 	if areaId == "G" then -- Power: sparks, machinery, steam (handled separately for G_PipeTunnel)
 		spawnSparkEmitters(effectsConfig.Sparks)
 		startMachineryEffect(effectsConfig.Machinery)
-	elseif areaId == "F" then -- Archives: dust; fog comes from the zone preset
-		spawnDustEmitters(effectsConfig.Dust)
-	elseif areaId == "B" then -- Corridors: dust
+	elseif areaId == "F" or areaId == "B" then -- Archives / corridors: dust; archive fog comes from the zone preset
 		spawnDustEmitters(effectsConfig.Dust)
 	end
 end

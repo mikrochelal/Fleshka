@@ -30,7 +30,9 @@ local Senses = {}
 function Senses.livingPlayers(): { { player: Player, root: BasePart } }
 	local living = {}
 	for _, player in Players:GetPlayers() do
-		local root = PlayerService.getAliveRoot(player)
+		local root = if require(script.Parent.Parent.ThreatRules).protected(player)
+			then nil
+			else PlayerService.getAliveRoot(player)
 		if root then
 			table.insert(living, { player = player, root = root })
 		end

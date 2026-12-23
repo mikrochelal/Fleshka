@@ -1,5 +1,9 @@
 # Progress
 
+## Station 09 walk-in · 2026-12-21
+
+**Partially tested.** The last film frame is now the playable corridor at 09-102. A marked staircase connects it to the original elevator room and lobby. A solo Studio run confirmed the handoff and a separate movement test completed EnterStation on foot. The station finish runs across 150 rooms. Party transfers, later scenes, survival systems and recovery need multiplayer testing. See [build, evidence and open work](docs/STATION09.md).
+
 What actually exists, and how far each item has been verified.
 
 Status vocabulary: **Implemented** (code written) · **Tested** (verified at runtime) ·

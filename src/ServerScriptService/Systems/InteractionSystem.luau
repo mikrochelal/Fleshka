@@ -23,6 +23,7 @@ local MissionGateRules = require(ReplicatedStorage.Shared.MissionGateRules)
 local InteractionRules = require(ReplicatedStorage.Shared.InteractionRules)
 local GameState = require(ReplicatedStorage.Shared.GameState)
 local Logger = require(ReplicatedStorage.Shared.Logger)
+local SessionService = require(script.Parent.Parent.Services.SessionService)
 local PlayerService = require(script.Parent.Parent.Services.PlayerService)
 local ObjectiveService = require(script.Parent.Parent.Services.ObjectiveService)
 local LocalizationManager = require(ReplicatedStorage.Shared.LocalizationManager)
@@ -136,6 +137,9 @@ end
 
 -- Returns nil when the interaction is allowed, otherwise the reason it was refused.
 local function validate(player: Player, target: Instance): string?
+	if not SessionService.isPlaying() or player:GetAttribute(GameState.Station.Hidden) then
+		return "session paused"
+	end
 	if not PlayerService.getData(player) then
 		return "unknown player"
 	end

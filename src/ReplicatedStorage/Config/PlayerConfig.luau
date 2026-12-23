@@ -17,12 +17,18 @@ return table.freeze({
 
 	-- Studs above the floor at which characters are placed when spawning.
 	SpawnDropHeight = 4,
+	SpawnRoom = "A_Elevator",
+	SpawnStreamSeconds = 7,
+	SpawnClearance = 0.09,
+	SpawnR6Height = 3,
+	SpawnRootTimeout = 15,
+	ArrivalTolerance = 2,
 	-- Horizontal offsets from the spawn marker, one per player slot.
 	SpawnSlots = table.freeze({
-		Vector3.new(0, 0, 0),
-		Vector3.new(3, 0, 0),
-		Vector3.new(-3, 0, 0),
-		Vector3.new(0, 0, 3),
+		Vector3.new(1, 0, -2.45),
+		Vector3.new(1, 0, 2.45),
+		Vector3.new(-2.7, 0, -2.45),
+		Vector3.new(-2.7, 0, 2.45),
 	}),
 	-- Characters are turned to face this room when they spawn.
 	SpawnFacingRoom = "A_Lobby",

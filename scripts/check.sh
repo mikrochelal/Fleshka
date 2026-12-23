@@ -12,6 +12,17 @@ if grep -q '"Workspace"' default.project.json; then
 	exit 1
 fi
 
+echo "== translations are up to date"
+if command -v luau >/dev/null 2>&1; then
+	luau tools/export_catalog.luau > build/catalog.json
+	python3 tools/build_translations.py
+	stylua src/ReplicatedStorage/Config/Translations
+	if ! git diff --quiet -- LocalizationTable_en.csv src/ReplicatedStorage/Config/Translations; then
+		echo "ERROR: translations were stale; the regenerated files must be committed" >&2
+		exit 1
+	fi
+fi
+
 echo "== rojo build"
 rojo build default.project.json --output build/TheLastSignal.rbxlx
 
@@ -39,6 +50,10 @@ echo "== unit tests"
 # Pure-logic tests need the standalone Luau CLI (https://github.com/luau-lang/luau/releases).
 if command -v luau >/dev/null 2>&1; then
 	luau tests/run.luau
+	luau tests/station.luau
+	luau tests/approach.luau
+	luau tests/sectors.luau
+	luau tests/film_bridge.luau
 	luau tests/map.luau
 	luau tests/copy.luau
 	luau tests/props.luau
@@ -47,6 +62,10 @@ if command -v luau >/dev/null 2>&1; then
 	luau tests/monster_rigs.luau
 	luau tests/monster_director.luau
 	luau tests/monster_debug.luau
+	luau tests/crawler.luau
+	luau tests/listener.luau
+	luau tests/warden.luau
+	luau tests/translations.luau
 else
 	echo "SKIPPED: luau CLI not installed - unit tests did not run"
 fi

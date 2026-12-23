@@ -4,10 +4,8 @@
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
-local RunService = game:GetService("RunService")
 
 local LocalizationManager = require(ReplicatedStorage.Shared.LocalizationManager)
-local LocalizationConfig = require(ReplicatedStorage.Config.LocalizationConfig)
 local Logger = require(ReplicatedStorage.Shared.Logger)
 
 local log = Logger.new("ClientTranslator")
@@ -70,13 +68,12 @@ function ClientTranslator.preloadCommonKeys()
 		"interact.turn",
 		"interact.calibrate",
 		-- Radio
-		"radio.title",
-		"radio.frequency",
-		"radio.signal_strength",
-		"radio.tuning",
-		"radio.calibrate",
-		"radio.calibrated",
-		"radio.no_signal",
+		"radio_ui.title",
+		"radio_ui.signal_strength",
+		"radio_ui.calibrating",
+		"radio_ui.calibrate_btn",
+		"radio_ui.calibrated",
+		"radio_ui.no_signal",
 		-- Monster warnings
 		"warning.copy_detected",
 		"warning.copy_pursuing",
@@ -84,7 +81,7 @@ function ClientTranslator.preloadCommonKeys()
 		"warning.crawler_pursuing",
 		"warning.warden_detected",
 		"warning.warden_pursuing",
-		"warning.player_taken",
+		"warning.copy_player_taken",
 		-- Flashlight
 		"flashlight.low_battery",
 		"flashlight.empty",
@@ -100,13 +97,13 @@ end
 
 -- Main translation function with caching
 function ClientTranslator.translate(key: string, params: TranslationParams?): string
-	params = params or {}
+	local values: TranslationParams = params or {}
 
 	-- Build cache key including params
 	local cacheKey = key
-	if next(params) ~= nil then
+	if next(values) ~= nil then
 		local paramStr = ""
-		for k, v in params do
+		for k, v in values do
 			paramStr ..= `_{k}={v}`
 		end
 		cacheKey ..= paramStr
@@ -119,7 +116,7 @@ function ClientTranslator.translate(key: string, params: TranslationParams?): st
 	end
 
 	-- Translate using LocalizationManager
-	local result = LocalizationManager.translate(key, params)
+	local result = LocalizationManager.translate(key, values)
 
 	-- Cache the result
 	translationCache[cacheKey] = result

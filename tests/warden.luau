@@ -371,10 +371,9 @@ do
 		previous = stage
 	end
 	check("Dormant never visits on its own", WardenConfig.Stages.Dormant.VisitInterval == nil)
-	check(
-		"Dormant and Aware never chase",
-		not WardenConfig.Stages.Dormant.Pursues and not WardenConfig.Stages.Aware.Pursues
-	)
+	-- Design change: the Warden patrols and chases visible intruders from mission start
+	-- (Aware), so only Dormant is guaranteed not to chase.
+	check("Dormant never chases", not WardenConfig.Stages.Dormant.Pursues)
 	check(
 		"Hunting and later chase",
 		WardenConfig.Stages.Hunting.Pursues and WardenConfig.Stages.FinalPursuit.Pursues

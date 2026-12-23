@@ -1,5 +1,9 @@
 # Project Plan
 
+## Station 09 integration · 2026-12-21
+
+**Partially tested.** The solo handoff, room finish and first objective have Studio evidence. Next verify two to four players, streaming on phones, every finale and accessibility. Confirm asset permissions, place IDs and entitlement behavior in a private test before release. See the [integration record](docs/STATION09.md).
+
 Roadmap for THE LAST SIGNAL. Each phase is delivered as its own pull request, passes
 `scripts/check.sh`, and is then verified in Roblox Studio using `TESTING_CHECKLIST.md`.
 Actual status is tracked in `PROGRESS.md`.

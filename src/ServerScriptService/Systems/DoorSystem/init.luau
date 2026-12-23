@@ -40,11 +40,56 @@ local log = Logger.new("Doors")
 
 local DoorSystem = {}
 
+local Theme = require(ReplicatedStorage.Config.ThemeConfig)
+local function indicator(door: Door)
+	local panel = door.panel
+	local home = WorldService.runtimeFolder()
+	local name = "Status_" .. door.id
+	if home:FindFirstChild(name) then
+		return
+	end
+	local lamp = Instance.new("Part")
+	lamp.Name = name
+	lamp.Anchored = true
+	lamp.CanCollide = false
+	lamp.CanTouch = false
+	lamp.CanQuery = false
+	lamp.Material = Enum.Material.Neon
+	local across = panel.Size.X >= panel.Size.Z
+	lamp.Size = if across then Vector3.new(2, 0.12, 0.19) else Vector3.new(0.19, 0.12, 2)
+	lamp.CFrame = door.closedCFrame * CFrame.new(0, panel.Size.Y / 2 + 0.24, 0)
+	lamp.Parent = home
+	local function update()
+		lamp.Color = if door.model:GetAttribute("DoorOpen")
+			then Theme.Ready
+			elseif door.model:GetAttribute("Locked") then Theme.Error
+			else Theme.Wait
+	end
+	door.model:GetAttributeChangedSignal("DoorOpen"):Connect(update)
+	door.model:GetAttributeChangedSignal("Locked"):Connect(update)
+	update()
+end
 local doors: { [string]: Door } = {}
 -- Slides the panel and waits until it arrives.
 local function slideOpen(door: Door)
-	local info =
-		TweenInfo.new(DoorConfig.OpenSeconds, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)
+	local kind = tostring(door.model:GetAttribute("DoorType"))
+	local seconds = DoorConfig.DoorSeconds[kind] or DoorConfig.OpenSeconds
+	if kind == "Jammed" then
+		NetService.fireAll("Sound", "Metal", door.panel.Position)
+		local hop = TweenService:Create(
+			door.panel,
+			TweenInfo.new(0.3),
+			{ CFrame = door.closedCFrame + Vector3.new(0, 0.43, 0) }
+		)
+		hop:Play()
+		hop.Completed:Wait()
+	elseif kind == "Card" then
+		NetService.fireAll("Sound", "Pickup", door.panel.Position)
+	elseif kind == "Airlock" then
+		NetService.fireAll("Sound", "RadioStatic", door.panel.Position)
+		task.wait(0.35)
+	end
+	local info = TweenInfo.new(seconds, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)
 	local panelTween = TweenService:Create(door.panel, info, { CFrame = door.openCFrame })
 	panelTween:Play()
 	panelTween.Completed:Wait()
@@ -133,6 +178,8 @@ local function setup(instance: Instance)
 	-- Keep the door palette consistent; legacy blue panels are cleared for this session.
 	panel.Color = if initialState.locked then DoorConfig.LockedColor else DoorConfig.UnlockedColor
 	model:SetAttribute("DoorOpen", door.isOpen)
+	model:SetAttribute("DoorType", DoorConfig.Types[id] or "Powered")
+	indicator(door)
 end
 
 -- Locks or unlocks a door by its `DoorId`. Returns false when there is no such door.
@@ -181,7 +228,7 @@ end
 
 function DoorSystem.Start(_self: any)
 	WorldService.onReady(function()
-		for _, instance in CollectionService:GetTagged(DOOR_TAG) do
+		for _, instance in WorldService.getTaggedInstances(DOOR_TAG) do
 			setup(instance)
 		end
 		CollectionService:GetInstanceAddedSignal(DOOR_TAG):Connect(setup)

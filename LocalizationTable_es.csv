@@ -1,77 +1,567 @@
 Key,Source,Context,Spanish
-ui.language.automatic,,,"Automático (Configuración de Roblox)"
-ui.language.select,,,"Seleccionar Idioma"
-ui.language.current,,,"Actual: {locale}"
-ui.language.changed,,,"Idioma cambiado a {locale}"
-ui.settings.title,,,"Configuración"
-ui.settings.language,,,"Idioma"
-ui.settings.apply,,,"Aplicar"
-ui.settings.cancel,,,"Cancelar"
-ui.settings.close,,,"Cerrar"
-ui.settings.gameplay,,,"Jugabilidad"
-ui.settings.audio,,,"Audio"
-ui.settings.video,,,"Video"
-ui.settings.controls,,,"Controles"
-hud.stamina,,,"STAMINA"
-hud.battery,,,"BATERÍA"
-hud.objective,,,"OBJETIVO"
-hud.power,,,"ENERGÍA"
-hud.breakers,,,"INTERRUPTORES: {current}/{total}"
-hud.power_on,,,"EN LÍNEA"
-hud.power_off,,,"FUERA DE LÍNEA"
-hud.dread,,,"TEMOR"
-hud.exhausted,,,"AGOTADO"
-hud.flashlight,,,"LINTERNA"
-hud.flashlight_status,,,"{label} {status} {percent}%"
-hud.light_btn,,,"LUZ"
-hud.run_btn,,,"CORRER"
-hud.mission_complete,,,"MISIÓN COMPLETADA"
-hud.escape_facility,,,"Escapa de la instalación."
-notify.power_restored,,,"Energía de la instalación restaurada."
-notify.power_failed,,,"Falló la restauración de energía. Verifique el orden de los interruptores."
-notify.breaker_engaged,,,"Interruptor {breakerName} activado."
-notify.breaker_failed,,,"Interruptor {breakerName} disparado. Orden incorrecto."
-notify.main_lever_pulled,,,"Palanca principal activada. Energía restaurada."
-notify.main_lever_failed,,,"Palanca principal falló. Todos los interruptores deben estar activados primero."
-notify.relay_engaged,,,"Relé de comunicaciones activado."
-notify.relay_disengaged,,,"Relé de comunicaciones desactivado."
-notify.objective_complete,,,"Objetivo completado: {objective}"
-notify.objective_updated,,,"Nuevo objetivo: {objective}"
-notify.objective_hint,,,"{hint}"
-notify.radio_signal_detected,,,"Señal de radio detectada en el canal {channel}."
-notify.radio_signal_lost,,,"Señal de radio perdida."
-notify.radio_calibrated,,,"Frecuencia calibrada: {frequency} MHz."
-notify.radio_calibration_failed,,,"Calibración fallida. Interferencia demasiado fuerte."
-notify.document_found,,,"Documento encontrado: {title}"
-notify.document_read,,,"Leído: {title}"
-notify.interaction_blocked,,,"No se puede interactuar ahora."
-notify.interaction_requires_power,,,"Requiere energía."
-notify.interaction_requires_item,,,"Requiere: {item}"
-notify.flashlight_low,,,"Batería de la linterna baja: {percent}%."
-notify.flashlight_empty,,,"Batería de la linterna agotada."
-notify.flashlight_recharging,,,"Linterna recargando..."
-notify.generic_info,,,"{message}"
-notify.generic_warning,,,"{message}"
-notify.generic_objective,,,"{message}"
-subtitle.first_contact.1,,,"PETROV: ""Este es Petrov. ¿Alguien me recibe? El canal 4 está... activo."""
-subtitle.first_contact.2,,,"PETROV: ""La señal... está limpia esta noche. No saben que escuchamos."""
-subtitle.first_contact.3,,,"DESCONOCIDO: ""Nunca lo saben. Ese es el punto."""
-subtitle.first_contact.4,,,"PETROV: *ríe* ""Fantasmas en el aire, ¿eh? Al Director le va a encantar."""
-subtitle.first_contact.5,,,"HALE: ""Petrov. Apaga el receptor. Ahora."""
-subtitle.first_contact.6,,,"PETROV: ""Yo... no puedo. Se vuelve a encender solo. El display dice 'ESCUCHANDO'."""
-subtitle.first_contact.7,,,"HALE: ""Prueba catorce. Transmitiendo indicativo."""
-subtitle.first_contact.8,,,"VOZ: ""Prueba quince. Transmitiendo indicativo."""
-subtitle.first_contact.9,,,"HALE: ""...Esa es la prueba de mañana."""
-subtitle.first_contact.10,,,"VOZ: ""Esa es la prueba de mañana."""
-subtitle.first_contact.11,,,"HALE: ""¿Quién es?"""
-subtitle.first_contact.12,,,"VOZ: ""Hale."""
-subtitle.trace.1,,,"SISTEMA: ""Rastreo iniciado. Analizando propagación de la señal...""
-subtitle.trace.2,,,"SISTEMA: ""Profundidad de la fuente confirmada: bajo los cimientos de la Estación 09."""
-subtitle.trace.3,,,"SISTEMA: ""La señal exhibe propiedades meméticas. Replicando patrones vocales."""
-subtitle.trace.4,,,"SISTEMA: ""Fidelidad de replicación: 94%. Duración de exposición correlacionada."""
-subtitle.trace.5,,,"SISTEMA: ""ADVERTENCIA: La fuente de la señal es interna. LA ESTACIÓN ES LA ANTENA."""
-subtitle.trace.6,,,"HALE: ""No viene de abajo. Viene de NOSOTROS."""
-subtitle.trace.7,,,"HALE: ""Cada persona que la oyó. Somos la transmisión."""
+document.admin_document.body,,,"Plantilla de personal vigente a 15 OCT. Dotación total: 47 empleados.
+
+DIVISIÓN CIENTÍFICA (12): Hale, Reyes, Weller, Chen, Okonkwo, Vasquez, Mori, Dubois, Singh, Kowalski, Petersen, Zhao
+INGENIERÍA (14): Okafor, Miller, Andersson, Ferrara, Ng, Rossi, Takahashi, Weber, Lima, Cohen, Hoffmann, Nowak, Silva, Berger
+SEGURIDAD (8): Vega, Kovač, Okafor Jr., Baptiste, Lund, Moreau, Akintola, Reyes Jr.
+COMUNICACIONES (6): Petrov, Schmidt, Okafor Sr., Rios, Dvorak, Okonkwo Sr.
+MÉDICO (4): Reyes, Bergman, Kowalski, Zhao
+ADMINISTRACIÓN (3): Director, Subdirector, Okafor
+
+AVISO: Todo el personal debe presentarse en sus puestos asignados a las 0600. Simulacro de emergencia programado para el 19 OCT.
+
+[Anotación en tinta roja:] Weller trasladado a la Sala de Pacientes. Solo observación. - Reyes"
+document.admin_document.date,,,15 OCT 1998
+document.admin_document.title,,,OFICINA ADMINISTRATIVA - REGISTROS DE PERSONAL
+document.archive_code_note.body,,,La anulación manual de la colección restringida sigue activa. El código de cuatro dígitos es {code}. Introdúcelo en el terminal del Archivo de Documentos. Los intentos fallidos quedan registrados.
+document.archive_code_note.date,,,09/14/2014
+document.archive_code_note.title,,,Auditoría de seguridad — Puertas del archivo
+document.autopsy_report.body,,,"SUJETO: Weller, K. (Técnico, División Científica)
+HORA DE LA MUERTE: Estimada 12 OCT 1998, 22:47
+CAUSA: Indeterminada. Sin traumatismo externo. Sin hallazgos toxicológicos.
+
+HALLAZGOS ANÓMALOS:
+- Las cuerdas vocales presentan microfracturas compatibles con vibración sostenida de alta frecuencia
+- Células ciliadas de la cóclea completamente ausentes: bilateral, como si nunca se hubieran desarrollado
+- Glándula pineal calcificada en un grado compatible con un envejecimiento de más de 30 años (el sujeto tenía 28)
+- Compuesto residual en el líquido cefalorraquídeo: no coincide con ninguna sustancia conocida
+
+NOTA: Última ubicación conocida del sujeto: Cámara de la Señal. Últimas palabras registradas (de la transcripción):
+'Prueba ciento catorce. Transmitiendo indicativo.'
+
+- Dra. A. Reyes, médica de la Estación"
+document.autopsy_report.date,,,13 OCT 1998
+document.autopsy_report.title,,,INFORME DE AUTOPSIA - CASO 98-0441
+document.backup_tape.body,,,"[Registro de copia de seguridad automática - Sala de Servidores, 16 OCT 1998]
+
+00:00  Copia diaria iniciada.
+00:03  Datos del relé de comunicaciones: 47,2 GB
+00:07  Grabaciones de la señal: 12,8 TB (COMPRIMIDO)
+00:45  ERROR: Grabaciones de la señal corruptas. Intentando recuperación...
+00:46  RECUPERACIÓN FALLIDA: Los datos muestran propiedades automodificables.
+00:47  ADVERTENCIA: Los fragmentos recuperados contienen patrones de voz del personal ACTUAL.
+00:48  Fragmentos fechados: MAÑANA. 17 OCT. 18 OCT. 19 OCT.
+00:49  Fragmento 17 OCT 04:00: 'No dejes que llegue a la superficie.' (Voz: Reyes)
+00:50  Fragmento 17 OCT 04:15: 'Está en las paredes.' (Voz: Hale)
+00:51  Fragmento 17 OCT 04:30: 'Nos quedamos. Lo mantenemos aquí.' (Voz: Director)
+00:52  COPIA ABORTADA. Servidor aislado.
+
+[Nota manual añadida por Okafor:]
+El servidor está limpio ahora. Lo borré. Pero la cinta... la cinta recuerda."
+document.backup_tape.date,,,16 OCT 1998
+document.backup_tape.title,,,CINTA DE RESPALDO - ARCHIVO DE LA SALA DE SERVIDORES
+document.classified_doc.body,,,"AUTORIZACIÓN: SOLO DIRECTOR
+
+OBJETIVO: Determinar el origen y la naturaleza de la Señal 9. Evaluar su potencial como arma.
+
+ESTADO: Señal confirmada como no terrestre. Profundidad de la fuente: bajo los cimientos de la Estación 09. La señal presenta propiedades meméticas: replica los patrones vocales del personal expuesto durante más de 4 horas. La fidelidad de la réplica aumenta con la duración de la exposición. Coincidencia del 100% alcanzada a las 72 horas.
+
+CONTENCIÓN: Cámara de la Señal blindada. Todos los receptores cableados en OFF. Protocolo de cuarentena activo. Circuitos de energía de emergencia aislados. Si se restablece la energía, el relé DEBE permanecer desconectado.
+
+INCIDENTE 98-0441: El técnico Weller violó la contención. Réplica vocal confirmada. Sujeto eliminado. La autopsia revela adaptación fisiológica a la exposición a la señal. RECOMENDACIÓN: Cierre total de las instalaciones. La fuente de la señal debe cortarse en profundidad.
+
+- Director, Estación 09"
+document.classified_doc.date,,,01 SEP 1998
+document.classified_doc.title,,,CONFIDENCIAL - PROYECTO: LISTENER
+document.date.admin_document,,,15 OCT 1998
+document.date.autopsy_report,,,13 OCT 1998
+document.date.backup_tape,,,16 OCT 1998
+document.date.classified_doc,,,01 SEP 1998
+document.date.examination_log,,,14 OCT 1998
+document.date.feeder_note,,,16 OCT 1998
+document.date.final_log,,,17 OCT 1998
+document.date.incident_log,,,17 OCT 1998
+document.date.operator_log,,,15 OCT 1998
+document.date.prisoner_log,,,16 OCT 1998
+document.date.research_note,,,11 OCT 1998
+document.date.startup_memo,,,02 SEP 1998
+document.date.surgical_log,,,14 OCT 1998
+document.date.tape_transcript,,,12 OCT 1998
+document.examination_log.body,,,"Cuarto técnico esta semana que informa de lo mismo: oír su propia voz por el intercomunicador mientras no hablaban.
+
+Audición normal. Sin fiebre. Cada uno puede repetir, palabra por palabra, lo que dijo la voz. Ninguno recuerda haberlo dicho jamás.
+
+Hoy Weller me preguntó si se puede hacer una grabación de algo que aún no ha ocurrido. Lo he trasladado a la sala de pacientes para observación.
+
+Solicito que se selle el corredor de cuarentena hasta que entendamos qué se está copiando, y de quién.
+
+- Dra. A. Reyes, médica de la Estación"
+document.examination_log.date,,,14 OCT 1998
+document.examination_log.title,,,MÉDICO - REGISTRO DE EXÁMENES DEL PERSONAL
+document.feeder_note.body,,,"Okafor para el turno de noche:
+
+La alimentación de emergencia solo da corriente a la iluminación. Todo lo demás hay que conectarlo a mano desde esta sala. El relé de comunicaciones está en el armario grande a tu espalda; no engancha hasta que la palanca de la Sala de Energía esté subida.
+
+El Director quiere el relé APAGADO esta noche. Dice que los receptores están 'más que encendidos'. No sé qué significa y no pregunté.
+
+Si oyes cerrarse el relé por sí solo, no vayas a mirar. Llama a recepción."
+document.feeder_note.date,,,16 OCT 1998
+document.feeder_note.title,,,RELEVO DE TURNO - CONTROL ELÉCTRICO
+document.final_log.body,,,"03:00  Rastreo de la señal completo. Fuente confirmada: esta instalación. La Estación ES la antena.
+03:15  La señal no viene de abajo. Viene de NOSOTROS. De cada persona que la oyó.
+03:30  Nosotros somos la emisión. La Estación se construyó para amplificarnos. Para hacernos lo bastante fuertes.
+03:45  Quiere salir. Necesita un portador. El ascensor llega a la superficie. La señal irá con él.
+04:00  Orden del Director: Sellar el ascensor de carga. Nadie sale. Nadie.
+04:15  Fallo de energía. Solo suministro de emergencia. Si se baja el interruptor principal... la señal viaja con él.
+04:30  Yo no me voy. Ninguno de nosotros. Nos quedamos. Lo mantenemos aquí.
+
+[Última entrada, otra letra, temblorosa:]
+Está en las paredes. Está en las tuberías. Está en el aire que respiramos.
+No dejes que llegue a la superficie.
+No dejes que llegue a la superficie.
+No dejes que llegue a la superficie."
+document.final_log.date,,,17 OCT 1998
+document.final_log.title,,,REGISTRO FINAL - LABORATORIO DE INVESTIGACIÓN DE LA SEÑAL
+document.incident_log.body,,,"02:10  El turno de noche informa de voces en el canal 4. El canal 4 no está asignado desde agosto.
+02:40  El Dr. Hale llamó a recepción desde el laboratorio. El Dr. Hale está de pie frente a mí.
+03:05  La cámara 6 muestra a alguien en el extremo este del pasillo principal. El pasillo está vacío. Lo comprobé dos veces.
+03:30  El Director ordena apagar todos los receptores. Se vuelven a encender solos.
+03:52  Pérdida de energía principal. Disyuntores de emergencia saltados. Evacuando por el ascensor de carga.
+
+La última línea está con otra letra:
+SABE QUE ESTAMOS ESCUCHANDO."
+document.incident_log.date,,,17 OCT 1998
+document.incident_log.title,,,REGISTRO DE INCIDENTES - PUESTO DE SEGURIDAD
+document.operator_log.body,,,"REGISTRO DE ACTIVIDAD DEL CANAL 4
+
+02:08  Captada portadora en el canal 4. Sin tráfico programado. La frecuencia fue desactivada en agosto.
+02:15  Transmisión de voz. Masculina. Se identifica como 'Petrov', pero la huella de voz no coincide. Dice: 'La señal está limpia esta noche. No saben que estamos escuchando.'
+02:22  Segunda voz. Femenina. 'Nunca lo saben. Ese es el punto.' Petrov ríe. La transmisión se corta.
+02:30  Llama el despacho del Director. Ordena cerrar el canal 4 definitivamente. 'No más fantasmas en el aire.'
+02:35  Intenté apagar el receptor. Se vuelve a encender solo. La pantalla muestra 'ESCUCHANDO' en verde.
+02:40  La voz del Dr. Hale en el altavoz. Pero Hale está en el laboratorio. Lo veo en la cámara 6.
+02:45  La voz del canal 4 dice: 'Prueba ciento quince. Transmitiendo indicativo.'
+02:50  Ese es el número de la prueba de mañana. Hale aún no la ha hecho.
+
+[Nota al margen, letra apresurada:]
+Responde antes de que se haga la pregunta. Sabe lo que vamos a decir. Petrov dice que la señal no viene DE ningún sitio. Viene de NOSOTROS. De cada persona que la oyó. Somos la antena.
+
+Solicito traslado. A cualquiera. A cualquier parte. Menos aquí.
+
+- Petrov, Oficial Superior de Comunicaciones"
+document.operator_log.date,,,15 OCT 1998
+document.operator_log.title,,,REGISTRO DEL RADIOOPERADOR - STATION-09
+document.prisoner_log.body,,,"CELDA 1: Vacía. Preparada para el sujeto: Weller, K. (nunca ocupada: sujeto fallecido)
+CELDA 2: Ocupada - Sujeto: 'El Oyente' (designación: Entidad 9-Alfa) Capturado el 14 OCT. Réplica vocal confirmada. Sedación ineficaz. El sujeto imita las voces de todo el personal en un radio de 50 m. NOTA: No hablar cerca de la Celda 2. Aprende.
+
+CELDA 3: Ocupada - Sujeto: Desconocido (recuperado del conducto de ventilación G-7) Humanoide pero... incorrecto. Las articulaciones se doblan hacia atrás. Se mueve en silencio. Reacciona con violencia a la luz. Sedación: se requiere 4x la dosis estándar.
+
+CELDA 4: Vacía. Preparada. CELDA 5: Vacía. Preparada.
+
+CÓDIGO DE ANULACIÓN: 7-3-9-1 (se requiere autorización del Director)
+
+- Jefe de Seguridad Vega"
+document.prisoner_log.date,,,16 OCT 1998
+document.prisoner_log.title,,,REGISTRO DE CONTENCIÓN - BLOQUE DE CELDAS H
+document.research_note.body,,,"La señal no es un mensaje. Pasamos un año intentando descifrarla y no hay nada que descifrar.
+
+Es más parecida a un espejo. Todo lo que transmitimos hacia ella vuelve horas después, ligeramente mal. Primero tonos. Luego nuestros indicativos. La semana pasada fue la voz de Weller, leyendo un informe que aún no ha escrito.
+
+Las grabaciones nunca repiten lo que dijimos. Dicen lo que diríamos.
+
+Recomendación: dejar de escuchar. Soy consciente de cómo suena eso.
+
+- Dr. M. Hale"
+document.research_note.date,,,11 OCT 1998
+document.research_note.title,,,NOTA DE INVESTIGACIÓN - SEÑAL 9
+document.startup_memo.body.1,,,"Si se pierde la energía principal, el suministro de emergencia debe activarse a mano."
+document.startup_memo.body.2,,,Ubicación de los disyuntores (actívalos en cualquier orden):
+document.startup_memo.body.3,,,"Cuando los cuatro estén activados, baja la palanca principal en la Sala de Energía."
+document.startup_memo.body.4,,,No accione la palanca principal antes de activar los cuatro disyuntores.
+document.startup_memo.body.5,,,"- R. Okafor, Mantenimiento"
+document.startup_memo.date,,,02 SEP 1998
+document.startup_memo.title,,,MEMORANDO DE MANTENIMIENTO 14 - ARRANQUE DE EMERGENCIA
+document.surgical_log.body,,,"PROCEDIMIENTO: Craneotomía exploratoria - Sujeto: Weller, K.
+CIRUJANO: Dr. A. Reyes  ANESTESIA: Dr. B. Kowalski
+
+10:15  Incisión. Abordaje estándar. Grosor del cráneo normal.
+10:28  Duramadre abierta. Superficie cerebral... alterada. La materia gris presenta una tenue bioluminiscencia. No es inflamación. No es un tumor. El patrón se asemeja a... un circuito.
+10:35  El sujeto despertó durante el procedimiento. Las sujeciones aguantaron. Dijo en voz alta: 'Sabe que lo estamos escuchando.' El sujeto estaba bajo anestesia general. Sin respuesta refleja a estímulos previamente.
+10:42  EEG plano. Sujeto declarado muerto. Hora del fallecimiento: 10:42.
+10:45  Post mortem: la bioluminiscencia se desvanece. El tejido vuelve a su aspecto normal. Como si lo que estaba ahí... se hubiera ido.
+
+CONFIDENCIAL - NO RETIRAR DEL QUIRÓFANO"
+document.surgical_log.date,,,14 OCT 1998
+document.surgical_log.title,,,REGISTRO QUIRÚRGICO - QUIRÓFANO
+document.tape_transcript.body,,,"[Grabado en la cámara de señal. Dr. Hale a solas.]
+
+HALE: Prueba ciento catorce. Transmitiendo indicativo.
+[11 segundos de portadora]
+VOZ: Prueba ciento quince. Transmitiendo indicativo.
+HALE: ...Esa es la prueba de mañana.
+VOZ: Esa es la prueba de mañana.
+HALE: ¿Quién es?
+VOZ: Hale.
+
+[Nota al margen, letra de Hale:] Respondió antes de que terminara de preguntar."
+document.tape_transcript.date,,,12 OCT 1998
+document.tape_transcript.title,,,TRANSCRIPCIÓN - CINTA 9-114
+document.title.admin_document,,,OFICINA DE ADMINISTRACIÓN - REGISTROS DE PERSONAL
+document.title.autopsy_report,,,INFORME DE AUTOPSIA - CASO 98-0441
+document.title.backup_tape,,,CINTA DE RESPALDO - ARCHIVO DE LA SALA DE SERVIDORES
+document.title.classified_doc,,,CLASIFICADO - PROYECTO: OYENTE
+document.title.examination_log,,,MÉDICO - REGISTRO DE EXÁMENES DEL PERSONAL
+document.title.feeder_note,,,TRASPASO DE TURNO - CONTROL ELÉCTRICO
+document.title.final_log,,,REGISTRO FINAL - LABORATORIO DE INVESTIGACIÓN DE LA SEÑAL
+document.title.incident_log,,,REGISTRO DE INCIDENTES - ESCRITORIO DE SEGURIDAD
+document.title.operator_log,,,REGISTRO DEL OPERADOR DE RADIO - ESTACIÓN 09
+document.title.prisoner_log,,,REGISTRO DE CONTENCIÓN - BLOQUE DE CELDAS H
+document.title.research_note,,,NOTA DE INVESTIGACIÓN - SEÑAL 9
+document.title.startup_memo,,,MEMORANDO DE MANTENIMIENTO 14 - ARRANQUE DE EMERGENCIA
+document.title.surgical_log,,,REGISTRO QUIRÚRGICO - QUIRÓFANO
+document.title.tape_transcript,,,TRANSCRIPCIÓN - CINTA 9-114
+door.code_required,,,Requiere Código
+door.keycard_required,,,Requiere Tarjeta
+door.locked,,,Bloqueado
+door.power_required,,,Requiere Energía
+door.to_room,,,A {roomName}
+flashlight.empty,,,Batería de la linterna agotada.
+flashlight.full,,,Linterna completamente cargada.
+flashlight.low_battery,,,Batería de la linterna baja: {percent}%.
+flashlight.recharging,,,Linterna recargando...
+hud.battery,,,BATERÍA
+hud.breakers,,,INTERRUPTORES: {current}/{total}
+hud.controls.flashlight_toggle,,,SACAR / GUARDAR LINTERNA
+hud.controls.heading,,,CONTROLES
+hud.controls.switch_beam,,,BIZ  —  CAMBIAR HAZ
+hud.dread,,,TEMOR
+hud.escape_facility,,,Escapa de la instalación.
+hud.exhausted,,,AGOTADO
+hud.flashlight,,,LINTERNA
+hud.flashlight_status,,,{label} {status} {percent}%
+hud.light_btn,,,LUZ
+hud.mission_complete,,,MISIÓN COMPLETADA
+hud.objective,,,OBJETIVO
+hud.power,,,ENERGÍA
+hud.power_off,,,FUERA DE LÍNEA
+hud.power_on,,,EN LÍNEA
+hud.run_btn,,,CORRER
+hud.stamina,,,STAMINA
+interact.activate,,,Activar
+interact.breaker.disengage,,,Desactivar Interruptor
+interact.breaker.engage,,,Activar Interruptor
+interact.calibrate,,,Calibrar
+interact.close,,,Cerrar
+interact.container.locked,,,Bloqueado
+interact.container.open,,,Abrir
+interact.container.search,,,Registrar
+interact.deactivate,,,Desactivar
+interact.disengage,,,Desactivar
+interact.document.close,,,Cerrar
+interact.document.read,,,Leer Documento
+interact.door.code_required,,,Requiere Código
+interact.door.keycard_required,,,Requiere Tarjeta
+interact.door.locked,,,Bloqueado
+interact.door.power_required,,,Requiere Energía
+interact.door.unlock,,,Desbloquear
+interact.elevator.call,,,Llamar Elevador
+interact.elevator.recall,,,Retraer Elevador
+interact.elevator.use,,,Usar Elevador
+interact.engage,,,Activar
+interact.flip,,,Voltear
+interact.insert,,,Insertar
+interact.lever.pull,,,Tirar Palanca Principal
+interact.open,,,Abrir
+interact.press,,,Presionar
+interact.pull,,,Tirar
+interact.push,,,Empujar
+interact.radio.calibrate,,,Calibrar
+interact.radio.power,,,Energía
+interact.radio.tune,,,Sintonizar Frecuencia
+interact.read,,,Leer
+interact.remove,,,Quitar
+interact.scan,,,Escanear
+interact.terminal.access,,,Acceder Terminal
+interact.terminal.code,,,Ingresar Código
+interact.terminal.unlock,,,Desbloquear Acceso
+interact.throw,,,Lanzar
+interact.turn,,,Girar
+interact.use,,,Usar
+keypad.archive_title,,,ACCESO AL ARCHIVO
+keypad.backspace,,,ATRÁS
+keypad.cancel,,,CERRAR
+keypad.checking,,,VERIFICANDO...
+keypad.clear,,,BORRAR
+keypad.enter_four_digits,,,Introduce los cuatro dígitos.
+keypad.instruction,,,Introduce el código de cuatro dígitos de Registros de Personal.
+keypad.session_expired,,,SESIÓN CADUCADA. Reabre el terminal.
+keypad.submit,,,DESBLOQUEAR
+keypad.too_far,,,Acércate al terminal.
+keypad.unlocked,,,ACCESO CONCEDIDO
+keypad.wrong_code,,,CÓDIGO RECHAZADO. El intento fallido resuena por el archivo.
+loading.generating_map,,,Generando distribución de la instalación...
+loading.preparing,,,Preparando sesión...
+loading.ready,,,Listo. Presiona cualquier tecla para comenzar.
+loading.spawning_entities,,,Inicializando sistemas...
+loading.syncing,,,Sincronizando...
+misc.back,,,Volver
+misc.cancel,,,Cancelar
+misc.continue,,,Continuar
+misc.disabled,,,Desactivado
+misc.done,,,Hecho
+misc.enabled,,,Activado
+misc.loading,,,Cargando...
+misc.next,,,Siguiente
+misc.no,,,No
+misc.none,,,Ninguno
+misc.off,,,Apagado
+misc.ok,,,OK
+misc.on,,,Encendido
+misc.please_wait,,,Por favor espere...
+misc.previous,,,Anterior
+misc.unknown,,,Desconocido
+misc.yes,,,Sí
+notify.archive_unlocked,,,Archivo restringido desbloqueado.
+notify.backup_recovered,,,Datos de respaldo del servidor recuperados.
+notify.breaker_engaged,,,Interruptor {breakerName} enganchado.
+notify.cell_logs_accessed,,,Registros de celdas de contención accedidos.
+notify.containment_override,,,ANULACIÓN DE CONTENCIÓN ACTIVADA. Todas las celdas desbloqueadas.
+notify.deep_archive_cleared,,,Acceso de seguridad al archivo profundo concedido.
+notify.document_found,,,Documento encontrado: {title}
+notify.document_read,,,Leído: {title}
+notify.door_unlocked,,,Puerta desbloqueada.
+notify.elevator_doors_close,,,Las puertas del ascensor se cierran.
+notify.elevator_recalled,,,Señal de llamada enviada. El ascensor está bajando. Algo lo escuchó.
+notify.flashlight_empty,,,Batería de la linterna agotada.
+notify.flashlight_low,,,Batería de la linterna baja: {percent}%.
+notify.flashlight_recharging,,,Linterna recargando...
+notify.freight_elevator_close,,,Las puertas del montacargas se cierran.
+notify.generic_info,,,{message}
+notify.generic_objective,,,{message}
+notify.generic_warning,,,{message}
+notify.interaction_blocked,,,No se puede interactuar ahora.
+notify.interaction_requires_item,,,Requiere: {item}
+notify.interaction_requires_power,,,Requiere energía.
+notify.main_lever_failed,,,Palanca principal falló. Todos los interruptores deben estar activados primero.
+notify.main_lever_pulled,,,Palanca principal activada. Energía restaurada.
+notify.objective_complete,,,Objetivo completado: {objective}
+notify.objective_hint,,,{hint}
+notify.objective_updated,,,Nuevo objetivo: {objective}
+notify.pharmacy_authorized,,,Dispensación de farmacia autorizada.
+notify.power.all_breakers_engaged,,,Todos los interruptores enganchados. Tira de la palanca principal en la Sala de Energía.
+notify.power.already_on,,,La energía de emergencia ya está activada.
+notify.power.breaker_already_engaged,,,{breakerName} ya está enganchado.
+notify.power.breaker_engaged,,,{breakerName} enganchado ({current}/{total}).
+notify.power.breaker_live,,,{breakerName} está bajo tensión.
+notify.power.lever_not_ready,,,La palanca no se mueve aún: {current} de {total} interruptores enganchados. El orden de arranque está en el memo de mantenimiento en la Cabina de Seguridad.
+notify.power.restored,,,Energía de emergencia restaurada.
+notify.power.starting,,,Iniciando energía de emergencia...
+notify.power_failed,,,Falló la restauración de energía. Verifique el orden de los interruptores.
+notify.power_restored,,,Energía de la instalación restaurada.
+notify.radio.receiver_online,,,Un receptor ha vuelto a la vida en algún lugar de los corredores de investigación.
+notify.radio_calibrated,,,Frecuencia calibrada: {frequency} MHz.
+notify.radio_calibration_failed,,,Calibración fallida. Interferencia demasiado fuerte.
+notify.radio_signal_detected,,,Señal de radio detectada en el canal {channel}.
+notify.radio_signal_lost,,,Señal de radio perdida.
+notify.relay_disengaged,,,Relé de comunicaciones desactivado.
+notify.relay_engaged,,,Relé de comunicaciones activado.
+notify.signal_analysis_complete,,,Análisis de señal completado. Frecuencia final bloqueada.
+notify.use_freight_elevator,,,El ascensor de llegada no está disponible. Extrae por el montacargas del ala de carga.
+objective.access_containment.hint,,,Requiere energía y el código del teclado de Observación.
+objective.access_containment.story_hint,,,Descubre qué se guardaba en contención.
+objective.access_containment.text,,,Accede a la sala de contención detrás de la cámara de señal.
+objective.access_deep_archive.hint,,,El Archivo Profundo está al norte del Almacén de Cintas. Requiere autorización de seguridad.
+objective.access_deep_archive.story_hint,,,Abre el archivo clasificado.
+objective.access_deep_archive.text,,,Accede al archivo profundo para documentos clasificados.
+objective.access_pharmacy.hint,,,La Farmacia está al norte de la Morgue. Usa el terminal de dispensación.
+objective.access_pharmacy.story_hint,,,Dispensa el último botiquín.
+objective.access_pharmacy.text,,,Accede a la farmacia para suministros médicos.
+objective.access_research_lab.hint,,,El Laboratorio de Investigación está al este de la Fuente de la Señal.
+objective.access_research_lab.story_hint,,,Lee el último registro.
+objective.access_research_lab.text,,,Accede al laboratorio de investigación de la señal para datos finales.
+objective.access_restricted_archive.hint,,,El Archivo Restringido está al norte del Archivo de Documentos. Necesita un código.
+objective.access_restricted_archive.story_hint,,,Introduce el código en el terminal del archivo.
+objective.access_restricted_archive.text,,,Accede al archivo restringido detrás del cierre de código.
+objective.align_antenna.hint,,,El Mástil de Radio está sobre el Centro de Comunicaciones. Sube la escalera.
+objective.align_antenna.story_hint,,,"Uno sube, otro lee el medidor. Alinea la antena."
+objective.align_antenna.text,,,Alinea el mástil de antena para máxima intensidad de señal.
+objective.category.communication,,,Comunicación
+objective.category.cooperative,,,Cooperativo
+objective.category.exploration,,,Exploración
+objective.category.power,,,Energía
+objective.category.research,,,Investigación
+objective.category.security,,,Seguridad
+objective.check_break_room.hint,,,La Sala de Descanso está en el lado sur del corredor principal.
+objective.check_break_room.story_hint,,,Una radio de bolsillo aún emite el canal de la estación.
+objective.check_break_room.text,,,Registra la sala de descanso en busca de efectos personales.
+objective.check_checkpoint.hint,,,El Punto de Control está al extremo norte del Corredor de Carga. Requiere energía.
+objective.check_checkpoint.story_hint,,,Supera el último control.
+objective.check_checkpoint.text,,,Pasa el punto de control de contención.
+objective.check_cold_storage.hint,,,"Almacenamiento en Frío está en el ala del laboratorio, fuera del Laboratorio Principal."
+objective.check_cold_storage.story_hint,,,Las muestras revelan que copia más que voces.
+objective.check_cold_storage.text,,,Revisa el almacenamiento en frío para muestras.
+objective.check_containment_cells.hint,,,Las Celdas de Contención están al norte del Punto de Control.
+objective.check_containment_cells.story_hint,,,Lee el registro de las celdas.
+objective.check_containment_cells.text,,,Revisa las celdas de contención para registros de prisioneros.
+objective.check_document_archive.hint,,,El Archivo de Documentos está al oeste en el Corredor de Archivos.
+objective.check_document_archive.story_hint,,,Encuentra el archivo de la señal de 1998.
+objective.check_document_archive.text,,,Registra el archivo de documentos para registros.
+objective.check_electrical_control.hint,,,Control Eléctrico está al este de la Sala de Generadores.
+objective.check_electrical_control.story_hint,,,Averigua qué sistemas están apagados.
+objective.check_electrical_control.text,,,Revisa la sala de control eléctrico para estado de subsistemas.
+objective.check_examination.hint,,,La Sala de Examen está frente a Recepción Médica.
+objective.check_examination.story_hint,,,Lee las pruebas de audición del personal expuesto.
+objective.check_examination.text,,,Revisa la sala de examen para registros de exposición.
+objective.check_freight_elevator.hint,,,El Elevador de Carga está al final sur del Corredor de Carga.
+objective.check_freight_elevator.story_hint,,,El montacargas necesita una llamada desde el centro de comunicaciones.
+objective.check_freight_elevator.text,,,Revisa el estado del elevador de carga.
+objective.check_fuel_storage.hint,,,Almacenamiento de Combustible está al sur de Ventilación. Revisa el medidor y la válvula.
+objective.check_fuel_storage.story_hint,,,Envía combustible al generador.
+objective.check_fuel_storage.text,,,Revisa el almacenamiento de combustible y lee el medidor.
+objective.check_generator_hall.hint,,,La Sala de Generadores está al sur del Corredor de Servicio.
+objective.check_generator_hall.story_hint,,,La energía de emergencia no basta. Revisa el generador principal.
+objective.check_generator_hall.text,,,Inspecciona la sala principal de generadores.
+objective.check_infirmary.hint,,,La Enfermería está en el extremo este del corredor principal.
+objective.check_infirmary.story_hint,,,Toma el botiquín. Lee el registro de exposición.
+objective.check_infirmary.text,,,Revisa la enfermería en busca de suministros médicos.
+objective.check_isolation_chamber.hint,,,La Cámara de Aislamiento está al final del Corredor de Cuarentena.
+objective.check_isolation_chamber.story_hint,,,Inspecciona la celda de aislamiento.
+objective.check_isolation_chamber.text,,,Revisa la cámara de aislamiento al final de la cuarentena.
+objective.check_med_reception.hint,,,Recepción Médica es la primera sala en el Corredor Médico.
+objective.check_med_reception.story_hint,,,Comprueba quién ingresó.
+objective.check_med_reception.text,,,Revisa la recepción médica para registros de pacientes.
+objective.check_monitor_room.hint,,,"La Sala de Monitores está en el lado norte, pasado Registros 104."
+objective.check_monitor_room.story_hint,,,Las cámaras muestran el camino al laboratorio.
+objective.check_monitor_room.text,,,Revisa la sala de monitores para transmisiones activas.
+objective.check_morgue.hint,,,La Morgue está al este de la Cámara de Aislamiento.
+objective.check_morgue.story_hint,,,Lee el informe de la autopsia.
+objective.check_morgue.text,,,Examina la morgue para registros de autopsia.
+objective.check_observation.hint,,,La Sala de Observación da al Laboratorio Principal.
+objective.check_observation.story_hint,,,El registro de observación contiene el código de contención.
+objective.check_observation.text,,,Revisa la sala de observación para controles de contención.
+objective.check_observation_chamber.hint,,,La Cámara de Observación está al este del Punto de Control.
+objective.check_observation_chamber.story_hint,,,Mira la fuente a través del cristal.
+objective.check_observation_chamber.text,,,Revisa la cámara de observación frente a la fuente de la señal.
+objective.check_patient_room.hint,,,La Sala de Pacientes está en el Corredor de Cuarentena.
+objective.check_patient_room.story_hint,,,El monitor muestra un latido. La cama está vacía.
+objective.check_patient_room.text,,,Revisa la sala de pacientes para datos de monitoreo.
+objective.check_personnel_records.hint,,,Registros de Personal está al norte de la entrada del Corredor de Archivos.
+objective.check_personnel_records.story_hint,,,Los expedientes del personal guardan el código del archivo.
+objective.check_personnel_records.text,,,Revisa archivos de personal para pistas.
+objective.check_pipe_tunnel.hint,,,El Túnel de Tuberías está al oeste de la Sala de Generadores. Requiere energía.
+objective.check_pipe_tunnel.story_hint,,,El túnel de tuberías es otro camino al ala de carga.
+objective.check_pipe_tunnel.text,,,Atraviesa el túnel de tuberías al ala de carga.
+objective.check_server_room.hint,,,La Sala de Servidores está al este del Centro de Comunicaciones.
+objective.check_server_room.story_hint,,,Los servidores se sobrecalientan. La transmisión los necesita.
+objective.check_server_room.text,,,Accede a la sala de servidores para grabaciones de señal.
+objective.check_storage_102.hint,,,El Almacén 102 está en el lado norte del corredor principal.
+objective.check_storage_102.story_hint,,,Tu linterna se apaga. Hay pilas de repuesto en el almacén 102.
+objective.check_storage_102.text,,,Registra el Almacén 102 en busca de suministros.
+objective.check_surgery.hint,,,La Cirugía está al norte de la Farmacia.
+objective.check_surgery.story_hint,,,Lee el registro quirúrgico.
+objective.check_surgery.text,,,Revisa el registro quirúrgico en el quirófano.
+objective.check_ventilation.hint,,,Ventilación está al este de Control Eléctrico.
+objective.check_ventilation.story_hint,,,La ventilación está caída y el vapor bloquea el paso.
+objective.check_ventilation.text,,,Revisa la planta de ventilación.
+objective.engage_transformer_breaker.hint,,,La Sala del Transformador está al sur de la Sala de Generadores. Interruptor 4.
+objective.engage_transformer_breaker.story_hint,,,El interruptor del transformador abre el pasillo de carga.
+objective.engage_transformer_breaker.text,,,Activa el interruptor del bus del transformador.
+objective.enter_archives.hint,,,El Corredor de Archivos se ramifica al norte desde el Corredor Norte.
+objective.enter_archives.story_hint,,,Recuperar el archivo es parte de tu misión.
+objective.enter_archives.text,,,Entra al ala de archivos.
+objective.enter_freight.hint,,,El Corredor de Carga está al oeste del Túnel de Tuberías.
+objective.enter_freight.story_hint,,,Esta es la salida.
+objective.enter_freight.text,,,Entra al ala de carga.
+objective.enter_lab.hint,,,La esclusa está al final del Corredor Norte.
+objective.enter_lab.story_hint,,,Aquí se estudió la señal. Averigua de dónde viene.
+objective.enter_lab.text,,,Entra al laboratorio a través de la esclusa.
+objective.enter_medical.hint,,,El Corredor Médico se ramifica al este desde la Junta.
+objective.enter_medical.story_hint,,,El personal expuesto fue llevado a médica.
+objective.enter_medical.text,,,Entra al ala médica.
+objective.enter_quarantine.hint,,,Requiere energía. El Corredor de Cuarentena está al este del Corredor Médico.
+objective.enter_quarantine.story_hint,,,La cuarentena se selló desde dentro.
+objective.enter_quarantine.text,,,Entra al corredor de cuarentena sellado.
+objective.enter_station.hint,,,F enciende la linterna. Mantén Shift para correr.
+objective.enter_station.story_hint,,,El ascensor volvió a subir sin ti. Encuentra cómo llamar a la superficie.
+objective.enter_station.text,,,Investiga el elevador y entra en la ESTACIÓN-09.
+objective.escape.hint,,,Vuelve al elevador en el que llegaste.
+objective.escape.story_hint,,,Llega al montacargas.
+objective.escape.text,,,Encuentra una forma de escapar.
+objective.find_power_controls.hint,,,La Sala de Energía está en el lado sur del corredor principal.
+objective.find_power_controls.story_hint,,,Nada funciona sin energía. Encuentra los controles de emergencia.
+objective.find_power_controls.text,,,Encuentra los controles de energía de emergencia.
+objective.investigate_radio.hint,,,"Un receptor está activo en la Sala de Monitores, al norte del corredor principal."
+objective.investigate_radio.story_hint,,,El receptor aún recibe. Escucha hasta el final.
+objective.investigate_radio.text,,,Investiga la transmisión de radio anómala.
+objective.play_tapes.hint,,,Almacén de Cintas está al este en el Corredor de Archivos. Usa el reproductor.
+objective.play_tapes.story_hint,,,Reproduce las cintas.
+objective.play_tapes.text,,,Reproduce las cintas de audio en Almacén de Cintas.
+objective.reach_comm_center.hint,,,Al sur desde la junta. Usa la computadora central para retraer el elevador.
+objective.reach_comm_center.story_hint,,,El ordenador central puede llamar al ascensor.
+objective.reach_comm_center.text,,,Llega al centro de comunicaciones.
+objective.reach_signal_source.hint,,,La Fuente de la Señal está al este de la Cámara de Observación.
+objective.reach_signal_source.story_hint,,,Llega a la fuente de la señal.
+objective.reach_signal_source.text,,,Llega a la fuente de la señal.
+objective.read_radio_control.hint,,,Control de Radio está al oeste de la antecámara del Centro de Comunicaciones.
+objective.read_radio_control.story_hint,,,Calibra el transmisor.
+objective.read_radio_control.text,,,Calibra la frecuencia de radio en Control de Radio.
+objective.read_records_104.hint,,,"Registros 104 está en el lado norte del corredor principal, pasado el Almacén 102."
+objective.read_records_104.story_hint,,,Los registros de investigación muestran cuánto estudiaron la señal.
+objective.read_records_104.text,,,Revisa los registros de investigación.
+objective.read_signal_analysis.hint,,,"Análisis de Señal está en el laboratorio, pasado la Cámara de Señal."
+objective.read_signal_analysis.story_hint,,,El análisis revela de quién son las voces de la señal.
+objective.read_signal_analysis.text,,,Analiza los datos de frecuencia de la señal.
+objective.recover_server_backup.hint,,,El Respaldo de Servidor está al oeste de Registros de Personal. Usa el terminal de recuperación.
+objective.recover_server_backup.story_hint,,,Recupera la copia de seguridad de la última transmisión.
+objective.recover_server_backup.text,,,Recupera datos del respaldo de servidor fuera de línea.
+objective.restore_power.hint,,,"Activa los cuatro interruptores en el orden del memorando de mantenimiento, luego tira de la palanca principal."
+objective.restore_power.story_hint,,,Restablece la energía: abre puertas y despierta la radio.
+objective.restore_power.text,,,Restaura la energía de la instalación.
+objective.restore_systems.hint,,,"El interruptor está en Control Eléctrico, detrás de la Sala de Energía."
+objective.restore_systems.story_hint,,,Vuelve a encender los subsistemas.
+objective.restore_systems.text,,,Pon en línea el relé de comunicaciones.
+objective.trace_signal.hint,,,Usa la consola de análisis en Análisis de Señal para ejecutar el rastreo.
+objective.trace_signal.story_hint,,,Rastrea la señal hasta su origen.
+objective.trace_signal.text,,,Rastrea la fuente de la señal.
+objective.unlock_access_control.hint,,,"El terminal de acceso está en la sala de Control de Acceso, al norte del vestíbulo."
+objective.unlock_access_control.story_hint,,,"Abre ya la puerta de carga, para tener una salida después."
+objective.unlock_access_control.text,,,Desbloquea la puerta de control de acceso al ala de carga.
+phase.ending,,,FINAL
+phase.finale,,,FINAL
+phase.intro,,,INTRO
+phase.loading,,,CARGANDO
+phase.lobby,,,VESTÍBULO
+phase.playing,,,JUGANDO
+power.engage_breakers_first,,,Activa todos los interruptores primero.
+power.failed,,,Falló la restauración de energía.
+power.main_lever,,,PALANCA PRINCIPAL
+power.relay_status_off,,,RELÉ: DESACTIVADO
+power.relay_status_on,,,RELÉ: ACTIVADO
+power.restored,,,Energía restaurada.
+radio.final.1,,,"[la señal sube - estática en capas, algo como voces, todas tuyas]"
+radio.final.2,,,[sube hasta un chirrido que ninguna garganta podría hacer]
+radio.final.3,,,Gracias por sacarlo afuera.
+radio.first_contact.1,,,Estación Nueve... ¿alguien me escucha?
+radio.first_contact.2,,,No confíen en las voces.
+radio.first_contact.3,,,SABE QUE LO ESTAMOS ESCUCHANDO.
+radio.static,,,[estática]
+radio.trace.1,,,RASTREO EN EJECUCIÓN...
+radio.trace.2,,,LA FUENTE NO ES EXTERNA.
+radio.trace.3,,,PROFUNDIDAD DE LA FUENTE: DEBAJO DE LA ESTACIÓN. RUMBO: ESTA SALA.
+radio.trace.4,,,LA FUENTE RESPONDE A ESTE TERMINAL.
+radio_ui.calibrate_btn,,,CALIBRAR
+radio_ui.calibrated,,,CALIBRADO
+radio_ui.calibrated_btn,,,CALIBRADO
+radio_ui.calibrated_notify,,,Radio calibrada en {freq}.
+radio_ui.calibrating,,,CALIBRANDO...
+radio_ui.calibration_failed,,,CALIBRACIÓN FALLIDA - DESAJUSTE DE FRECUENCIA
+radio_ui.close_btn,,,CERRAR
+radio_ui.frequency_locked,,,FRECUENCIA BLOQUEADA - TRANSMISIÓN ACTIVA
+radio_ui.no_signal,,,SIN SEÑAL
+radio_ui.signal_strength,,,FUERZA DE SEÑAL
+radio_ui.strong_signal,,,SEÑAL FUERTE
+radio_ui.title,,,COMUNICACIONES DE RADIO
+radio_ui.weak_signal,,,SEÑAL DÉBIL
+session.ended,,,Sesión finalizada. Duración: {duration}
+session.escaped,,,ESCAPARON. Tiempo: {duration}
+session.failed,,,Todo el personal perdido. Tiempo: {duration}
+session.starting,,,Sesión iniciando en {seconds}...
+session.waiting_players,,,Esperando jugadores... ({current}/{required})
+subtitle.copy.intruder_detected,,,INTRUSO DETECTADO.
+subtitle.copy.player_taken,,,{player} fue llevado por la Copia.
+subtitle.copy.seen_you,,,TE HA VISTO.
+subtitle.crawler.player_taken,,,{player} fue llevado por el Reptador.
+subtitle.crawler.senses_you,,,TE SIENTE.
 subtitle.final_words.1,,,"DIRECTOR: ""Sellen el elevador de carga. Nadie se va. Nadie."""
 subtitle.final_words.2,,,"REYES: ""Energía fallando. Solo suministro de emergencia."""
 subtitle.final_words.3,,,"HALE: ""Si se tira del interruptor principal... la señal viaja con él."""
@@ -80,370 +570,66 @@ subtitle.final_words.5,,,"DESCONOCIDO: ""Está en las paredes. Está en las tube
 subtitle.final_words.6,,,"DESCONOCIDO: ""No dejen que llegue a la superficie."""
 subtitle.final_words.7,,,"DESCONOCIDO: ""No dejen que llegue a la superficie."""
 subtitle.final_words.8,,,"DESCONOCIDO: ""No dejen que llegue a la superficie."""
-subtitle.copy.seen_you,,,"TE HA VISTO."
-subtitle.copy.intruder_detected,,,"INTRUSO DETECTADO."
-subtitle.copy.player_taken,,,"{player} fue llevado por la Copia."
-subtitle.crawler.senses_you,,,"TE SIENTE."
-subtitle.crawler.player_taken,,,"{player} fue llevado por el Reptador."
-subtitle.warden.intruder_detected,,,"INTRUSO DETECTADO."
-subtitle.warden.player_taken,,,"{player} fue llevado por el Guardián."
-subtitle.listener.player_taken,,,"{player} fue llevado por el Oyente."
-interact.open,,,"Abrir"
-interact.close,,,"Cerrar"
-interact.read,,,"Leer"
-interact.use,,,"Usar"
-interact.pull,,,"Tirar"
-interact.push,,,"Empujar"
-interact.turn,,,"Girar"
-interact.press,,,"Presionar"
-interact.flip,,,"Voltear"
-interact.calibrate,,,"Calibrar"
-interact.engage,,,"Activar"
-interact.disengage,,,"Desactivar"
-interact.throw,,,"Lanzar"
-interact.insert,,,"Insertar"
-interact.remove,,,"Quitar"
-interact.scan,,,"Escanear"
-interact.activate,,,"Activar"
-interact.deactivate,,,"Desactivar"
-interact.door.open,,,"Abrir Puerta"
-interact.door.close,,,"Cerrar Puerta"
-interact.door.unlock,,,"Desbloquear"
-interact.door.locked,,,"Bloqueado"
-interact.door.power_required,,,"Requiere Energía"
-interact.door.keycard_required,,,"Requiere Tarjeta"
-interact.door.code_required,,,"Requiere Código"
-interact.breaker.engage,,,"Activar Interruptor"
-interact.breaker.disengage,,,"Desactivar Interruptor"
-interact.breaker.order,,,"Orden: {order}"
-interact.lever.pull,,,"Tirar Palanca Principal"
-interact.radio.tune,,,"Sintonizar Frecuencia"
-interact.radio.calibrate,,,"Calibrar"
-interact.radio.power,,,"Energía"
-interact.document.read,,,"Leer Documento"
-interact.document.close,,,"Cerrar"
-interact.elevator.call,,,"Llamar Elevador"
-interact.elevator.recall,,,"Retraer Elevador"
-interact.elevator.use,,,"Usar Elevador"
-interact.terminal.access,,,"Acceder Terminal"
-interact.terminal.unlock,,,"Desbloquear Acceso"
-interact.terminal.code,,,"Ingresar Código"
-interact.container.open,,,"Abrir"
-interact.container.search,,,"Registrar"
-interact.container.locked,,,"Bloqueado"
-radio_ui.title,,,"COMUNICACIONES DE RADIO"
-radio_ui.signal_strength,,,"FUERZA DE SEÑAL"
-radio_ui.calibrated,,,"CALIBRADO"
-radio_ui.strong_signal,,,"SEÑAL FUERTE"
-radio_ui.weak_signal,,,"SEÑAL DÉBIL"
-radio_ui.no_signal,,,"SIN SEÑAL"
-radio_ui.calibrating,,,"CALIBRANDO..."
-radio_ui.calibrated_btn,,,"CALIBRADO"
-radio_ui.frequency_locked,,,"FRECUENCIA BLOQUEADA - TRANSMISIÓN ACTIVA"
-radio_ui.calibrate_btn,,,"CALIBRAR"
-radio_ui.calibration_failed,,,"CALIBRACIÓN FALLIDA - DESAJUSTE DE FRECUENCIA"
-radio_ui.calibrated_notify,,,"Radio calibrada en {freq}."
-radio_ui.close_btn,,,"CERRAR"
-document.title.incident_log,,,"REGISTRO DE INCIDENTES - ESCRITORIO DE SEGURIDAD"
-document.title.startup_memo,,,"MEMORANDO DE MANTENIMIENTO 14 - ARRANQUE DE EMERGENCIA"
-document.title.research_note,,,"NOTA DE INVESTIGACIÓN - SEÑAL 9"
-document.title.feeder_note,,,"TRASPASO DE TURNO - CONTROL ELÉCTRICO"
-document.title.examination_log,,,"MÉDICO - REGISTRO DE EXÁMENES DEL PERSONAL"
-document.title.tape_transcript,,,"TRANSCRIPCIÓN - CINTA 9-114"
-document.title.admin_document,,,"OFICINA DE ADMINISTRACIÓN - REGISTROS DE PERSONAL"
-document.title.autopsy_report,,,"INFORME DE AUTOPSIA - CASO 98-0441"
-document.title.surgical_log,,,"REGISTRO QUIRÚRGICO - QUIRÓFANO"
-document.title.classified_doc,,,"CLASIFICADO - PROYECTO: OYENTE"
-document.title.prisoner_log,,,"REGISTRO DE CONTENCIÓN - BLOQUE DE CELDAS H"
-document.title.final_log,,,"REGISTRO FINAL - LABORATORIO DE INVESTIGACIÓN DE LA SEÑAL"
-document.title.backup_tape,,,"CINTA DE RESPALDO - ARCHIVO DE LA SALA DE SERVIDORES"
-document.title.operator_log,,,"REGISTRO DEL OPERADOR DE RADIO - ESTACIÓN 09"
-document.date.incident_log,,,"17 OCT 1998"
-document.date.startup_memo,,,"02 SEP 1998"
-document.date.research_note,,,"11 OCT 1998"
-document.date.feeder_note,,,"16 OCT 1998"
-document.date.examination_log,,,"14 OCT 1998"
-document.date.tape_transcript,,,"12 OCT 1998"
-document.date.admin_document,,,"15 OCT 1998"
-document.date.autopsy_report,,,"13 OCT 1998"
-document.date.surgical_log,,,"14 OCT 1998"
-document.date.classified_doc,,,"01 SEP 1998"
-document.date.prisoner_log,,,"16 OCT 1998"
-document.date.final_log,,,"17 OCT 1998"
-document.date.backup_tape,,,"16 OCT 1998"
-document.date.operator_log,,,"15 OCT 1998"
-objective.enter_station.text,,,"Investiga el elevador y entra en la ESTACIÓN-09."
-objective.enter_station.hint,,,"F enciende la linterna. Mantén Shift para correr."
-objective.read_incident_log.text,,,"Lee el registro de incidentes en el vestíbulo."
-objective.read_incident_log.hint,,,"El registro está en un atril en el vestíbulo."
-objective.read_startup_memo.text,,,"Lee el memorando de mantenimiento en la cabina de seguridad."
-objective.read_startup_memo.hint,,,"El memorando lista el orden de arranque de los interruptores. Lo necesitarás para restaurar la energía."
-objective.find_admin_records.text,,,"Revisa la oficina de administración para registros de personal."
-objective.find_admin_records.hint,,,"La oficina de administración está al norte del vestíbulo."
-objective.unlock_access_control.text,,,"Desbloquea la puerta de control de acceso al ala de carga."
-objective.unlock_access_control.hint,,,"El terminal de acceso está en la sala de Control de Acceso, al norte del vestíbulo."
-objective.find_power_controls.text,,,"Encuentra los controles de energía de emergencia."
-objective.find_power_controls.hint,,,"La Sala de Energía está en el lado sur del corredor principal."
-objective.restore_power.text,,,"Restaura la energía de la instalación."
-objective.restore_power.hint,,,"Activa los cuatro interruptores en el orden del memorando de mantenimiento, luego tira de la palanca principal."
-objective.check_storage_102.text,,,"Registra el Almacén 102 en busca de suministros."
-objective.check_storage_102.hint,,,"El Almacén 102 está en el lado norte del corredor principal."
-objective.read_records_104.text,,,"Revisa los registros de investigación."
-objective.read_records_104.hint,,,"Registros 104 está en el lado norte del corredor principal, pasado el Almacén 102."
-objective.check_monitor_room.text,,,"Revisa la sala de monitores para transmisiones activas."
-objective.check_monitor_room.hint,,,"La Sala de Monitores está en el lado norte, pasado Registros 104."
-objective.check_break_room.text,,,"Registra la sala de descanso en busca de efectos personales."
-objective.check_break_room.hint,,,"La Sala de Descanso está en el lado sur del corredor principal."
-objective.check_infirmary.text,,,"Revisa la enfermería en busca de suministros médicos."
-objective.check_infirmary.hint,,,"La Enfermería está en el extremo este del corredor principal."
-objective.restore_systems.text,,,"Pon en línea el relé de comunicaciones."
-objective.restore_systems.hint,,,"El interruptor está en Control Eléctrico, detrás de la Sala de Energía."
-objective.enter_lab.text,,,"Entra al laboratorio a través de la esclusa."
-objective.enter_lab.hint,,,"La esclusa está al final del Corredor Norte."
-objective.investigate_radio.text,,,"Investiga la transmisión de radio anómala."
-objective.investigate_radio.hint,,,"Un receptor está activo en la Sala de Monitores, al norte del corredor principal."
-objective.read_signal_analysis.text,,,"Analiza los datos de frecuencia de la señal."
-objective.read_signal_analysis.hint,,,"Análisis de Señal está en el laboratorio, pasado la Cámara de Señal."
-objective.trace_signal.text,,,"Rastrea la fuente de la señal."
-objective.trace_signal.hint,,,"Usa la consola de análisis en Análisis de Señal para ejecutar el rastreo."
-objective.check_cold_storage.text,,,"Revisa el almacenamiento en frío para muestras."
-objective.check_cold_storage.hint,,,"Almacenamiento en Frío está en el ala del laboratorio, fuera del Laboratorio Principal."
-objective.check_observation.text,,,"Revisa la sala de observación para controles de contención."
-objective.check_observation.hint,,,"La Sala de Observación da al Laboratorio Principal."
-objective.access_containment.text,,,"Accede a la sala de contención detrás de la cámara de señal."
-objective.access_containment.hint,,,"Requiere energía y el código del teclado de Observación."
-objective.check_operator_office.text,,,"Revisa la oficina del operador para registros de radio."
-objective.check_operator_office.hint,,,"La Oficina del Operador está al sur del Corredor Sur."
-objective.read_radio_control.text,,,"Calibra la frecuencia de radio en Control de Radio."
-objective.read_radio_control.hint,,,"Control de Radio está al oeste de la antecámara del Centro de Comunicaciones."
-objective.reach_comm_center.text,,,"Llega al centro de comunicaciones."
-objective.reach_comm_center.hint,,,"Al sur desde la junta. Usa la computadora central para retraer el elevador."
-objective.check_server_room.text,,,"Accede a la sala de servidores para grabaciones de señal."
-objective.check_server_room.hint,,,"La Sala de Servidores está al este del Centro de Comunicaciones."
-objective.align_antenna.text,,,"Alinea el mástil de antena para máxima intensidad de señal."
-objective.align_antenna.hint,,,"El Mástil de Radio está sobre el Centro de Comunicaciones. Sube la escalera."
-objective.enter_medical.text,,,"Entra al ala médica."
-objective.enter_medical.hint,,,"El Corredor Médico se ramifica al este desde la Junta."
-objective.check_med_reception.text,,,"Revisa la recepción médica para registros de pacientes."
-objective.check_med_reception.hint,,,"Recepción Médica es la primera sala en el Corredor Médico."
-objective.check_examination.text,,,"Revisa la sala de examen para registros de exposición."
-objective.check_examination.hint,,,"La Sala de Examen está frente a Recepción Médica."
-objective.enter_quarantine.text,,,"Entra al corredor de cuarentena sellado."
-objective.enter_quarantine.hint,,,"Requiere energía. El Corredor de Cuarentena está al este del Corredor Médico."
-objective.check_patient_room.text,,,"Revisa la sala de pacientes para datos de monitoreo."
-objective.check_patient_room.hint,,,"La Sala de Pacientes está en el Corredor de Cuarentena."
-objective.check_isolation_chamber.text,,,"Revisa la cámara de aislamiento al final de la cuarentena."
-objective.check_isolation_chamber.hint,,,"La Cámara de Aislamiento está al final del Corredor de Cuarentena."
-objective.check_morgue.text,,,"Examina la morgue para registros de autopsia."
-objective.check_morgue.hint,,,"La Morgue está al este de la Cámara de Aislamiento."
-objective.access_pharmacy.text,,,"Accede a la farmacia para suministros médicos."
-objective.access_pharmacy.hint,,,"La Farmacia está al norte de la Morgue. Usa el terminal de dispensación."
-objective.check_surgery.text,,,"Revisa el registro quirúrgico en el quirófano."
-objective.check_surgery.hint,,,"La Cirugía está al norte de la Farmacia."
-objective.enter_archives.text,,,"Entra al ala de archivos."
-objective.enter_archives.hint,,,"El Corredor de Archivos se ramifica al norte desde el Corredor Norte."
-objective.check_document_archive.text,,,"Registra el archivo de documentos para registros."
-objective.check_document_archive.hint,,,"El Archivo de Documentos está al oeste en el Corredor de Archivos."
-objective.play_tapes.text,,,"Reproduce las cintas de audio en Almacén de Cintas."
-objective.play_tapes.hint,,,"Almacén de Cintas está al este en el Corredor de Archivos. Usa el reproductor."
-objective.check_personnel_records.text,,,"Revisa archivos de personal para pistas."
-objective.check_personnel_records.hint,,,"Registros de Personal está al norte de la entrada del Corredor de Archivos."
-objective.access_restricted_archive.text,,,"Accede al archivo restringido detrás del cierre de código."
-objective.access_restricted_archive.hint,,,"El Archivo Restringido está al norte del Archivo de Documentos. Necesita un código."
-objective.access_deep_archive.text,,,"Accede al archivo profundo para documentos clasificados."
-objective.access_deep_archive.hint,,,"El Archivo Profundo está al norte del Almacén de Cintas. Requiere autorización de seguridad."
-objective.recover_server_backup.text,,,"Recupera datos del respaldo de servidor fuera de línea."
-objective.recover_server_backup.hint,,,"El Respaldo de Servidor está al oeste de Registros de Personal. Usa el terminal de recuperación."
-objective.check_generator_hall.text,,,"Inspecciona la sala principal de generadores."
-objective.check_generator_hall.hint,,,"La Sala de Generadores está al sur del Corredor de Servicio."
-objective.check_electrical_control.text,,,"Revisa la sala de control eléctrico para estado de subsistemas."
-objective.check_electrical_control.hint,,,"Control Eléctrico está al este de la Sala de Generadores."
-objective.check_ventilation.text,,,"Revisa la planta de ventilación."
-objective.check_ventilation.hint,,,"Ventilación está al este de Control Eléctrico."
-objective.check_pipe_tunnel.text,,,"Atraviesa el túnel de tuberías al ala de carga."
-objective.check_pipe_tunnel.hint,,,"El Túnel de Tuberías está al oeste de la Sala de Generadores. Requiere energía."
-objective.check_fuel_storage.text,,,"Revisa el almacenamiento de combustible y lee el medidor."
-objective.check_fuel_storage.hint,,,"Almacenamiento de Combustible está al sur de Ventilación. Revisa el medidor y la válvula."
-objective.engage_transformer_breaker.text,,,"Activa el interruptor del bus del transformador."
-objective.engage_transformer_breaker.hint,,,"La Sala del Transformador está al sur de la Sala de Generadores. Interruptor 4."
-objective.enter_freight.text,,,"Entra al ala de carga."
-objective.enter_freight.hint,,,"El Corredor de Carga está al oeste del Túnel de Tuberías."
-objective.check_freight_elevator.text,,,"Revisa el estado del elevador de carga."
-objective.check_freight_elevator.hint,,,"El Elevador de Carga está al final sur del Corredor de Carga."
-objective.check_checkpoint.text,,,"Pasa el punto de control de contención."
-objective.check_checkpoint.hint,,,"El Punto de Control está al extremo norte del Corredor de Carga. Requiere energía."
-objective.check_observation_chamber.text,,,"Revisa la cámara de observación frente a la fuente de la señal."
-objective.check_observation_chamber.hint,,,"La Cámara de Observación está al este del Punto de Control."
-objective.reach_signal_source.text,,,"Llega a la fuente de la señal."
-objective.reach_signal_source.hint,,,"La Fuente de la Señal está al este de la Cámara de Observación."
-objective.check_containment_cells.text,,,"Revisa las celdas de contención para registros de prisioneros."
-objective.check_containment_cells.hint,,,"Las Celdas de Contención están al norte del Punto de Control."
-objective.access_research_lab.text,,,"Accede al laboratorio de investigación de la señal para datos finales."
-objective.access_research_lab.hint,,,"El Laboratorio de Investigación está al este de la Fuente de la Señal."
-objective.escape.text,,,"Encuentra una forma de escapar."
-objective.escape.hint,,,"Vuelve al elevador en el que llegaste."
-objective.category.exploration,,,"Exploración"
-objective.category.power,,,"Energía"
-objective.category.research,,,"Investigación"
-objective.category.security,,,"Seguridad"
-objective.category.communication,,,"Comunicación"
-objective.category.cooperative,,,"Cooperativo"
-warning.copy_detected,,,"TE HA VISTO."
-warning.copy_pursuing,,,"INTRUSO DETECTADO."
-warning.copy_player_taken,,,"{player} fue llevado por la Copia."
-warning.crawler_senses,,,"TE SIENTE."
-warning.crawler_pursuing,,,"TE SIENTE."
-warning.crawler_player_taken,,,"{player} fue llevado por el Reptador."
-warning.warden_detected,,,"INTRUSO DETECTADO."
-warning.warden_pursuing,,,"INTRUSO DETECTADO."
-warning.warden_player_taken,,,"{player} fue llevado por el Guardián."
-warning.listener_player_taken,,,"{player} fue llevado por el Oyente."
-warning.listener_hears_you,,,"TE OYE."
-warning.listener_hears_something,,,"OYE ALGO..."
-flashlight.low_battery,,,"Batería de la linterna baja: {percent}%."
-flashlight.empty,,,"Batería de la linterna agotada."
-flashlight.recharging,,,"Linterna recargando..."
-flashlight.full,,,"Linterna completamente cargada."
-door.open,,,"Abrir"
-door.close,,,"Cerrar"
-door.locked,,,"Bloqueado"
-door.power_required,,,"Requiere Energía"
-door.keycard_required,,,"Requiere Tarjeta"
-door.code_required,,,"Requiere Código"
-door.to_room,,,"A {roomName}"
-power.breaker_order_title,,,"ORDEN DE ARRANQUE DE INTERRUPTORES"
-power.breaker_step,,,"{index}. {breakerName}"
-power.main_lever,,,"PALANCA PRINCIPAL"
-power.engage_breakers_first,,,"Activa todos los interruptores primero."
-power.wrong_order,,,"¡Orden incorrecto! Interruptor disparado."
-power.restored,,,"Energía restaurada."
-power.failed,,,"Falló la restauración de energía."
-power.relay_status_on,,,"RELÉ: ACTIVADO"
-power.relay_status_off,,,"RELÉ: DESACTIVADO"
-notify.power.breaker_tripped,,,"{breakerName} se dispara directamente. No es el siguiente en el orden de arranque."
-notify.power.breaker_live,,,"{breakerName} está bajo tensión."
-notify.power.breaker_already_engaged,,,"{breakerName} ya está enganchado."
-notify.power.breaker_engaged,,,"{breakerName} enganchado ({current}/{total})."
-notify.power.all_breakers_engaged,,,"Todos los interruptores enganchados. Tira de la palanca principal en la Sala de Energía."
-notify.power.already_on,,,"La energía de emergencia ya está activada."
-notify.power.lever_not_ready,,,"La palanca no se mueve aún: {current} de {total} interruptores enganchados. El orden de arranque está en el memo de mantenimiento en la Cabina de Seguridad."
-notify.power.starting,,,"Iniciando energía de emergencia..."
-notify.power.restored,,,"Energía de emergencia restaurada."
-loading.preparing,,,"Preparando sesión..."
-loading.generating_map,,,"Generando distribución de la instalación..."
-loading.spawning_entities,,,"Inicializando sistemas..."
-loading.syncing,,,"Sincronizando..."
-loading.ready,,,"Listo. Presiona cualquier tecla para comenzar."
-phase.lobby,,,"VESTÍBULO"
-phase.loading,,,"CARGANDO"
-phase.intro,,,"INTRO"
-phase.playing,,,"JUGANDO"
-phase.finale,,,"FINAL"
-phase.ending,,,"FINAL"
-session.waiting_players,,,"Esperando jugadores... ({current}/{required})"
-session.starting,,,"Sesión iniciando en {seconds}..."
-session.ended,,,"Sesión finalizada. Duración: {duration}"
-session.escaped,,,"ESCAPARON. Tiempo: {duration}"
-session.failed,,,"Todo el personal perdido. Tiempo: {duration}"
-misc.yes,,,"Sí"
-misc.no,,,"No"
-misc.ok,,,"OK"
-misc.cancel,,,"Cancelar"
-misc.continue,,,"Continuar"
-misc.back,,,"Volver"
-misc.next,,,"Siguiente"
-misc.previous,,,"Anterior"
-misc.done,,,"Hecho"
-misc.loading,,,"Cargando..."
-misc.please_wait,,,"Por favor espere..."
-misc.unknown,,,"Desconocido"
-misc.none,,,"Ninguno"
-misc.enabled,,,"Activado"
-misc.disabled,,,"Desactivado"
-misc.on,,,"Encendido"
-misc.off,,,"Apagado"
-notify.elevator_recalled,,,"Señal de llamada enviada. El ascensor está bajando. Algo lo escuchó."
-notify.elevator_doors_close,,,"Las puertas del ascensor se cierran."
-notify.door_unlocked,,,"Puerta desbloqueada."
-notify.pharmacy_authorized,,,"Dispensación de farmacia autorizada."
-notify.archive_unlocked,,,"Archivo restringido desbloqueado."
-notify.deep_archive_cleared,,,"Acceso de seguridad al archivo profundo concedido."
-notify.backup_recovered,,,"Datos de respaldo del servidor recuperados."
-notify.breaker_engaged,,,"Interruptor {breakerName} enganchado."
-notify.breaker_failed,,,"Interruptor {breakerName} disparado. Interruptor incorrecto."
-notify.cell_logs_accessed,,,"Registros de celdas de contención accedidos."
-notify.containment_override,,,"ANULACIÓN DE CONTENCIÓN ACTIVADA. Todas las celdas desbloqueadas."
-notify.signal_analysis_complete,,,"Análisis de señal completado. Frecuencia final bloqueada."
-notify.radio.receiver_online,,,"Un receptor ha vuelto a la vida en algún lugar de los corredores de investigación."
-radio.static,,,"[estática]"
-radio.first_contact.1,,,"Estación Nueve... ¿alguien me escucha?"
-radio.first_contact.2,,,"No confíen en las voces."
-radio.first_contact.3,,,"SABE QUE LO ESTAMOS ESCUCHANDO."
-radio.trace.1,,,"RASTREO EN EJECUCIÓN..."
-radio.trace.2,,,"LA FUENTE NO ES EXTERNA."
-radio.trace.3,,,"PROFUNDIDAD DE LA FUENTE: DEBAJO DE LA ESTACIÓN. RUMBO: ESTA SALA."
-radio.trace.4,,,"LA FUENTE RESPONDE A ESTE TERMINAL."
-radio.final.1,,,"[la señal sube - estática en capas, algo como voces, todas tuyas]"
-radio.final.2,,,"[sube hasta un chirrido que ninguna garganta podría hacer]"
-radio.final.3,,,"Gracias por sacarlo afuera."
-"objective.enter_station.story_hint","The elevator went back up without you. Find a way to call the surface.","Objective story and graphics setting",""
-"objective.read_incident_log.story_hint","The duty log says what happened on 17 October 1998.","Objective story and graphics setting",""
-"objective.read_startup_memo.story_hint","The start-up memo has the breaker order.","Objective story and graphics setting",""
-"objective.find_admin_records.story_hint","The director's papers say who could enter the freight wing.","Objective story and graphics setting",""
-"objective.unlock_access_control.story_hint","Open the freight gate now, so there is a way out later.","Objective story and graphics setting",""
-"objective.find_power_controls.story_hint","Nothing works without power. Find the emergency controls.","Objective story and graphics setting",""
-"objective.restore_power.story_hint","Restore power: it opens doors and wakes the radio.","Objective story and graphics setting",""
-"objective.check_storage_102.story_hint","Your flashlight is dying. Spare batteries are in storage 102.","Objective story and graphics setting",""
-"objective.read_records_104.story_hint","The research records show how long they studied the signal.","Objective story and graphics setting",""
-"objective.check_monitor_room.story_hint","The cameras show the way to the lab.","Objective story and graphics setting",""
-"objective.check_break_room.story_hint","A pocket radio is still playing the station channel.","Objective story and graphics setting",""
-"objective.check_infirmary.story_hint","Take the medkit. Read the exposure log.","Objective story and graphics setting",""
-"objective.enter_lab.story_hint","The signal was studied here. Find out where it comes from.","Objective story and graphics setting",""
-"objective.investigate_radio.story_hint","The receiver is still receiving. Listen to the end.","Objective story and graphics setting",""
-"objective.read_signal_analysis.story_hint","The analysis shows whose voices are in the signal.","Objective story and graphics setting",""
-"objective.trace_signal.story_hint","Trace the signal to its source.","Objective story and graphics setting",""
-"objective.check_cold_storage.story_hint","The samples show it copies more than voices.","Objective story and graphics setting",""
-"objective.check_observation.story_hint","The observation log has the containment code.","Objective story and graphics setting",""
-"objective.access_containment.story_hint","Find out what was kept in containment.","Objective story and graphics setting",""
-"objective.check_operator_office.story_hint","The operator's notebook has the calibration table.","Objective story and graphics setting",""
-"objective.read_radio_control.story_hint","Calibrate the transmitter.","Objective story and graphics setting",""
-"objective.reach_comm_center.story_hint","The central computer can call the elevator.","Objective story and graphics setting",""
-"objective.check_server_room.story_hint","The servers are overheating. The transmission needs them.","Objective story and graphics setting",""
-"objective.align_antenna.story_hint","One climbs, one reads the meter. Align the antenna.","Objective story and graphics setting",""
-"objective.enter_medical.story_hint","The exposed staff were taken to medical.","Objective story and graphics setting",""
-"objective.check_med_reception.story_hint","Check who was admitted.","Objective story and graphics setting",""
-"objective.check_examination.story_hint","Read the hearing tests of the exposed staff.","Objective story and graphics setting",""
-"objective.enter_quarantine.story_hint","Quarantine was sealed from the inside.","Objective story and graphics setting",""
-"objective.check_patient_room.story_hint","The monitor shows a heartbeat. The bed is empty.","Objective story and graphics setting",""
-"objective.check_isolation_chamber.story_hint","Inspect the isolation cell.","Objective story and graphics setting",""
-"objective.check_morgue.story_hint","Read the autopsy report.","Objective story and graphics setting",""
-"objective.access_pharmacy.story_hint","Dispense the last medkit.","Objective story and graphics setting",""
-"objective.check_surgery.story_hint","Read the surgical log.","Objective story and graphics setting",""
-"objective.enter_archives.story_hint","Retrieving the archive is part of your mission.","Objective story and graphics setting",""
-"objective.check_document_archive.story_hint","Find the 1998 signal archive.","Objective story and graphics setting",""
-"objective.play_tapes.story_hint","Play the tapes.","Objective story and graphics setting",""
-"objective.check_personnel_records.story_hint","The personnel files hold the archive code.","Objective story and graphics setting",""
-"objective.find_archive_code.story_hint","The security note in Personnel Records contains the archive access code.","Objective story and graphics setting",""
-"objective.access_restricted_archive.story_hint","Enter the code at the archive terminal.","Objective story and graphics setting",""
-"objective.access_deep_archive.story_hint","Open the classified file.","Objective story and graphics setting",""
-"objective.recover_server_backup.story_hint","Recover the backup of the last transmission.","Objective story and graphics setting",""
-"objective.check_generator_hall.story_hint","Emergency power is not enough. Check the main generator.","Objective story and graphics setting",""
-"objective.check_electrical_control.story_hint","Find which systems are off.","Objective story and graphics setting",""
-"objective.restore_systems.story_hint","Switch the subsystems back on.","Objective story and graphics setting",""
-"objective.check_ventilation.story_hint","Ventilation is down and steam blocks the way.","Objective story and graphics setting",""
-"objective.check_pipe_tunnel.story_hint","The pipe tunnel is another way to the freight wing.","Objective story and graphics setting",""
-"objective.check_fuel_storage.story_hint","Send fuel to the generator.","Objective story and graphics setting",""
-"objective.engage_transformer_breaker.story_hint","The transformer breaker opens the cargo corridor.","Objective story and graphics setting",""
-"objective.enter_freight.story_hint","This is the way out.","Objective story and graphics setting",""
-"objective.check_freight_elevator.story_hint","The freight elevator needs a call from the comm center.","Objective story and graphics setting",""
-"objective.check_checkpoint.story_hint","Pass the last checkpoint.","Objective story and graphics setting",""
-"objective.check_observation_chamber.story_hint","Look at the source through the glass.","Objective story and graphics setting",""
-"objective.reach_signal_source.story_hint","Reach the signal source.","Objective story and graphics setting",""
-"objective.check_containment_cells.story_hint","Read the cell log.","Objective story and graphics setting",""
-"objective.access_research_lab.story_hint","Read the final log.","Objective story and graphics setting",""
-"objective.escape.story_hint","Get to the freight elevator.","Objective story and graphics setting",""
-"ui.settings.graphics_quality","Graphics quality","Objective story and graphics setting",""
-"ui.settings.quality.low","Low","Objective story and graphics setting",""
-"ui.settings.quality.medium","Medium","Objective story and graphics setting",""
-"ui.settings.quality.high","High","Objective story and graphics setting",""
-"ui.settings.quality.auto","Automatic","Graphics quality setting",""
+subtitle.first_contact.1,,,"PETROV: ""Este es Petrov. ¿Alguien me recibe? El canal 4 está... activo."""
+subtitle.first_contact.10,,,"VOZ: ""Esa es la prueba de mañana."""
+subtitle.first_contact.11,,,"HALE: ""¿Quién es?"""
+subtitle.first_contact.12,,,"VOZ: ""Hale."""
+subtitle.first_contact.2,,,"PETROV: ""La señal... está limpia esta noche. No saben que escuchamos."""
+subtitle.first_contact.3,,,"DESCONOCIDO: ""Nunca lo saben. Ese es el punto."""
+subtitle.first_contact.4,,,"PETROV: *ríe* ""Fantasmas en el aire, ¿eh? Al Director le va a encantar."""
+subtitle.first_contact.5,,,"HALE: ""Petrov. Apaga el receptor. Ahora."""
+subtitle.first_contact.6,,,"PETROV: ""Yo... no puedo. Se vuelve a encender solo. El display dice 'ESCUCHANDO'."""
+subtitle.first_contact.7,,,"HALE: ""Prueba catorce. Transmitiendo indicativo."""
+subtitle.first_contact.8,,,"VOZ: ""Prueba quince. Transmitiendo indicativo."""
+subtitle.first_contact.9,,,"HALE: ""...Esa es la prueba de mañana."""
+subtitle.listener.player_taken,,,{player} fue llevado por el Oyente.
+subtitle.trace.1,,,"SISTEMA: ""Rastreo iniciado. Analizando propagación de la señal...""
+subtitle.trace.2,,,SISTEMA: """"Profundidad de la fuente confirmada: bajo los cimientos de la Estación 09."""""""
+subtitle.trace.2,,,"SISTEMA: ""Profundidad de la fuente confirmada: bajo los cimientos de Station 09."""
+subtitle.trace.3,,,"SISTEMA: ""La señal exhibe propiedades meméticas. Replicando patrones vocales."""
+subtitle.trace.4,,,"SISTEMA: ""Fidelidad de replicación: 94%. Duración de exposición correlacionada."""
+subtitle.trace.5,,,"SISTEMA: ""ADVERTENCIA: La fuente de la señal es interna. LA ESTACIÓN ES LA ANTENA."""
+subtitle.trace.6,,,"HALE: ""No viene de abajo. Viene de NOSOTROS."""
+subtitle.trace.7,,,"HALE: ""Cada persona que la oyó. Somos la transmisión."""
+subtitle.warden.intruder_detected,,,INTRUSO DETECTADO.
+subtitle.warden.player_taken,,,{player} fue llevado por el Guardián.
+ui.document.close_button,,,CERRAR  [X]
+ui.ending.body,,,Llegaste a la superficie. Algo vino contigo.
+ui.ending.build,,,Fin de la versión actual ({version}).
+ui.ending.keep_exploring,,,SEGUIR EXPLORANDO
+ui.ending.time_inside,,,Tiempo dentro: {time}
+ui.ending.title,,,SEÑAL PERDIDA
+ui.intro.body.1,,,17 de octubre de 1998. Se pierde todo contacto con la estación.
+ui.intro.body.2,,,"La última transmisión: ""SABE QUE LO ESTAMOS ESCUCHANDO."""
+ui.intro.body.3,,,"Años después, una nueva señal. Te han enviado abajo para averiguar por qué."
+ui.intro.title,,,STATION-09
+ui.language.automatic,,,Automático (Configuración de Roblox)
+ui.language.changed,,,Idioma cambiado a {locale}
+ui.language.current,,,Actual: {locale}
+ui.language.select,,,Seleccionar Idioma
+ui.settings.apply,,,Aplicar
+ui.settings.audio,,,Audio
+ui.settings.cancel,,,Cancelar
+ui.settings.close,,,Cerrar
+ui.settings.controls,,,Controles
+ui.settings.gameplay,,,Jugabilidad
+ui.settings.graphics_quality,,,Calidad gráfica
+ui.settings.language,,,Idioma
+ui.settings.quality.auto,,,Automática
+ui.settings.quality.high,,,Alta
+ui.settings.quality.low,,,Baja
+ui.settings.quality.medium,,,Media
+ui.settings.title,,,Configuración
+ui.settings.video,,,Video
+warning.copy_detected,,,TE HA VISTO.
+warning.copy_player_taken,,,{player} fue llevado por la Copia.
+warning.copy_pursuing,,,INTRUSO DETECTADO.
+warning.crawler_player_taken,,,{player} fue llevado por el Reptador.
+warning.crawler_pursuing,,,TE SIENTE.
+warning.crawler_senses,,,TE SIENTE.
+warning.listener_hears_something,,,OYE ALGO...
+warning.listener_hears_you,,,TE OYE.
+warning.listener_player_taken,,,{player} fue llevado por el Oyente.
+warning.warden_detected,,,INTRUSO DETECTADO.
+warning.warden_player_taken,,,{player} fue llevado por el Guardián.
+warning.warden_pursuing,,,INTRUSO DETECTADO.

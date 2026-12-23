@@ -4,16 +4,36 @@
 
 local PlayerLifecycle = {}
 
+-- Keep the director's A-D formation, reusing vacated slots after a disconnect.
+function PlayerLifecycle.pickSlot(
+	mark: unknown,
+	occupied: { [number]: boolean },
+	count: number
+): number?
+	local preferred = if type(mark) == "string"
+		then table.find({ "A", "B", "C", "D" }, mark)
+		else nil
+	if preferred and preferred <= count and not occupied[preferred] then
+		return preferred
+	end
+	for index = 1, count do
+		if not occupied[index] then
+			return index
+		end
+	end
+	return nil
+end
+
 export type Registry = {
 	activePlayers: { [Player]: boolean },
 	characters: { [Player]: Model },
 }
 
 function PlayerLifecycle.new(): Registry
-	return {
-		activePlayers = setmetatable({} :: { [Player]: boolean }, { __mode = "k" }),
-		characters = setmetatable({} :: { [Player]: Model }, { __mode = "k" }),
-	}
+	local registry: Registry = { activePlayers = {}, characters = {} }
+	setmetatable(registry.activePlayers, { __mode = "k" })
+	setmetatable(registry.characters, { __mode = "k" })
+	return registry
 end
 
 -- Returns true only for the first activation of this Player instance.

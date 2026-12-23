@@ -27,6 +27,52 @@ local fallbackLocale: Locale = LocalizationConfig.defaultLocale
 -- Whether we're on the server
 local isServer = RunService:IsServer()
 
+-- Translations shipped inside the place (Config/Translations/<locale>.luau, generated from
+-- the LocalizationTable_*.csv files by tools/build_translations.py). They work without
+-- publishing LocalizationTable assets; `false` caches "no module for this locale".
+local embeddedCache: { [string]: { [string]: string } | false } = {}
+
+local function embeddedTable(locale: Locale): { [string]: string }?
+	local cached = embeddedCache[locale]
+	if cached ~= nil then
+		return if cached then cached else nil
+	end
+	local result: { [string]: string }? = nil
+	local folder = ReplicatedStorage.Config:FindFirstChild("Translations")
+	local module = folder and folder:FindFirstChild(locale)
+	if module and module:IsA("ModuleScript") then
+		local ok, value = pcall(require :: any, module)
+		if ok and type(value) == "table" then
+			result = value :: { [string]: string }
+		else
+			log:warn(`Translation module for "{locale}" failed to load: {value}`)
+		end
+	end
+	embeddedCache[locale] = result or false
+	return result
+end
+
+-- Maps a Roblox locale id ("ru-ru", "zh-cn", "pt-br") to a supported locale, or nil.
+local function toSupportedLocale(localeId: string?): Locale?
+	if type(localeId) ~= "string" or localeId == "" then
+		return nil
+	end
+	local lower = string.lower(localeId)
+	if lower == "zh-cn" or lower == "zh-hans" then
+		return "zh"
+	elseif lower == "zh-tw" or lower == "zh-hant" then
+		return "zh-tw"
+	end
+	if TranslationLoader.isSupported(lower) then
+		return lower
+	end
+	local base = string.split(lower, "-")[1]
+	if TranslationLoader.isSupported(base) then
+		return base
+	end
+	return nil
+end
+
 -- Initializes the localization system
 function LocalizationManager.Init(_self: any)
 	-- Preload default locale at minimum
@@ -40,14 +86,10 @@ function LocalizationManager.Init(_self: any)
 			TranslationLoader.loadLocale(locale)
 		end)
 
-		-- Listen for client language change requests
-		local NetService = require(script.Parent.Parent.Services.NetService)
-		NetService.on("SetLanguage", function(player: Player, locale: string)
-			if LocalizationManager.isValidLocale(locale) then
-				TranslationLoader.loadLocale(locale)
-				LocalizationManager.setPlayerLocale(player, locale)
-			end
-		end)
+		-- NOTE: the old SetLanguage handler required ReplicatedStorage.Services.NetService,
+		-- which does not exist (NetService lives in ServerScriptService), and "SetLanguage"
+		-- is not declared in Shared/Net. Per-player detection now runs from
+		-- Services/LocaleService; an in-game language picker still needs a declared remote.
 	else
 		-- Client: set up automatic locale detection for local player
 		local localPlayer = Players.LocalPlayer
@@ -118,9 +160,17 @@ function LocalizationManager.setPlayerLocale(player: Player, locale: Locale)
 	end
 end
 
--- Gets a player's current locale
+-- Gets a player's current locale: explicit choice, then the replicated TLS_Locale
+-- attribute, then the player's Roblox account language, then the default.
 function LocalizationManager.getPlayerLocale(player: Player): Locale
-	return playerLocales[player] or fallbackLocale
+	local explicit = playerLocales[player]
+	if explicit then
+		return explicit
+	end
+	local attribute = player:GetAttribute("TLS_Locale")
+	return toSupportedLocale(if type(attribute) == "string" then attribute else nil)
+		or toSupportedLocale(player.LocaleId)
+		or fallbackLocale
 end
 
 -- Gets the translator for a specific player
@@ -148,7 +198,20 @@ function LocalizationManager.translate(
 		player = Players.LocalPlayer
 	end
 
-	-- Try player-specific translator first
+	-- Shipped translations first: they are the only ones available until LocalizationTable
+	-- assets are published and their ids filled in Config/LocalizationConfig.
+	if player then
+		local locale = LocalizationManager.getPlayerLocale(player)
+		if locale ~= fallbackLocale then
+			local shipped = embeddedTable(locale)
+			local text = shipped and shipped[key]
+			if text then
+				return LocalizationManager.applyParams(text, params :: TranslationParams)
+			end
+		end
+	end
+
+	-- Try player-specific translator next
 	local translator: LocalizationService.Translator?
 	if player then
 		translator = LocalizationManager.getTranslator(player)
@@ -203,7 +266,9 @@ function LocalizationManager.applyParams(text: string, params: TranslationParams
 	local result = text
 	for k, v in params do
 		local placeholder = "{" .. k .. "}"
-		result = string.gsub(result, placeholder, tostring(v))
+		-- "%" is special in gsub replacements ("50%" would raise), so escape it.
+		local replacement = string.gsub(tostring(v), "%%", "%%%%")
+		result = string.gsub(result, placeholder, replacement)
 	end
 	return result
 end
@@ -227,6 +292,14 @@ function LocalizationManager.translateForLocale(
 	locale: Locale
 ): string
 	params = params or {}
+	local normalized = toSupportedLocale(locale)
+	if normalized and normalized ~= fallbackLocale then
+		local shipped = embeddedTable(normalized)
+		local text = shipped and shipped[key]
+		if text then
+			return LocalizationManager.applyParams(text, params :: TranslationParams)
+		end
+	end
 	local translator = TranslationLoader.getTranslator(locale)
 		or TranslationLoader.loadLocale(locale).translator
 

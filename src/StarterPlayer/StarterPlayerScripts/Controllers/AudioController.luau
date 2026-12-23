@@ -20,6 +20,7 @@ local GameState = require(Shared:WaitForChild("GameState"))
 local Net = require(Shared:WaitForChild("Net"))
 local SessionController = require(script.Parent:WaitForChild("SessionController"))
 
+local UI = require(script.Parent.StationUI)
 local AudioController = {}
 
 local ambient: { Sound } = {}
@@ -43,6 +44,12 @@ local function newSound(cue: AudioConfig.Cue, parent: Instance): Sound?
 		local s = Instance.new("Sound")
 		s.SoundId = cue.id
 		s.Volume = cue.volume
+			* UI.scale(
+				if cue.looped
+					then "Music"
+					elseif cue == AudioConfig.Cues.RadioVoice then "Voice"
+					else "Effects"
+			)
 		s.Looped = cue.looped == true
 		if cue.rollOff then
 			s.RollOffMode = Enum.RollOffMode.InverseTapered
@@ -187,6 +194,29 @@ local function setAmbient(playing: boolean)
 end
 
 function AudioController.Start(_self: any)
+	Net.waitForServerEvent("RadioNoise").OnClientEvent:Connect(function(amount: number)
+		local snd = newSound(AudioConfig.Cues.RadioStatic, SoundService)
+		if not snd then
+			return
+		end
+		snd.Volume *= amount * 0.48
+		local eq = Instance.new("EqualizerSoundEffect")
+		eq.HighGain = -15 * amount
+		eq.LowGain = -12
+		eq.Parent = snd
+		local d = Instance.new("DistortionSoundEffect")
+		d.Level = amount * 0.23
+		d.Parent = snd
+		local echo = Instance.new("EchoSoundEffect")
+		echo.Delay = 0.18
+		echo.Feedback = 0.22
+		echo.Parent = snd
+		local reverb = Instance.new("ReverbSoundEffect")
+		reverb.DecayTime = 1.5
+		reverb.Parent = snd
+		snd:Play()
+		Debris:AddItem(snd, 3.3)
+	end)
 	Net.waitForServerEvent("Sound").OnClientEvent:Connect(function(name: any, position: any)
 		if type(name) == "string" then
 			AudioController.play(name, if typeof(position) == "Vector3" then position else nil)

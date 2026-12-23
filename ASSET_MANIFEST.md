@@ -1,5 +1,9 @@
 # Asset Manifest
 
+## Station 09 · 2026-12-21
+
+[Audio inventory](docs/STATION09_AUDIO.csv) records the source IDs and status. Studio reported ListenerIdle missing. Its active ID is empty and the original reference below is historical. New unassigned entries are TODO_ASSET_AUDIO_LISTENER_IDLE, TODO_ASSET_AUDIO_LOBBY, TODO_ASSET_AUDIO_WIND, TODO_ASSET_AUDIO_MONSTER_VENT, TODO_ASSET_AUDIO_MONSTER_RAGE, TODO_ASSET_VOICE_FINAL_SIGNAL, TODO_ASSET_VOICE_ECHO, TODO_ASSET_VOICE_UNKNOWN and TODO_ASSET_VOICE_COPY. Keep them silent until approved. The yard, stair, station trim and scene stand-ins use procedural geometry and existing materials. No new external asset IDs. See [unresolved references](docs/STATION09.md).
+
 Every external or placeholder asset used by the game. No asset ID may be used in code unless
 it is listed here with its source and licence.
 

@@ -23,7 +23,9 @@ local Senses = {}
 function Senses.livingPlayers(): { { player: Player, root: BasePart } }
 	local living = {}
 	for _, player in Players:GetPlayers() do
-		local root = PlayerService.getAliveRoot(player)
+		local root = if require(script.Parent.Parent.ThreatRules).protected(player)
+			then nil
+			else PlayerService.getAliveRoot(player)
 		if root then
 			table.insert(living, { player = player, root = root })
 		end
@@ -89,12 +91,15 @@ function Senses.sensedPlayers(sensor: Vector3, _body: Instance, scale: number): 
 				throughWall = thickness > 2
 			end
 			if not throughWall or distance <= range * 0.7 then
-				table.insert(sensed, {
-					player = entry.player,
-					root = entry.root,
-					distance = distance,
-					throughWall = throughWall,
-				})
+				table.insert(
+					sensed,
+					{
+						player = entry.player,
+						root = entry.root,
+						distance = distance,
+						throughWall = throughWall,
+					} :: Sensed
+				)
 			end
 		end
 	end
@@ -128,7 +133,6 @@ end
 -- The observation point closest to `interest` at which it may appear: far enough from
 -- every player and out of every player's sight. Nil when there is none.
 function Senses.pickAppearPoint(interest: Vector3): Vector3?
-	local living = Senses.livingPlayers()
 	local best: Vector3? = nil
 	local bestDistance = math.huge
 	for _, point in Senses.vantagePoints() do

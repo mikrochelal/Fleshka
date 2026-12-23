@@ -1,449 +1,634 @@
 Key,Source,Context,Korean
-ui.language.automatic,,,"자동 (Roblox 설정)"
-ui.language.select,,,"언어 선택"
-ui.language.current,,,"현재: {locale}"
-ui.language.changed,,,"언어가 {locale}로 변경됨"
-ui.settings.title,,,"설정"
-ui.settings.language,,,"언어"
-ui.settings.apply,,,"적용"
-ui.settings.cancel,,,"취소"
-ui.settings.close,,,"닫기"
-ui.settings.gameplay,,,"게임플레이"
-ui.settings.audio,,,"오디오"
-ui.settings.video,,,"비디오"
-ui.settings.controls,,,"컨트롤"
-hud.stamina,,,"스태미나"
-hud.battery,,,"배터리"
-hud.objective,,,"목표"
-hud.power,,,"전력"
-hud.breakers,,,"차단기: {current}/{total}"
-hud.power_on,,,"온라인"
-hud.power_off,,,"오프라인"
-hud.dread,,,"공포"
-hud.exhausted,,,"탈진"
-hud.flashlight,,,"손전등"
-hud.flashlight_status,,,"{label} {status} {percent}%"
-hud.light_btn,,,"라이트"
-hud.run_btn,,,"달리기"
-hud.mission_complete,,,"임무 완료"
-hud.escape_facility,,,"시설에서 탈출하세요."
-notify.power_restored,,,"시설 전력이 복구되었습니다."
-notify.power_failed,,,"전력 복구 실패. 차단기 순서를 확인하세요."
-notify.breaker_engaged,,,"차단기 {breakerName} 투입됨."
-notify.breaker_failed,,,"차단기 {breakerName} 트립됨. 순서가 틀렸습니다."
-notify.main_lever_pulled,,,"메인 레버 투입. 전력 복구."
-notify.main_lever_failed,,,"메인 레버 실패. 모든 차단기를 먼저 투입해야 합니다."
-notify.relay_engaged,,,"통신 릴레이 투입됨."
-notify.relay_disengaged,,,"통신 릴레이 차단됨."
-notify.objective_complete,,,"목표 완료: {objective}"
-notify.objective_updated,,,"새 목표: {objective}"
-notify.objective_hint,,,"{hint}"
-notify.radio_signal_detected,,,"채널 {channel}에서 무선 신호 감지됨."
-notify.radio_signal_lost,,,"무선 신호 상실."
-notify.radio_calibrated,,,"주파수 보정됨: {frequency} MHz."
-notify.radio_calibration_failed,,,"보정 실패. 간섭이 너무 강함."
-notify.document_found,,,"문서 발견: {title}"
-notify.document_read,,,"읽음: {title}"
-notify.interaction_blocked,,,"현재 상호작용 불가."
-notify.interaction_requires_power,,,"전력 필요."
-notify.interaction_requires_item,,,"필요: {item}"
-notify.flashlight_low,,,"손전등 배터리 부족: {percent}%."
-notify.flashlight_empty,,,"손전등 배터리 방전."
-notify.flashlight_recharging,,,"손전등 충전 중..."
-notify.generic_info,,,"{message}"
-notify.generic_warning,,,"{message}"
-notify.generic_objective,,,"{message}"
-subtitle.first_contact.1,,,"페트로프: \"여기 페트로프. 수신하는 사람 있나? 4번 채널이... 활성화됨.\""
-subtitle.first_contact.2,,,"페트로프: \"신호가... 오늘 밤은 깨끗해. 우리가 듣고 있는 건 모르지.\""
-subtitle.first_contact.3,,,"알 수 없음: \"그들은 절대 몰라. 그게 포인트야.\""
-subtitle.first_contact.4,,,"페트로프: *웃음* \"공중의 유령이라? 국장이 좋아하겠군.\""
-subtitle.first_contact.5,,,"헤일: \"페트로프. 수신기 꺼. 지금 당장.\""
-subtitle.first_contact.6,,,"페트로프: \"나... 못 꺼. 저절로 다시 켜져. 디스플레이에 '청취 중'이라고 떠.\""
-subtitle.first_contact.7,,,"헤일: \"테스트 114. 콜사인 송신.\""
-subtitle.first_contact.8,,,"목소리: \"테스트 115. 콜사인 송신.\""
-subtitle.first_contact.9,,,"헤일: \"...내일 테스트잖아.\""
-subtitle.first_contact.10,,,"목소리: \"내일 테스트야.\""
-subtitle.first_contact.11,,,"헤일: \"누구야?\""
-subtitle.first_contact.12,,,"목소리: \"헤일.\""
-subtitle.trace.1,,,"시스템: \"추적 시작. 신호 전파 분석 중...\""
-subtitle.trace.2,,,"시스템: \"신호원 깊이 확인: 스테이션 09 기초 하부.\""
-subtitle.trace.3,,,"시스템: \"신호가 모방적 특성 보임. 음성 패턴 복제.\""
-subtitle.trace.4,,,"시스템: \"복제 충실도: 94%. 노출 시간과 상관관계.\""
-subtitle.trace.5,,,"시스템: \"경고: 신호원은 내부. 스테이션 자체가 안테나다.\""
-subtitle.trace.6,,,"헤일: \"아래서 오는 게 아니야. 우리한테서 오는 거야.\""
-subtitle.trace.7,,,"헤일: \"들은 모든 사람. 우리가 방송국이야.\""
-subtitle.final_words.1,,,"국장: \"화물 엘리베이터 봉쇄해. 아무도 나가지 마. 아무도.\""
-subtitle.final_words.2,,,"레이예스: \"전력 고갈. 비상용만 남음.\""
-subtitle.final_words.3,,,"헤일: \"메인 차단기 올리면... 신호가 타고 올라갈 거야.\""
-subtitle.final_words.4,,,"국장: \"나 안 나가. 우리 누구도 안 나가. 여기 남는다. 가둬둬.\""
-subtitle.final_words.5,,,"알 수 없음: \"벽 속에 있어. 파이프 속에 있어. 숨쉬는 공기 속에 있어.\""
-subtitle.final_words.6,,,"알 수 없음: \"지표로 나가지 못하게 해.\""
-subtitle.final_words.7,,,"알 수 없음: \"지표로 나가지 못하게 해.\""
-subtitle.final_words.8,,,"알 수 없음: \"지표로 나가지 못하게 해.\""
-subtitle.copy.seen_you,,,"그게 너를 봤어."
-subtitle.copy.intruder_detected,,,"침입자 감지됨."
-subtitle.copy.player_taken,,,"{player}이(가) 복제체에게 잡혀감."
-subtitle.crawler.senses_you,,,"그게 너를 감지했어."
-subtitle.crawler.player_taken,,,"{player}이(가) 크롤러에게 잡혀감."
-subtitle.warden.intruder_detected,,,"침입자 감지됨."
-subtitle.warden.player_taken,,,"{player}이(가) 워든에게 잡혀감."
-subtitle.listener.player_taken,,,"{player}이(가) 리스너에게 잡혀감."
-interact.open,,,"열기"
-interact.close,,,"닫기"
-interact.read,,,"읽기"
-interact.use,,,"사용"
-interact.pull,,,"당기기"
-interact.push,,,"밀기"
-interact.turn,,,"돌리기"
-interact.press,,,"누르기"
-interact.flip,,,"뒤집기"
-interact.calibrate,,,"보정"
-interact.engage,,,"결합"
-interact.disengage,,,"분리"
-interact.throw,,,"던지기"
-interact.insert,,,"넣기"
-interact.remove,,,"빼기"
-interact.scan,,,"스캔"
-interact.activate,,,"활성화"
-interact.deactivate,,,"비활성화"
-interact.door.open,,,"문 열기"
-interact.door.close,,,"문 닫기"
-interact.door.unlock,,,"잠금 해제"
-interact.door.locked,,,"잠김"
-interact.door.power_required,,,"전력 필요"
-interact.door.keycard_required,,,"키카드 필요"
-interact.door.code_required,,,"코드 필요"
-interact.breaker.engage,,,"차단기 투입"
-interact.breaker.disengage,,,"차단기 차단"
-interact.breaker.order,,,"순서: {order}"
-interact.lever.pull,,,"메인 레버 당기기"
-interact.radio.tune,,,"주파수 조정"
-interact.radio.calibrate,,,"보정"
-interact.radio.power,,,"전원"
-interact.document.read,,,"문서 읽기"
-interact.document.close,,,"닫기"
-interact.elevator.call,,,"엘리베이터 호출"
-interact.elevator.recall,,,"엘리베이터 호출 취소"
-interact.elevator.use,,,"엘리베이터 사용"
-interact.terminal.access,,,"단말기 접근"
-interact.terminal.unlock,,,"접근 권한 해제"
-interact.terminal.code,,,"코드 입력"
-interact.container.open,,,"열기"
-interact.container.search,,,"수색"
-interact.container.locked,,,"잠김"
-radio_ui.title,,,"무선 통신"
-radio_ui.signal_strength,,,"신호 강도"
-radio_ui.calibrated,,,"보정됨"
-radio_ui.strong_signal,,,"강한 신호"
-radio_ui.weak_signal,,,"약한 신호"
-radio_ui.no_signal,,,"신호 없음"
-radio_ui.calibrating,,,"보정 중..."
-radio_ui.calibrated_btn,,,"보정됨"
-radio_ui.frequency_locked,,,"주파수 잠금 - 전송 활성"
-radio_ui.calibrate_btn,,,"보정"
-radio_ui.calibration_failed,,,"보정 실패 - 주파수 불일치"
-radio_ui.calibrated_notify,,,"{freq}에서 무선이 보정되었습니다."
-radio_ui.close_btn,,,"닫기"
-document.title.incident_log,,,"사건 일지 - 보안 데스크"
-document.title.startup_memo,,,"정비 메모 14 - 비상 시동"
-document.title.research_note,,,"연구 노트 - 신호 9"
-document.title.feeder_note,,,"교대 인수인계 - 전기 제어"
-document.title.examination_log,,,"의료 - 직원 검진 일지"
-document.title.tape_transcript,,,"전사 기록 - 테이프 9-114"
-document.title.admin_document,,,"행정 사무실 - 인사 기록"
-document.title.autopsy_report,,,"부검 보고서 - 케이스 98-0441"
-document.title.surgical_log,,,"수술 일지 - 수술실"
-document.title.classified_doc,,,"기밀 - 프로젝트: 리스너"
-document.title.prisoner_log,,,"격리 일지 - H 블록"
-document.title.final_log,,,"최종 일지 - 신호 연구실"
-document.title.backup_tape,,,"백업 테이프 - 서버실 아카이브"
-document.title.operator_log,,,"무선 오퍼레이터 일지 - 스테이션 09"
-document.date.incident_log,,,"1998년 10월 17일"
-document.date.startup_memo,,,"1998년 9월 2일"
-document.date.research_note,,,"1998년 10월 11일"
-document.date.feeder_note,,,"1998년 10월 16일"
-document.date.examination_log,,,"1998년 10월 14일"
-document.date.tape_transcript,,,"1998년 10월 12일"
-document.date.admin_document,,,"1998년 10월 15일"
-document.date.autopsy_report,,,"1998년 10월 13일"
-document.date.surgical_log,,,"1998년 10월 14일"
-document.date.classified_doc,,,"1998년 9월 1일"
-document.date.prisoner_log,,,"1998년 10월 16일"
-document.date.final_log,,,"1998년 10월 17일"
-document.date.backup_tape,,,"1998년 10월 16일"
-document.date.operator_log,,,"1998년 10월 15일"
-objective.enter_station.text,,,"엘리베이터를 조사하고 스테이션 09에 진입하세요."
-objective.enter_station.hint,,,"F: 손전등 켜기/끄기. Shift 길게 누르기: 달리기."
-objective.read_incident_log.text,,,"로비의 사건 일지를 읽으세요."
-objective.read_incident_log.hint,,,"일지는 로비의 받침대에 있습니다."
-objective.read_startup_memo.text,,,"경비실의 정비 메모를 읽으세요."
-objective.read_startup_memo.hint,,,"메모에 차단기 시동 순서가 적혀 있습니다. 전력 복구에 필요합니다."
-objective.find_admin_records.text,,,"행정 사무실에서 인사 기록을 확인하세요."
-objective.find_admin_records.hint,,,"행정 사무실은 로비 북쪽에 있습니다."
-objective.unlock_access_control.text,,,"화물 윙으로 가는 출입 통제 게이트를 해제하세요."
-objective.unlock_access_control.hint,,,"출입 단말기는 출입 통제실에 있습니다. 로비 북쪽."
-objective.find_power_controls.text,,,"비상 전력 제어 장치를 찾으세요."
-objective.find_power_controls.hint,,,"전력실은 메인 복도 남쪽에 있습니다."
-objective.restore_power.text,,,"시설 전력을 복구하세요."
-objective.restore_power.hint,,,"정비 메모의 순서대로 4개 차단기를 투입한 후 메인 레버를 당기세요."
-objective.check_storage_102.text,,,"102호 창고에서 물자를 수색하세요."
-objective.check_storage_102.hint,,,"102호 창고는 메인 복도 북쪽에 있습니다."
-objective.read_records_104.text,,,"연구 기록을 검토하세요."
-objective.read_records_104.hint,,,"104호 기록실은 메인 복도 북쪽, 102호 창고 지나서 있습니다."
-objective.check_monitor_room.text,,,"모니터실의 활성 피드를 확인하세요."
-objective.check_monitor_room.hint,,,"모니터실은 북쪽, 104호 기록실 지나서 있습니다."
-objective.check_break_room.text,,,"휴게실에서 개인 물품을 수색하세요."
-objective.check_break_room.hint,,,"휴게실은 메인 복도 남쪽에 있습니다."
-objective.check_infirmary.text,,,"의무실에서 의료 물품을 확인하세요."
-objective.check_infirmary.hint,,,"의무실은 메인 복도 동쪽 끝에 있습니다."
-objective.restore_systems.text,,,"통신 릴레이를 온라인으로 전환하세요."
-objective.restore_systems.hint,,,"스위치기어는 전기 제어실에 있습니다. 전력실 뒤쪽."
-objective.enter_lab.text,,,"에어록을 통해 실험실에 진입하세요."
-objective.enter_lab.hint,,,"에어록은 북쪽 복도 끝에 있습니다."
-objective.investigate_radio.text,,,"이상 무선 전송을 조사하세요."
-objective.investigate_radio.hint,,,"모니터실에서 수신기가 작동 중입니다. 메인 복도 북쪽."
-objective.read_signal_analysis.text,,,"신호 주파수 데이터를 분석하세요."
-objective.read_signal_analysis.hint,,,"신호 분석실은 실험실 내, 신호실 지나서 있습니다."
-objective.trace_signal.text,,,"신호의 발신원을 추적하세요."
-objective.trace_signal.hint,,,"신호 분석실의 분석 콘솔로 추적을 실행하세요."
-objective.check_cold_storage.text,,,"냉동 창고에서 샘플을 확인하세요."
+document.admin_document.body,,,"직원 명부, 10월 15일 기준. 총 인원: 47명.
+
+과학부 (12): Hale, Reyes, Weller, Chen, Okonkwo, Vasquez, Mori, Dubois, Singh, Kowalski, Petersen, Zhao
+기술부 (14): Okafor, Miller, Andersson, Ferrara, Ng, Rossi, Takahashi, Weber, Lima, Cohen, Hoffmann, Nowak, Silva, Berger
+보안부 (8): Vega, Kovač, Okafor Jr., Baptiste, Lund, Moreau, Akintola, Reyes Jr.
+통신부 (6): Petrov, Schmidt, Okafor Sr., Rios, Dvorak, Okonkwo Sr.
+의무부 (4): Reyes, Bergman, Kowalski, Zhao
+행정부 (3): 소장, 부소장, Okafor
+
+공지: 전 직원은 0600에 각자의 배치 구역으로 복귀할 것. 비상 훈련은 10월 19일 예정.
+
+[붉은 잉크 메모:] Weller는 환자실로 이송됨. 관찰만 할 것. - Reyes"
+document.admin_document.date,,,1998년 10월 15일
+document.admin_document.title,,,행정실 - 인사 기록
+document.archive_code_note.body,,,제한 자료실의 수동 해제 기능이 아직 활성화되어 있습니다. 네 자리 코드는 {code}입니다. 문서 보관소의 단말기에 입력하십시오. 실패한 시도는 기록됩니다.
+document.archive_code_note.date,,,2014/09/14
+document.archive_code_note.title,,,보안 감사 — 보관소 출입문
+document.autopsy_report.body,,,"대상: Weller, K. (과학부 기술자)
+사망 시각: 1998년 10월 12일 22:47 추정
+사인: 불명. 외상 없음. 독성학적 소견 없음.
+
+이상 소견:
+- 성대에 지속적인 고주파 진동으로 인한 것으로 보이는 미세 골절
+- 달팽이관 유모세포 완전 소실 - 양측성, 처음부터 형성되지 않은 듯함
+- 송과선이 30년 이상 노화된 수준으로 석회화됨 (대상의 나이는 28세)
+- 뇌척수액에서 미량의 화합물 검출: 알려진 어떤 물질과도 일치하지 않음
+
+참고: 대상의 마지막 확인 위치: 신호실. 마지막으로 기록된 말(녹취록):
+'백십사 번째 시험. 호출부호를 송신합니다.'
+
+- A. Reyes 박사, 기지 의사"
+document.autopsy_report.date,,,1998년 10월 13일
+document.autopsy_report.title,,,부검 보고서 - 사건 98-0441
+document.backup_tape.body,,,"[자동 백업 로그 - 서버실, 1998년 10월 16일]
+
+00:00  일일 백업 시작.
+00:03  통신 중계 데이터: 47.2 GB
+00:07  신호 녹음: 12.8 TB (압축됨)
+00:45  오류: 신호 녹음 손상. 복구 시도 중...
+00:46  복구 실패: 데이터가 자가 변형 특성을 보임.
+00:47  경고: 복구된 파편에 현재 직원들의 음성 패턴이 포함됨.
+00:48  파편 날짜: 내일. 10월 17일. 10월 18일. 10월 19일.
+00:49  파편 10월 17일 04:00: '그것이 지상에 닿게 하지 마.' (음성: Reyes)
+00:50  파편 10월 17일 04:15: '벽 속에 있어.' (음성: Hale)
+00:51  파편 10월 17일 04:30: '우린 남는다. 그것을 여기에 가둔다.' (음성: 소장)
+00:52  백업 중단. 서버 격리됨.
+
+[Okafor가 덧붙인 수기 메모:]
+서버는 이제 깨끗하다. 내가 지웠다. 하지만 테이프는... 테이프는 기억한다."
+document.backup_tape.date,,,1998년 10월 16일
+document.backup_tape.title,,,백업 테이프 - 서버실 기록 보관
+document.classified_doc.body,,,"열람 등급: 소장 전용
+
+목표: 신호 9의 기원과 본질을 규명하고, 무기화 가능성을 평가할 것.
+
+상태: 신호가 지구 외부에서 온 것으로 확인됨. 발신원 깊이: 09 기지 기초 아래. 신호는 밈적 특성을 보임 - 4시간 이상 노출된 직원의 음성 패턴을 복제함. 노출 시간이 길수록 복제 정확도가 증가. 72시간에 100% 일치 달성.
+
+격리: 신호실은 차폐됨. 모든 수신기는 하드와이어로 OFF 처리. 격리 프로토콜 가동 중. 비상 전력 회로는 분리됨. 전력이 복구되더라도 중계기는 반드시 차단 상태를 유지할 것.
+
+사건 98-0441: 기술자 Weller가 격리를 돌파함. 음성 복제 확인. 대상 사살. 부검 결과 신호 노출에 대한 생리적 적응이 드러남. 권고: 시설 전면 봉쇄. 신호원은 깊은 곳에서 끊어야 함.
+
+- 소장, 09 기지"
+document.classified_doc.date,,,1998년 9월 1일
+document.classified_doc.title,,,기밀 - 프로젝트: 청취자
+document.date.admin_document,,,1998년 10월 15일
+document.date.autopsy_report,,,1998년 10월 13일
+document.date.backup_tape,,,1998년 10월 16일
+document.date.classified_doc,,,1998년 9월 1일
+document.date.examination_log,,,1998년 10월 14일
+document.date.feeder_note,,,1998년 10월 16일
+document.date.final_log,,,1998년 10월 17일
+document.date.incident_log,,,1998년 10월 17일
+document.date.operator_log,,,1998년 10월 15일
+document.date.prisoner_log,,,1998년 10월 16일
+document.date.research_note,,,1998년 10월 11일
+document.date.startup_memo,,,1998년 9월 2일
+document.date.surgical_log,,,1998년 10월 14일
+document.date.tape_transcript,,,1998년 10월 12일
+document.examination_log.body,,,"이번 주 들어 네 번째 기술자가 같은 증상을 호소했다. 말을 하지 않았는데 인터콤에서 자기 목소리가 들렸다는 것이다.
+
+청력은 정상. 열 없음. 모두 그 목소리가 한 말을 한 글자도 틀리지 않고 되풀이할 수 있다. 하지만 자신이 그런 말을 한 기억은 아무도 없다.
+
+Weller가 오늘 내게 물었다. 아직 일어나지 않은 일을 녹음할 수 있느냐고. 관찰을 위해 그를 환자실로 옮겼다.
+
+무엇이, 누구에게서 복제되고 있는지 알아낼 때까지 격리 복도를 봉쇄할 것을 요청한다.
+
+- A. Reyes 박사, 기지 의사"
+document.examination_log.date,,,1998년 10월 14일
+document.examination_log.title,,,의무 - 직원 검진 기록
+document.feeder_note.body,,,"Okafor가 야간 근무자에게:
+
+비상 전원은 조명에만 공급된다. 나머지는 전부 이 방에서 손으로 올려야 한다. 통신 중계기는 네 뒤의 큰 캐비닛에 있다 - 전력실의 레버가 올라가기 전에는 작동하지 않는다.
+
+소장은 오늘 밤 중계기를 OFF로 두길 원한다. 수신기들이 '켜져 있는 정도가 아니다'라고 했다. 무슨 뜻인지 모르겠고, 묻지도 않았다.
+
+중계기가 저절로 닫히는 소리가 들려도 보러 가지 마라. 데스크에 연락해라."
+document.feeder_note.date,,,1998년 10월 16일
+document.feeder_note.title,,,근무 인수인계 - 전기 제어
+document.final_log.body,,,"03:00  신호 추적 완료. 발신원 확인: 이 시설. 기지 자체가 안테나다.
+03:15  신호는 아래에서 오는 게 아니다. 우리에게서 나온다. 그것을 들은 모든 사람에게서.
+03:30  우리가 곧 방송이다. 기지는 우리를 증폭하려고 지어졌다. 우리를 충분히 크게 만들기 위해.
+03:45  그것은 나가고 싶어 한다. 매개체가 필요하다. 승강기는 지상까지 닿는다. 신호도 함께 갈 것이다.
+04:00  소장 명령: 화물 승강기를 봉쇄하라. 아무도 나가지 못한다. 아무도.
+04:15  전력 불안정. 비상 전원뿐. 주 차단기를 올리면... 신호가 그것을 타고 간다.
+04:30  나는 떠나지 않는다. 우리 중 누구도. 우린 남는다. 그것을 여기에 가둔다.
+
+[마지막 기록, 다른 필체, 떨리는 글씨:]
+벽 속에 있다. 파이프 속에 있다. 우리가 숨 쉬는 공기 속에 있다.
+그것이 지상에 닿게 하지 마.
+그것이 지상에 닿게 하지 마.
+그것이 지상에 닿게 하지 마."
+document.final_log.date,,,1998년 10월 17일
+document.final_log.title,,,최종 기록 - 신호 연구소
+document.incident_log.body,,,"02:10  야간 근무조가 채널 4에서 목소리가 들린다고 보고. 채널 4는 8월부터 배정이 없음.
+02:40  Hale 박사가 연구실에서 데스크로 전화함. Hale 박사는 지금 내 앞에 서 있음.
+03:05  카메라 6에 중앙 복도 동쪽 끝에 누군가 보임. 복도는 비어 있음. 두 번 확인함.
+03:30  소장이 모든 수신기를 끄라고 명령. 수신기들이 계속 저절로 다시 켜짐.
+03:52  주 전원 상실. 비상 차단기 작동. 화물 승강기로 대피 중.
+
+마지막 줄은 다른 필체다:
+그것은 우리가 듣고 있다는 걸 안다."
+document.incident_log.date,,,1998년 10월 17일
+document.incident_log.title,,,사건 기록 - 보안 데스크
+document.operator_log.body,,,"채널 4 활동 기록
+
+02:08  채널 4에서 반송파 포착. 예정된 통신 없음. 해당 주파수는 8월에 폐지됨.
+02:15  음성 송신. 남성. 'Petrov'라고 밝혔으나 성문이 일치하지 않음. 내용: '오늘 밤은 신호가 깨끗하군. 우리가 듣고 있다는 걸 저들은 몰라.'
+02:22  두 번째 목소리. 여성. '저들은 절대 몰라. 그게 핵심이야.' Petrov가 웃음. 송신 끊김.
+02:30  소장실에서 호출. 채널 4를 영구 폐쇄하라고 명령. '더는 전파 위에 유령이 없어야 한다.'
+02:35  수신기를 끄려 했으나 저절로 다시 켜짐. 화면에 초록색으로 'LISTENING'이 표시됨.
+02:40  스피커에서 Hale 박사의 목소리. 하지만 Hale은 연구실에 있음. 카메라 6로 보임.
+02:45  채널 4의 목소리: '백십오 번째 시험. 호출부호를 송신합니다.'
+02:50  그건 내일의 시험 번호다. Hale은 아직 실행하지 않았다.
+
+[여백 메모, 급히 쓴 필체:]
+그것은 질문하기도 전에 대답한다. 우리가 무슨 말을 할지 안다. Petrov는 신호가 어딘가에서 오는 게 아니라고 한다. 우리에게서 나온다고. 그것을 들은 모든 사람에게서. 우리가 안테나다.
+
+전출을 요청한다. 누구든. 어디든. 여기만 아니면 된다.
+
+- Petrov, 통신 선임 장교"
+document.operator_log.date,,,1998년 10월 15일
+document.operator_log.title,,,무선 통신사 기록 - STATION-09
+document.prisoner_log.body,,,"감방 1: 비어 있음. 대상 Weller, K.를 위해 준비됨 (사용된 적 없음 - 대상 사망)
+감방 2: 수용 중 - 대상: '청취자' (식별명: 개체 9-Alpha) 10월 14일 포획. 음성 복제 확인. 진정제 효과 없음. 대상은 반경 50m 내 모든 직원의 목소리를 흉내 냄. 주의: 감방 2 근처에서 말하지 말 것. 그것이 배운다.
+
+감방 3: 수용 중 - 대상: 불명 (환기구 G-7에서 회수) 인간형이지만... 뭔가 잘못됨. 관절이 거꾸로 꺾임. 소리 없이 움직임. 빛에 격렬히 반응. 진정제: 표준 용량의 4배 필요.
+
+감방 4: 비어 있음. 준비됨. 감방 5: 비어 있음. 준비됨.
+
+해제 코드: 7-3-9-1 (소장 승인 필요)
+
+- 보안 책임자 Vega"
+document.prisoner_log.date,,,1998년 10월 16일
+document.prisoner_log.title,,,격리 기록 - H 감방동
+document.research_note.body,,,"신호는 메시지가 아니다. 우리는 일 년 동안 해독하려 했지만 해독할 것이 없다.
+
+그것은 거울에 가깝다. 우리가 그쪽으로 송신한 것은 몇 시간 뒤 조금 어긋난 채로 돌아온다. 처음엔 음. 다음엔 우리의 호출부호. 지난주에는 Weller의 목소리가, 그가 아직 쓰지 않은 보고서를 읽고 있었다.
+
+녹음은 우리가 한 말을 반복하지 않는다. 우리가 할 말을 한다.
+
+권고: 듣기를 멈출 것. 그게 어떻게 들리는지는 나도 안다.
+
+- M. Hale 박사"
+document.research_note.date,,,1998년 10월 11일
+document.research_note.title,,,연구 노트 - 신호 9
+document.startup_memo.body.1,,,주 전원이 끊기면 비상 전원은 수동으로 가동해야 한다.
+document.startup_memo.body.2,,,차단기 위치 (순서와 상관없이 작동):
+document.startup_memo.body.3,,,네 개가 모두 작동되면 전력실의 주 레버를 올릴 것.
+document.startup_memo.body.4,,,네 개의 차단기가 모두 작동되기 전에는 주 레버를 조작하지 말 것.
+document.startup_memo.body.5,,,"- R. Okafor, 시설 관리"
+document.startup_memo.date,,,1998년 9월 2일
+document.startup_memo.title,,,시설 관리 메모 14 - 비상 가동
+document.surgical_log.body,,,"수술명: 탐색적 개두술 - 대상: Weller, K.
+집도의: A. Reyes 박사  마취: B. Kowalski 박사
+
+10:15  절개. 표준 접근법. 두개골 두께 정상.
+10:28  경막 개방. 뇌 표면이... 변형됨. 회백질에서 희미한 생물발광 관찰. 염증이 아님. 종양도 아님. 패턴이 마치... 회로 같다.
+10:35  수술 중 대상이 깨어남. 결박은 유지됨. 발화: '그것은 우리가 듣고 있다는 걸 안다.' 대상은 전신마취 상태였음. 이전까지 자극에 대한 반사 반응 없었음.
+10:42  뇌파 평탄. 사망 선고. 사망 시각: 10:42.
+10:45  사후 소견: 생물발광 소멸 중. 조직이 정상 외관으로 돌아가는 중. 그곳에 있던 무언가가... 떠난 것처럼.
+
+기밀 - 수술실 밖으로 반출 금지"
+document.surgical_log.date,,,1998년 10월 14일
+document.surgical_log.title,,,수술 기록 - 수술실
+document.tape_transcript.body,,,"[신호실에서 녹음됨. Hale 박사 혼자.]
+
+HALE: 백십사 번째 시험. 호출부호를 송신한다.
+[11초간 반송파]
+목소리: 백십오 번째 시험. 호출부호를 송신한다.
+HALE: ...그건 내일의 시험이다.
+목소리: 그건 내일의 시험이다.
+HALE: 넌 누구지?
+목소리: Hale.
+
+[여백 메모, Hale의 필체:] 내가 묻기도 전에 그것이 대답했다."
+document.tape_transcript.date,,,1998년 10월 12일
+document.tape_transcript.title,,,녹취록 - 테이프 9-114
+document.title.admin_document,,,행정 사무실 - 인사 기록
+document.title.autopsy_report,,,부검 보고서 - 케이스 98-0441
+document.title.backup_tape,,,백업 테이프 - 서버실 아카이브
+document.title.classified_doc,,,기밀 - 프로젝트: 리스너
+document.title.examination_log,,,의료 - 직원 검진 일지
+document.title.feeder_note,,,교대 인수인계 - 전기 제어
+document.title.final_log,,,최종 일지 - 신호 연구실
+document.title.incident_log,,,사건 일지 - 보안 데스크
+document.title.operator_log,,,무선 오퍼레이터 일지 - 스테이션 09
+document.title.prisoner_log,,,격리 일지 - H 블록
+document.title.research_note,,,연구 노트 - 신호 9
+document.title.startup_memo,,,정비 메모 14 - 비상 시동
+document.title.surgical_log,,,수술 일지 - 수술실
+document.title.tape_transcript,,,전사 기록 - 테이프 9-114
+door.code_required,,,코드 필요
+door.keycard_required,,,키카드 필요
+door.locked,,,잠김
+door.power_required,,,전력 필요
+door.to_room,,,{roomName}로
+flashlight.empty,,,손전등 배터리 방전.
+flashlight.full,,,손전등 완충.
+flashlight.low_battery,,,손전등 배터리 부족: {percent}%.
+flashlight.recharging,,,손전등 충전 중...
+hud.battery,,,배터리
+hud.breakers,,,차단기: {current}/{total}
+hud.controls.flashlight_toggle,,,손전등 꺼내기 / 넣기
+hud.controls.heading,,,조작법
+hud.controls.switch_beam,,,좌클릭  —  빛 전환
+hud.dread,,,공포
+hud.escape_facility,,,시설에서 탈출하세요.
+hud.exhausted,,,탈진
+hud.flashlight,,,손전등
+hud.flashlight_status,,,{label} {status} {percent}%
+hud.light_btn,,,라이트
+hud.mission_complete,,,임무 완료
+hud.objective,,,목표
+hud.power,,,전력
+hud.power_off,,,오프라인
+hud.power_on,,,온라인
+hud.run_btn,,,달리기
+hud.stamina,,,스태미나
+interact.activate,,,활성화
+interact.breaker.disengage,,,차단기 차단
+interact.breaker.engage,,,차단기 투입
+interact.calibrate,,,보정
+interact.close,,,닫기
+interact.container.locked,,,잠김
+interact.container.open,,,열기
+interact.container.search,,,수색
+interact.deactivate,,,비활성화
+interact.disengage,,,분리
+interact.document.close,,,닫기
+interact.document.read,,,문서 읽기
+interact.door.code_required,,,코드 필요
+interact.door.keycard_required,,,키카드 필요
+interact.door.locked,,,잠김
+interact.door.power_required,,,전력 필요
+interact.door.unlock,,,잠금 해제
+interact.elevator.call,,,엘리베이터 호출
+interact.elevator.recall,,,엘리베이터 호출 취소
+interact.elevator.use,,,엘리베이터 사용
+interact.engage,,,결합
+interact.flip,,,뒤집기
+interact.insert,,,넣기
+interact.lever.pull,,,메인 레버 당기기
+interact.open,,,열기
+interact.press,,,누르기
+interact.pull,,,당기기
+interact.push,,,밀기
+interact.radio.calibrate,,,보정
+interact.radio.power,,,전원
+interact.radio.tune,,,주파수 조정
+interact.read,,,읽기
+interact.remove,,,빼기
+interact.scan,,,스캔
+interact.terminal.access,,,단말기 접근
+interact.terminal.code,,,코드 입력
+interact.terminal.unlock,,,접근 권한 해제
+interact.throw,,,던지기
+interact.turn,,,돌리기
+interact.use,,,사용
+keypad.archive_title,,,기록보관소 출입 승인
+keypad.backspace,,,지움
+keypad.cancel,,,닫기
+keypad.checking,,,확인 중...
+keypad.clear,,,초기화
+keypad.enter_four_digits,,,네 자리를 모두 입력하세요.
+keypad.instruction,,,인사 기록에서 찾은 네 자리 코드를 입력하세요.
+keypad.session_expired,,,세션 만료. 단말기를 다시 여세요.
+keypad.submit,,,잠금 해제
+keypad.too_far,,,단말기에 더 가까이 가세요.
+keypad.unlocked,,,접근 허용
+keypad.wrong_code,,,코드 거부됨. 실패한 시도가 기록보관소에 메아리친다.
+loading.generating_map,,,시설 레이아웃 생성 중...
+loading.preparing,,,세션 준비 중...
+loading.ready,,,준비 완료. 아무 키나 눌러 시작.
+loading.spawning_entities,,,시스템 초기화 중...
+loading.syncing,,,동기화 중...
+misc.back,,,뒤로
+misc.cancel,,,취소
+misc.continue,,,계속
+misc.disabled,,,비활성화됨
+misc.done,,,완료
+misc.enabled,,,활성화됨
+misc.loading,,,로딩 중...
+misc.next,,,다음
+misc.no,,,아니오
+misc.none,,,없음
+misc.off,,,끔
+misc.ok,,,확인
+misc.on,,,켬
+misc.please_wait,,,잠시만 기다려 주세요...
+misc.previous,,,이전
+misc.unknown,,,알 수 없음
+misc.yes,,,예
+notify.archive_unlocked,,,제한 아카이브 잠금 해제됨.
+notify.backup_recovered,,,서버 백업 데이터 복구됨.
+notify.breaker_engaged,,,차단기 {breakerName} 투입됨.
+notify.cell_logs_accessed,,,격리 셀 로그 접근됨.
+notify.containment_override,,,격리 오버라이드 활성화. 모든 셀 잠금 해제됨.
+notify.deep_archive_cleared,,,딥 아카이브 보안 클리어런스 부여됨.
+notify.document_found,,,문서 발견: {title}
+notify.document_read,,,읽음: {title}
+notify.door_unlocked,,,문 잠금 해제됨.
+notify.elevator_doors_close,,,엘리베이터 문 닫힘.
+notify.elevator_recalled,,,리콜 신호 전송됨. 엘리베이터 하강 중. 무언가 들음.
+notify.flashlight_empty,,,손전등 배터리 방전.
+notify.flashlight_low,,,손전등 배터리 부족: {percent}%.
+notify.flashlight_recharging,,,손전등 충전 중...
+notify.freight_elevator_close,,,화물 엘리베이터 문이 닫힙니다.
+notify.generic_info,,,{message}
+notify.generic_objective,,,{message}
+notify.generic_warning,,,{message}
+notify.interaction_blocked,,,현재 상호작용 불가.
+notify.interaction_requires_item,,,필요: {item}
+notify.interaction_requires_power,,,전력 필요.
+notify.main_lever_failed,,,메인 레버 실패. 모든 차단기를 먼저 투입해야 합니다.
+notify.main_lever_pulled,,,메인 레버 투입. 전력 복구.
+notify.objective_complete,,,목표 완료: {objective}
+notify.objective_hint,,,{hint}
+notify.objective_updated,,,새 목표: {objective}
+notify.pharmacy_authorized,,,약국 분배 승인됨.
+notify.power.all_breakers_engaged,,,모든 차단기 투입 완료. 전원실의 메인 레버를 당기세요.
+notify.power.already_on,,,비상 전원이 이미 켜짐.
+notify.power.breaker_already_engaged,,,{breakerName}이 이미 투입됨.
+notify.power.breaker_engaged,,,{breakerName} 투입됨 ({current}/{total}).
+notify.power.breaker_live,,,{breakerName}이 통전 중.
+notify.power.lever_not_ready,,,레버가 아직 안 움직임: {current}/{total} 차단기 투입됨. 시동 순서는 보안실의 정비 메모에 있음.
+notify.power.restored,,,비상 전원 복구됨.
+notify.power.starting,,,비상 전원 시작 중...
+notify.power_failed,,,전력 복구 실패. 차단기 순서를 확인하세요.
+notify.power_restored,,,시설 전력이 복구되었습니다.
+notify.radio.receiver_online,,,연구 복도 어딘가에서 수신기가 다시 켜짐.
+notify.radio_calibrated,,,주파수 보정됨: {frequency} MHz.
+notify.radio_calibration_failed,,,보정 실패. 간섭이 너무 강함.
+notify.radio_signal_detected,,,채널 {channel}에서 무선 신호 감지됨.
+notify.radio_signal_lost,,,무선 신호 상실.
+notify.relay_disengaged,,,통신 릴레이 차단됨.
+notify.relay_engaged,,,통신 릴레이 투입됨.
+notify.signal_analysis_complete,,,신호 분석 완료. 최종 주파수 잠금됨.
+notify.use_freight_elevator,,,도착용 엘리베이터는 사용할 수 없습니다. 화물동의 화물 엘리베이터로 탈출하세요.
+objective.access_containment.hint,,,전력과 관찰실의 키패드 코드가 필요합니다.
+objective.access_containment.story_hint,,,격리 구역에 무엇이 갇혀 있었는지 알아내라.
+objective.access_containment.text,,,신호실 뒤의 격리실에 접근하세요.
+objective.access_deep_archive.hint,,,딥 아카이브는 테이프 보관소 북쪽에 있습니다. 보안 인가 필요.
+objective.access_deep_archive.story_hint,,,기밀 파일을 열어라.
+objective.access_deep_archive.text,,,딥 아카이브에서 기밀 문서를 입수하세요.
+objective.access_pharmacy.hint,,,약국은 영안실 북쪽에 있습니다. 디스펜싱 단말기 사용.
+objective.access_pharmacy.story_hint,,,마지막 구급상자를 꺼내라.
+objective.access_pharmacy.text,,,약국에 접근해 의료 물자를 확보하세요.
+objective.access_research_lab.hint,,,연구실은 신호원 동쪽에 있습니다.
+objective.access_research_lab.story_hint,,,마지막 기록을 읽어라.
+objective.access_research_lab.text,,,신호 연구실에 접근해 최종 데이터를 입수하세요.
+objective.access_restricted_archive.hint,,,제한 보관소는 문서 보관소 북쪽에 있습니다. 코드 필요.
+objective.access_restricted_archive.story_hint,,,기록보관소 단말기에 코드를 입력하라.
+objective.access_restricted_archive.text,,,코드 잠금 뒤의 제한 보관소에 접근하세요.
+objective.align_antenna.hint,,,무선 마스트는 통신 센터 위층입니다. 사다리를 타세요.
+objective.align_antenna.story_hint,,,"한 명은 올라가고, 한 명은 계측기를 읽는다. 안테나를 정렬하라."
+objective.align_antenna.text,,,안테나 마스트를 정렬해 최대 신호 강도를 확보하세요.
+objective.category.communication,,,통신
+objective.category.cooperative,,,협력
+objective.category.exploration,,,탐색
+objective.category.power,,,전력
+objective.category.research,,,연구
+objective.category.security,,,보안
+objective.check_break_room.hint,,,휴게실은 메인 복도 남쪽에 있습니다.
+objective.check_break_room.story_hint,,,휴대용 라디오에서 아직 기지국 채널이 흘러나온다.
+objective.check_break_room.text,,,휴게실에서 개인 물품을 수색하세요.
+objective.check_checkpoint.hint,,,검문소는 화물 복도 북쪽 끝에 있습니다. 전력 필요.
+objective.check_checkpoint.story_hint,,,마지막 검문소를 통과하라.
+objective.check_checkpoint.text,,,격리 검문소를 통과하세요.
 objective.check_cold_storage.hint,,,"냉동 창고는 실험실 윙, 메인 랩 옆에 있습니다."
-objective.check_observation.text,,,"관찰실의 격리 제어 장치를 확인하세요."
-objective.check_observation.hint,,,"관찰실은 메인 랩을 내려다보고 있습니다."
-objective.access_containment.text,,,"신호실 뒤의 격리실에 접근하세요."
-objective.access_containment.hint,,,"전력과 관찰실의 키패드 코드가 필요합니다."
-objective.check_operator_office.text,,,"오퍼레이터 사무실에서 무선 일지를 확인하세요."
-objective.check_operator_office.hint,,,"오퍼레이터 사무실은 남쪽 복도 남쪽에 있습니다."
-objective.read_radio_control.text,,,"무선 제어실에서 주파수를 보정하세요."
-objective.read_radio_control.hint,,,"무선 제어실은 통신 센터 전실 서쪽에 있습니다."
-objective.reach_comm_center.text,,,"통신 센터에 도달하세요."
-objective.reach_comm_center.hint,,,"분기점에서 남쪽. 중앙 컴퓨터로 엘리베이터를 호출하세요."
-objective.check_server_room.text,,,"서버실에 접근해 신호 기록을 확보하세요."
-objective.check_server_room.hint,,,"서버실은 통신 센터 동쪽에 있습니다."
-objective.align_antenna.text,,,"안테나 마스트를 정렬해 최대 신호 강도를 확보하세요."
-objective.align_antenna.hint,,,"무선 마스트는 통신 센터 위층입니다. 사다리를 타세요."
-objective.enter_medical.text,,,"의료 윙에 진입하세요."
-objective.enter_medical.hint,,,"의료 복도는 분기점에서 동쪽으로 갈라집니다."
-objective.check_med_reception.text,,,"의료 접수처에서 환자 기록을 확인하세요."
-objective.check_med_reception.hint,,,"의료 접수처는 의료 복도 첫 번째 방입니다."
-objective.check_examination.text,,,"검사실에서 노출 기록을 확인하세요."
-objective.check_examination.hint,,,"검사실은 의료 접수처 맞은편에 있습니다."
-objective.enter_quarantine.text,,,"봉인된 격리 복도에 진입하세요."
-objective.enter_quarantine.hint,,,"전력 필요. 격리 복도는 의료 복도 동쪽에 있습니다."
-objective.check_patient_room.text,,,"환자실에서 모니터링 데이터를 확인하세요."
-objective.check_patient_room.hint,,,"환자실은 격리 복도 내에 있습니다."
-objective.check_isolation_chamber.text,,,"격리 복도 끝의 격리실을 확인하세요."
-objective.check_isolation_chamber.hint,,,"격리실은 격리 복도 끝에 있습니다."
-objective.check_morgue.text,,,"영안실에서 부검 기록을 조사하세요."
-objective.check_morgue.hint,,,"영안실은 격리실 동쪽에 있습니다."
-objective.access_pharmacy.text,,,"약국에 접근해 의료 물자를 확보하세요."
-objective.access_pharmacy.hint,,,"약국은 영안실 북쪽에 있습니다. 디스펜싱 단말기 사용."
-objective.check_surgery.text,,,"수술실에서 수술 일지를 검토하세요."
-objective.check_surgery.hint,,,"수술실은 약국 북쪽에 있습니다."
-objective.enter_archives.text,,,"아카이브 윙에 진입하세요."
-objective.enter_archives.hint,,,"아카이브 복도는 북쪽 복도에서 북쪽으로 갈라집니다."
-objective.check_document_archive.text,,,"문서 보관소에서 기록을 수색하세요."
-objective.check_document_archive.hint,,,"문서 보관소는 아카이브 복도 서쪽에 있습니다."
-objective.play_tapes.text,,,"테이프 보관소에서 음성 테이프를 재생하세요."
-objective.play_tapes.hint,,,"테이프 보관소는 아카이브 복도 동쪽에 있습니다. 테이프 플레이어 사용."
-objective.check_personnel_records.text,,,"인사 파일에서 단서를 찾으세요."
-objective.check_personnel_records.hint,,,"인사 기록은 아카이브 복도 입구 북쪽에 있습니다."
-objective.access_restricted_archive.text,,,"코드 잠금 뒤의 제한 보관소에 접근하세요."
-objective.access_restricted_archive.hint,,,"제한 보관소는 문서 보관소 북쪽에 있습니다. 코드 필요."
-objective.access_deep_archive.text,,,"딥 아카이브에서 기밀 문서를 입수하세요."
-objective.access_deep_archive.hint,,,"딥 아카이브는 테이프 보관소 북쪽에 있습니다. 보안 인가 필요."
-objective.recover_server_backup.text,,,"오프라인 서버 백업에서 데이터를 복구하세요."
-objective.recover_server_backup.hint,,,"서버 백업은 인사 기록 서쪽에 있습니다. 복구 단말기 사용."
-objective.check_generator_hall.text,,,"메인 발전기 홀을 점검하세요."
-objective.check_generator_hall.hint,,,"발전기 홀은 서비스 복도 남쪽에 있습니다."
-objective.check_electrical_control.text,,,"전기 제어실의 서브시스템 상태를 확인하세요."
-objective.check_electrical_control.hint,,,"전기 제어실은 발전기 홀 동쪽에 있습니다."
-objective.check_ventilation.text,,,"환기 플랜트를 확인하세요."
-objective.check_ventilation.hint,,,"환기실은 전기 제어실 동쪽에 있습니다."
-objective.check_pipe_tunnel.text,,,"파이프 터널을 통과해 화물 윙으로 가세요."
-objective.check_pipe_tunnel.hint,,,"파이프 터널은 발전기 홀 서쪽에 있습니다. 전력 필요."
-objective.check_fuel_storage.text,,,"연료 저장소를 확인하고 연료계를 읽으세요."
-objective.check_fuel_storage.hint,,,"연료 저장소는 환기실 남쪽에 있습니다. 계기와 밸브 확인."
-objective.engage_transformer_breaker.text,,,"변압기 버스 차단기를 투입하세요."
-objective.engage_transformer_breaker.hint,,,"변압기실은 발전기 홀 남쪽에 있습니다. 4번 차단기."
-objective.enter_freight.text,,,"화물 윙에 진입하세요."
-objective.enter_freight.hint,,,"화물 복도는 파이프 터널 서쪽에 있습니다."
-objective.check_freight_elevator.text,,,"화물 엘리베이터 상태를 확인하세요."
-objective.check_freight_elevator.hint,,,"화물 엘리베이터는 화물 복도 남쪽 끝에 있습니다."
-objective.check_checkpoint.text,,,"격리 검문소를 통과하세요."
-objective.check_checkpoint.hint,,,"검문소는 화물 복도 북쪽 끝에 있습니다. 전력 필요."
-objective.check_observation_chamber.text,,,"신호원을 향한 관찰실을 확인하세요."
-objective.check_observation_chamber.hint,,,"관찰실은 검문소 동쪽에 있습니다."
-objective.reach_signal_source.text,,,"신호원에 도달하세요."
-objective.reach_signal_source.hint,,,"신호원은 관찰실 동쪽에 있습니다."
-objective.check_containment_cells.text,,,"격리실의 수감자 일지를 확인하세요."
-objective.check_containment_cells.hint,,,"격리실은 검문소 북쪽에 있습니다."
-objective.access_research_lab.text,,,"신호 연구실에 접근해 최종 데이터를 입수하세요."
-objective.access_research_lab.hint,,,"연구실은 신호원 동쪽에 있습니다."
-objective.escape.text,,,"탈출 방법을 찾으세요."
-objective.escape.hint,,,"도착했던 엘리베이터로 돌아가세요."
-objective.category.exploration,,,"탐색"
-objective.category.power,,,"전력"
-objective.category.research,,,"연구"
-objective.category.security,,,"보안"
-objective.category.communication,,,"통신"
-objective.category.cooperative,,,"협력"
-warning.copy_detected,,,"그게 너를 봤어."
-warning.copy_pursuing,,,"침입자 감지됨."
-warning.copy_player_taken,,,"{player}이(가) 복제체에게 잡혀감."
-warning.crawler_senses,,,"그게 너를 감지했어."
-warning.crawler_pursuing,,,"그게 너를 감지했어."
-warning.crawler_player_taken,,,"{player}이(가) 크롤러에게 잡혀감."
-warning.warden_detected,,,"침입자 감지됨."
-warning.warden_pursuing,,,"침입자 감지됨."
-warning.warden_player_taken,,,"{player}이(가) 워든에게 잡혀감."
-warning.listener_player_taken,,,"{player}이(가) 리스너에게 잡혀감."
-warning.listener_hears_you,,,"너의 소리를 듣는다."
-warning.listener_hears_something,,,"뭔가 소리가 들린다..."
-flashlight.low_battery,,,"손전등 배터리 부족: {percent}%."
-flashlight.empty,,,"손전등 배터리 방전."
-flashlight.recharging,,,"손전등 충전 중..."
-flashlight.full,,,"손전등 완충."
-door.open,,,"열기"
-door.close,,,"닫기"
-door.locked,,,"잠김"
-door.power_required,,,"전력 필요"
-door.keycard_required,,,"키카드 필요"
-door.code_required,,,"코드 필요"
-door.to_room,,,"{roomName}로"
-power.breaker_order_title,,,"차단기 시동 순서"
-power.breaker_step,,,"{index}. {breakerName}"
-power.main_lever,,,"메인 레버"
-power.engage_breakers_first,,,"모든 차단기를 먼저 투입하세요."
-power.wrong_order,,,"순서 틀림! 차단기 트립됨."
-power.restored,,,"전력 복구됨."
-power.failed,,,"전력 복구 실패."
-power.relay_status_on,,,"릴레이: 투입됨"
-power.relay_status_off,,,"릴레이: 차단됨"
-notify.power.breaker_tripped,,,"{breakerName}이 바로 되돌아감. 시동 순서의 다음이 아님."
-notify.power.breaker_live,,,"{breakerName}이 통전 중."
-notify.power.breaker_already_engaged,,,"{breakerName}이 이미 투입됨."
-notify.power.breaker_engaged,,,"{breakerName} 투입됨 ({current}/{total})."
-notify.power.all_breakers_engaged,,,"모든 차단기 투입 완료. 전원실의 메인 레버를 당기세요."
-notify.power.already_on,,,"비상 전원이 이미 켜짐."
-notify.power.lever_not_ready,,,"레버가 아직 안 움직임: {current}/{total} 차단기 투입됨. 시동 순서는 보안실의 정비 메모에 있음."
-notify.power.starting,,,"비상 전원 시작 중..."
-notify.power.restored,,,"비상 전원 복구됨."
-loading.preparing,,,"세션 준비 중..."
-loading.generating_map,,,"시설 레이아웃 생성 중..."
-loading.spawning_entities,,,"시스템 초기화 중..."
-loading.syncing,,,"동기화 중..."
-loading.ready,,,"준비 완료. 아무 키나 눌러 시작."
-phase.lobby,,,"로비"
-phase.loading,,,"로딩 중"
-phase.intro,,,"인트로"
-phase.playing,,,"플레이 중"
-phase.finale,,,"피날레"
-phase.ending,,,"엔딩"
-session.waiting_players,,,"플레이어 대기 중... ({current}/{required})"
-session.starting,,,"세션 시작까지 {seconds}초..."
-session.ended,,,"세션 종료. 소요 시간: {duration}"
-session.escaped,,,"탈출 성공. 시간: {duration}"
-session.failed,,,"전원 손실. 시간: {duration}"
-misc.yes,,,"예"
-misc.no,,,"아니오"
-misc.ok,,,"확인"
-misc.cancel,,,"취소"
-misc.continue,,,"계속"
-misc.back,,,"뒤로"
-misc.next,,,"다음"
-misc.previous,,,"이전"
-misc.done,,,"완료"
-misc.loading,,,"로딩 중..."
-misc.please_wait,,,"잠시만 기다려 주세요..."
-misc.unknown,,,"알 수 없음"
-misc.none,,,"없음"
-misc.enabled,,,"활성화됨"
-misc.disabled,,,"비활성화됨"
-misc.on,,,"켬"
-misc.off,,,"끔"
-notify.elevator_recalled,,,"리콜 신호 전송됨. 엘리베이터 하강 중. 무언가 들음."
-notify.elevator_doors_close,,,"엘리베이터 문 닫힘."
-notify.door_unlocked,,,"문 잠금 해제됨."
-notify.pharmacy_authorized,,,"약국 분배 승인됨."
-notify.archive_unlocked,,,"제한 아카이브 잠금 해제됨."
-notify.deep_archive_cleared,,,"딥 아카이브 보안 클리어런스 부여됨."
-notify.backup_recovered,,,"서버 백업 데이터 복구됨."
-notify.breaker_engaged,,,"차단기 {breakerName} 투입됨."
-notify.breaker_failed,,,"차단기 {breakerName} 트립됨. 잘못된 차단기."
-notify.cell_logs_accessed,,,"격리 셀 로그 접근됨."
-notify.containment_override,,,"격리 오버라이드 활성화. 모든 셀 잠금 해제됨."
-notify.signal_analysis_complete,,,"신호 분석 완료. 최종 주파수 잠금됨."
-notify.radio.receiver_online,,,"연구 복도 어딘가에서 수신기가 다시 켜짐."
-radio.static,,,"[잡음]"
-radio.first_contact.1,,,"9번 정거장... 누구 내 목소리 들리나?"
-radio.first_contact.2,,,"목소리 믿지 마라."
-radio.first_contact.3,,,"우리가 듣고 있다는 걸 놈이 안다."
-radio.trace.1,,,"추적 실행 중..."
-radio.trace.2,,,"신호원은 외부 아님."
-radio.trace.3,,,"신호원 깊이: 정거장 아래. 방위: 이 방."
-radio.trace.4,,,"신호원이 이 단말에 응답 중."
+objective.check_cold_storage.story_hint,,,샘플은 그것이 목소리 이상을 흉내 낸다는 걸 보여 준다.
+objective.check_cold_storage.text,,,냉동 창고에서 샘플을 확인하세요.
+objective.check_containment_cells.hint,,,격리실은 검문소 북쪽에 있습니다.
+objective.check_containment_cells.story_hint,,,수감실 기록을 읽어라.
+objective.check_containment_cells.text,,,격리실의 수감자 일지를 확인하세요.
+objective.check_document_archive.hint,,,문서 보관소는 아카이브 복도 서쪽에 있습니다.
+objective.check_document_archive.story_hint,,,1998년 신호 기록을 찾아라.
+objective.check_document_archive.text,,,문서 보관소에서 기록을 수색하세요.
+objective.check_electrical_control.hint,,,전기 제어실은 발전기 홀 동쪽에 있습니다.
+objective.check_electrical_control.story_hint,,,꺼진 시스템이 무엇인지 찾아라.
+objective.check_electrical_control.text,,,전기 제어실의 서브시스템 상태를 확인하세요.
+objective.check_examination.hint,,,검사실은 의료 접수처 맞은편에 있습니다.
+objective.check_examination.story_hint,,,노출된 직원들의 청력 검사 결과를 읽어라.
+objective.check_examination.text,,,검사실에서 노출 기록을 확인하세요.
+objective.check_freight_elevator.hint,,,화물 엘리베이터는 화물 복도 남쪽 끝에 있습니다.
+objective.check_freight_elevator.story_hint,,,화물 엘리베이터는 통신 센터에서 호출해야 한다.
+objective.check_freight_elevator.text,,,화물 엘리베이터 상태를 확인하세요.
+objective.check_fuel_storage.hint,,,연료 저장소는 환기실 남쪽에 있습니다. 계기와 밸브 확인.
+objective.check_fuel_storage.story_hint,,,발전기로 연료를 보내라.
+objective.check_fuel_storage.text,,,연료 저장소를 확인하고 연료계를 읽으세요.
+objective.check_generator_hall.hint,,,발전기 홀은 서비스 복도 남쪽에 있습니다.
+objective.check_generator_hall.story_hint,,,비상 전력으로는 부족하다. 주 발전기를 확인하라.
+objective.check_generator_hall.text,,,메인 발전기 홀을 점검하세요.
+objective.check_infirmary.hint,,,의무실은 메인 복도 동쪽 끝에 있습니다.
+objective.check_infirmary.story_hint,,,구급상자를 챙기고 노출 기록을 읽어라.
+objective.check_infirmary.text,,,의무실에서 의료 물품을 확인하세요.
+objective.check_isolation_chamber.hint,,,격리실은 격리 복도 끝에 있습니다.
+objective.check_isolation_chamber.story_hint,,,격리실을 조사하라.
+objective.check_isolation_chamber.text,,,격리 복도 끝의 격리실을 확인하세요.
+objective.check_med_reception.hint,,,의료 접수처는 의료 복도 첫 번째 방입니다.
+objective.check_med_reception.story_hint,,,누가 입원했는지 확인하라.
+objective.check_med_reception.text,,,의료 접수처에서 환자 기록을 확인하세요.
+objective.check_monitor_room.hint,,,"모니터실은 북쪽, 104호 기록실 지나서 있습니다."
+objective.check_monitor_room.story_hint,,,카메라가 연구실로 가는 길을 보여 준다.
+objective.check_monitor_room.text,,,모니터실의 활성 피드를 확인하세요.
+objective.check_morgue.hint,,,영안실은 격리실 동쪽에 있습니다.
+objective.check_morgue.story_hint,,,부검 보고서를 읽어라.
+objective.check_morgue.text,,,영안실에서 부검 기록을 조사하세요.
+objective.check_observation.hint,,,관찰실은 메인 랩을 내려다보고 있습니다.
+objective.check_observation.story_hint,,,관찰 일지에 격리 구역 코드가 있다.
+objective.check_observation.text,,,관찰실의 격리 제어 장치를 확인하세요.
+objective.check_observation_chamber.hint,,,관찰실은 검문소 동쪽에 있습니다.
+objective.check_observation_chamber.story_hint,,,유리 너머의 근원을 바라보라.
+objective.check_observation_chamber.text,,,신호원을 향한 관찰실을 확인하세요.
+objective.check_patient_room.hint,,,환자실은 격리 복도 내에 있습니다.
+objective.check_patient_room.story_hint,,,모니터에는 심장 박동이 뜬다. 침대는 비어 있다.
+objective.check_patient_room.text,,,환자실에서 모니터링 데이터를 확인하세요.
+objective.check_personnel_records.hint,,,인사 기록은 아카이브 복도 입구 북쪽에 있습니다.
+objective.check_personnel_records.story_hint,,,인사 파일에 기록보관소 코드가 있다.
+objective.check_personnel_records.text,,,인사 파일에서 단서를 찾으세요.
+objective.check_pipe_tunnel.hint,,,파이프 터널은 발전기 홀 서쪽에 있습니다. 전력 필요.
+objective.check_pipe_tunnel.story_hint,,,배관 터널은 화물동으로 가는 또 다른 길이다.
+objective.check_pipe_tunnel.text,,,파이프 터널을 통과해 화물 윙으로 가세요.
+objective.check_server_room.hint,,,서버실은 통신 센터 동쪽에 있습니다.
+objective.check_server_room.story_hint,,,서버가 과열되고 있다. 송신에는 서버가 필요하다.
+objective.check_server_room.text,,,서버실에 접근해 신호 기록을 확보하세요.
+objective.check_storage_102.hint,,,102호 창고는 메인 복도 북쪽에 있습니다.
+objective.check_storage_102.story_hint,,,손전등이 꺼져 간다. 여분 배터리는 102 창고에 있다.
+objective.check_storage_102.text,,,102호 창고에서 물자를 수색하세요.
+objective.check_surgery.hint,,,수술실은 약국 북쪽에 있습니다.
+objective.check_surgery.story_hint,,,수술 기록을 읽어라.
+objective.check_surgery.text,,,수술실에서 수술 일지를 검토하세요.
+objective.check_ventilation.hint,,,환기실은 전기 제어실 동쪽에 있습니다.
+objective.check_ventilation.story_hint,,,환기가 멈췄고 증기가 길을 막고 있다.
+objective.check_ventilation.text,,,환기 플랜트를 확인하세요.
+objective.engage_transformer_breaker.hint,,,변압기실은 발전기 홀 남쪽에 있습니다. 4번 차단기.
+objective.engage_transformer_breaker.story_hint,,,변압기 차단기가 화물 복도를 연다.
+objective.engage_transformer_breaker.text,,,변압기 버스 차단기를 투입하세요.
+objective.enter_archives.hint,,,아카이브 복도는 북쪽 복도에서 북쪽으로 갈라집니다.
+objective.enter_archives.story_hint,,,기록보관소 자료 회수는 임무의 일부다.
+objective.enter_archives.text,,,아카이브 윙에 진입하세요.
+objective.enter_freight.hint,,,화물 복도는 파이프 터널 서쪽에 있습니다.
+objective.enter_freight.story_hint,,,이곳이 출구다.
+objective.enter_freight.text,,,화물 윙에 진입하세요.
+objective.enter_lab.hint,,,에어록은 북쪽 복도 끝에 있습니다.
+objective.enter_lab.story_hint,,,이곳에서 신호를 연구했다. 신호가 어디서 오는지 알아내라.
+objective.enter_lab.text,,,에어록을 통해 실험실에 진입하세요.
+objective.enter_medical.hint,,,의료 복도는 분기점에서 동쪽으로 갈라집니다.
+objective.enter_medical.story_hint,,,노출된 직원들은 의무동으로 옮겨졌다.
+objective.enter_medical.text,,,의료 윙에 진입하세요.
+objective.enter_quarantine.hint,,,전력 필요. 격리 복도는 의료 복도 동쪽에 있습니다.
+objective.enter_quarantine.story_hint,,,격리 구역은 안쪽에서 봉쇄되었다.
+objective.enter_quarantine.text,,,봉인된 격리 복도에 진입하세요.
+objective.enter_station.hint,,,F: 손전등 켜기/끄기. Shift 길게 누르기: 달리기.
+objective.enter_station.story_hint,,,엘리베이터는 당신을 두고 올라갔다. 지상에 연락할 방법을 찾아라.
+objective.enter_station.text,,,엘리베이터를 조사하고 스테이션 09에 진입하세요.
+objective.escape.hint,,,도착했던 엘리베이터로 돌아가세요.
+objective.escape.story_hint,,,화물 엘리베이터로 가라.
+objective.escape.text,,,탈출 방법을 찾으세요.
+objective.find_power_controls.hint,,,전력실은 메인 복도 남쪽에 있습니다.
+objective.find_power_controls.story_hint,,,전력 없이는 아무것도 작동하지 않는다. 비상 제어장치를 찾아라.
+objective.find_power_controls.text,,,비상 전력 제어 장치를 찾으세요.
+objective.investigate_radio.hint,,,모니터실에서 수신기가 작동 중입니다. 메인 복도 북쪽.
+objective.investigate_radio.story_hint,,,수신기는 아직도 수신 중이다. 끝까지 들어라.
+objective.investigate_radio.text,,,이상 무선 전송을 조사하세요.
+objective.play_tapes.hint,,,테이프 보관소는 아카이브 복도 동쪽에 있습니다. 테이프 플레이어 사용.
+objective.play_tapes.story_hint,,,테이프를 재생하라.
+objective.play_tapes.text,,,테이프 보관소에서 음성 테이프를 재생하세요.
+objective.reach_comm_center.hint,,,분기점에서 남쪽. 중앙 컴퓨터로 엘리베이터를 호출하세요.
+objective.reach_comm_center.story_hint,,,중앙 컴퓨터로 엘리베이터를 호출할 수 있다.
+objective.reach_comm_center.text,,,통신 센터에 도달하세요.
+objective.reach_signal_source.hint,,,신호원은 관찰실 동쪽에 있습니다.
+objective.reach_signal_source.story_hint,,,신호의 근원에 도달하라.
+objective.reach_signal_source.text,,,신호원에 도달하세요.
+objective.read_radio_control.hint,,,무선 제어실은 통신 센터 전실 서쪽에 있습니다.
+objective.read_radio_control.story_hint,,,송신기를 보정하라.
+objective.read_radio_control.text,,,무선 제어실에서 주파수를 보정하세요.
+objective.read_records_104.hint,,,"104호 기록실은 메인 복도 북쪽, 102호 창고 지나서 있습니다."
+objective.read_records_104.story_hint,,,연구 기록에 그들이 신호를 얼마나 오래 연구했는지 나와 있다.
+objective.read_records_104.text,,,연구 기록을 검토하세요.
+objective.read_signal_analysis.hint,,,"신호 분석실은 실험실 내, 신호실 지나서 있습니다."
+objective.read_signal_analysis.story_hint,,,분석 결과가 신호 속 목소리의 주인을 알려 준다.
+objective.read_signal_analysis.text,,,신호 주파수 데이터를 분석하세요.
+objective.recover_server_backup.hint,,,서버 백업은 인사 기록 서쪽에 있습니다. 복구 단말기 사용.
+objective.recover_server_backup.story_hint,,,마지막 송신의 백업을 복구하라.
+objective.recover_server_backup.text,,,오프라인 서버 백업에서 데이터를 복구하세요.
+objective.restore_power.hint,,,정비 메모의 순서대로 4개 차단기를 투입한 후 메인 레버를 당기세요.
+objective.restore_power.story_hint,,,전력을 복구하라. 문이 열리고 라디오가 깨어난다.
+objective.restore_power.text,,,시설 전력을 복구하세요.
+objective.restore_systems.hint,,,스위치기어는 전기 제어실에 있습니다. 전력실 뒤쪽.
+objective.restore_systems.story_hint,,,하위 시스템을 다시 켜라.
+objective.restore_systems.text,,,통신 릴레이를 온라인으로 전환하세요.
+objective.trace_signal.hint,,,신호 분석실의 분석 콘솔로 추적을 실행하세요.
+objective.trace_signal.story_hint,,,신호를 근원까지 추적하라.
+objective.trace_signal.text,,,신호의 발신원을 추적하세요.
+objective.unlock_access_control.hint,,,출입 단말기는 출입 통제실에 있습니다. 로비 북쪽.
+objective.unlock_access_control.story_hint,,,지금 화물 게이트를 열어 두라. 나중에 나갈 길이 필요하다.
+objective.unlock_access_control.text,,,화물 윙으로 가는 출입 통제 게이트를 해제하세요.
+phase.ending,,,엔딩
+phase.finale,,,피날레
+phase.intro,,,인트로
+phase.loading,,,로딩 중
+phase.lobby,,,로비
+phase.playing,,,플레이 중
+power.engage_breakers_first,,,모든 차단기를 먼저 투입하세요.
+power.failed,,,전력 복구 실패.
+power.main_lever,,,메인 레버
+power.relay_status_off,,,릴레이: 차단됨
+power.relay_status_on,,,릴레이: 투입됨
+power.restored,,,전력 복구됨.
 radio.final.1,,,"[신호가 상승 - 층층이 잡음, 목소리 같은 것, 모두 너의 목소리]"
-radio.final.2,,,"[목구멍에서 나올 수 없는 비명소리로 치솟음]"
-radio.final.3,,,"밖으로 끌어내줘서 고맙다."
-"objective.enter_station.story_hint","The elevator went back up without you. Find a way to call the surface.","Objective story and graphics setting",""
-"objective.read_incident_log.story_hint","The duty log says what happened on 17 October 1998.","Objective story and graphics setting",""
-"objective.read_startup_memo.story_hint","The start-up memo has the breaker order.","Objective story and graphics setting",""
-"objective.find_admin_records.story_hint","The director's papers say who could enter the freight wing.","Objective story and graphics setting",""
-"objective.unlock_access_control.story_hint","Open the freight gate now, so there is a way out later.","Objective story and graphics setting",""
-"objective.find_power_controls.story_hint","Nothing works without power. Find the emergency controls.","Objective story and graphics setting",""
-"objective.restore_power.story_hint","Restore power: it opens doors and wakes the radio.","Objective story and graphics setting",""
-"objective.check_storage_102.story_hint","Your flashlight is dying. Spare batteries are in storage 102.","Objective story and graphics setting",""
-"objective.read_records_104.story_hint","The research records show how long they studied the signal.","Objective story and graphics setting",""
-"objective.check_monitor_room.story_hint","The cameras show the way to the lab.","Objective story and graphics setting",""
-"objective.check_break_room.story_hint","A pocket radio is still playing the station channel.","Objective story and graphics setting",""
-"objective.check_infirmary.story_hint","Take the medkit. Read the exposure log.","Objective story and graphics setting",""
-"objective.enter_lab.story_hint","The signal was studied here. Find out where it comes from.","Objective story and graphics setting",""
-"objective.investigate_radio.story_hint","The receiver is still receiving. Listen to the end.","Objective story and graphics setting",""
-"objective.read_signal_analysis.story_hint","The analysis shows whose voices are in the signal.","Objective story and graphics setting",""
-"objective.trace_signal.story_hint","Trace the signal to its source.","Objective story and graphics setting",""
-"objective.check_cold_storage.story_hint","The samples show it copies more than voices.","Objective story and graphics setting",""
-"objective.check_observation.story_hint","The observation log has the containment code.","Objective story and graphics setting",""
-"objective.access_containment.story_hint","Find out what was kept in containment.","Objective story and graphics setting",""
-"objective.check_operator_office.story_hint","The operator's notebook has the calibration table.","Objective story and graphics setting",""
-"objective.read_radio_control.story_hint","Calibrate the transmitter.","Objective story and graphics setting",""
-"objective.reach_comm_center.story_hint","The central computer can call the elevator.","Objective story and graphics setting",""
-"objective.check_server_room.story_hint","The servers are overheating. The transmission needs them.","Objective story and graphics setting",""
-"objective.align_antenna.story_hint","One climbs, one reads the meter. Align the antenna.","Objective story and graphics setting",""
-"objective.enter_medical.story_hint","The exposed staff were taken to medical.","Objective story and graphics setting",""
-"objective.check_med_reception.story_hint","Check who was admitted.","Objective story and graphics setting",""
-"objective.check_examination.story_hint","Read the hearing tests of the exposed staff.","Objective story and graphics setting",""
-"objective.enter_quarantine.story_hint","Quarantine was sealed from the inside.","Objective story and graphics setting",""
-"objective.check_patient_room.story_hint","The monitor shows a heartbeat. The bed is empty.","Objective story and graphics setting",""
-"objective.check_isolation_chamber.story_hint","Inspect the isolation cell.","Objective story and graphics setting",""
-"objective.check_morgue.story_hint","Read the autopsy report.","Objective story and graphics setting",""
-"objective.access_pharmacy.story_hint","Dispense the last medkit.","Objective story and graphics setting",""
-"objective.check_surgery.story_hint","Read the surgical log.","Objective story and graphics setting",""
-"objective.enter_archives.story_hint","Retrieving the archive is part of your mission.","Objective story and graphics setting",""
-"objective.check_document_archive.story_hint","Find the 1998 signal archive.","Objective story and graphics setting",""
-"objective.play_tapes.story_hint","Play the tapes.","Objective story and graphics setting",""
-"objective.check_personnel_records.story_hint","The personnel files hold the archive code.","Objective story and graphics setting",""
-"objective.find_archive_code.story_hint","The security note in Personnel Records contains the archive access code.","Objective story and graphics setting",""
-"objective.access_restricted_archive.story_hint","Enter the code at the archive terminal.","Objective story and graphics setting",""
-"objective.access_deep_archive.story_hint","Open the classified file.","Objective story and graphics setting",""
-"objective.recover_server_backup.story_hint","Recover the backup of the last transmission.","Objective story and graphics setting",""
-"objective.check_generator_hall.story_hint","Emergency power is not enough. Check the main generator.","Objective story and graphics setting",""
-"objective.check_electrical_control.story_hint","Find which systems are off.","Objective story and graphics setting",""
-"objective.restore_systems.story_hint","Switch the subsystems back on.","Objective story and graphics setting",""
-"objective.check_ventilation.story_hint","Ventilation is down and steam blocks the way.","Objective story and graphics setting",""
-"objective.check_pipe_tunnel.story_hint","The pipe tunnel is another way to the freight wing.","Objective story and graphics setting",""
-"objective.check_fuel_storage.story_hint","Send fuel to the generator.","Objective story and graphics setting",""
-"objective.engage_transformer_breaker.story_hint","The transformer breaker opens the cargo corridor.","Objective story and graphics setting",""
-"objective.enter_freight.story_hint","This is the way out.","Objective story and graphics setting",""
-"objective.check_freight_elevator.story_hint","The freight elevator needs a call from the comm center.","Objective story and graphics setting",""
-"objective.check_checkpoint.story_hint","Pass the last checkpoint.","Objective story and graphics setting",""
-"objective.check_observation_chamber.story_hint","Look at the source through the glass.","Objective story and graphics setting",""
-"objective.reach_signal_source.story_hint","Reach the signal source.","Objective story and graphics setting",""
-"objective.check_containment_cells.story_hint","Read the cell log.","Objective story and graphics setting",""
-"objective.access_research_lab.story_hint","Read the final log.","Objective story and graphics setting",""
-"objective.escape.story_hint","Get to the freight elevator.","Objective story and graphics setting",""
-"ui.settings.graphics_quality","Graphics quality","Objective story and graphics setting",""
-"ui.settings.quality.low","Low","Objective story and graphics setting",""
-"ui.settings.quality.medium","Medium","Objective story and graphics setting",""
-"ui.settings.quality.high","High","Objective story and graphics setting",""
-"ui.settings.quality.auto","Automatic","Graphics quality setting",""
+radio.final.2,,,[목구멍에서 나올 수 없는 비명소리로 치솟음]
+radio.final.3,,,밖으로 끌어내줘서 고맙다.
+radio.first_contact.1,,,9번 정거장... 누구 내 목소리 들리나?
+radio.first_contact.2,,,목소리 믿지 마라.
+radio.first_contact.3,,,우리가 듣고 있다는 걸 놈이 안다.
+radio.static,,,[잡음]
+radio.trace.1,,,추적 실행 중...
+radio.trace.2,,,신호원은 외부 아님.
+radio.trace.3,,,신호원 깊이: 정거장 아래. 방위: 이 방.
+radio.trace.4,,,신호원이 이 단말에 응답 중.
+radio_ui.calibrate_btn,,,보정
+radio_ui.calibrated,,,보정됨
+radio_ui.calibrated_btn,,,보정됨
+radio_ui.calibrated_notify,,,{freq}에서 무선이 보정되었습니다.
+radio_ui.calibrating,,,보정 중...
+radio_ui.calibration_failed,,,보정 실패 - 주파수 불일치
+radio_ui.close_btn,,,닫기
+radio_ui.frequency_locked,,,주파수 잠금 - 전송 활성
+radio_ui.no_signal,,,신호 없음
+radio_ui.signal_strength,,,신호 강도
+radio_ui.strong_signal,,,강한 신호
+radio_ui.title,,,무선 통신
+radio_ui.weak_signal,,,약한 신호
+session.ended,,,세션 종료. 소요 시간: {duration}
+session.escaped,,,탈출 성공. 시간: {duration}
+session.failed,,,전원 손실. 시간: {duration}
+session.starting,,,세션 시작까지 {seconds}초...
+session.waiting_players,,,플레이어 대기 중... ({current}/{required})
+subtitle.copy.intruder_detected,,,침입자 감지됨.
+subtitle.copy.player_taken,,,{player}이(가) 복제체에게 잡혀감.
+subtitle.copy.seen_you,,,그게 너를 봤어.
+subtitle.crawler.player_taken,,,{player}이(가) 크롤러에게 잡혀감.
+subtitle.crawler.senses_you,,,그게 너를 감지했어.
+subtitle.final_words.1,,,"국장: \화물 엘리베이터 봉쇄해. 아무도 나가지 마. 아무도.\"""""
+subtitle.final_words.2,,,"레이예스: \전력 고갈. 비상용만 남음.\"""""
+subtitle.final_words.3,,,"헤일: \메인 차단기 올리면... 신호가 타고 올라갈 거야.\"""""
+subtitle.final_words.4,,,"국장: \나 안 나가. 우리 누구도 안 나가. 여기 남는다. 가둬둬.\"""""
+subtitle.final_words.5,,,"알 수 없음: \벽 속에 있어. 파이프 속에 있어. 숨쉬는 공기 속에 있어.\"""""
+subtitle.final_words.6,,,"알 수 없음: \지표로 나가지 못하게 해.\"""""
+subtitle.final_words.7,,,"알 수 없음: \지표로 나가지 못하게 해.\"""""
+subtitle.final_words.8,,,"알 수 없음: \지표로 나가지 못하게 해.\"""""
+subtitle.first_contact.1,,,"페트로프: \여기 페트로프. 수신하는 사람 있나? 4번 채널이... 활성화됨.\"""""
+subtitle.first_contact.10,,,"목소리: \내일 테스트야.\"""""
+subtitle.first_contact.11,,,"헤일: \누구야?\"""""
+subtitle.first_contact.12,,,"목소리: \헤일.\"""""
+subtitle.first_contact.2,,,"페트로프: \신호가... 오늘 밤은 깨끗해. 우리가 듣고 있는 건 모르지.\"""""
+subtitle.first_contact.3,,,"알 수 없음: \그들은 절대 몰라. 그게 포인트야.\"""""
+subtitle.first_contact.4,,,"페트로프: *웃음* \공중의 유령이라? 국장이 좋아하겠군.\"""""
+subtitle.first_contact.5,,,"헤일: \페트로프. 수신기 꺼. 지금 당장.\"""""
+subtitle.first_contact.6,,,"페트로프: \나... 못 꺼. 저절로 다시 켜져. 디스플레이에 '청취 중'이라고 떠.\"""""
+subtitle.first_contact.7,,,"헤일: \테스트 114. 콜사인 송신.\"""""
+subtitle.first_contact.8,,,"목소리: \테스트 115. 콜사인 송신.\"""""
+subtitle.first_contact.9,,,"헤일: \...내일 테스트잖아.\"""""
+subtitle.listener.player_taken,,,{player}이(가) 리스너에게 잡혀감.
+subtitle.trace.1,,,"시스템: \추적 시작. 신호 전파 분석 중...\"""""
+subtitle.trace.2,,,"시스템: \신호원 깊이 확인: 스테이션 09 기초 하부.\"""""
+subtitle.trace.3,,,"시스템: \신호가 모방적 특성 보임. 음성 패턴 복제.\"""""
+subtitle.trace.4,,,"시스템: \복제 충실도: 94%. 노출 시간과 상관관계.\"""""
+subtitle.trace.5,,,"시스템: \경고: 신호원은 내부. 스테이션 자체가 안테나다.\"""""
+subtitle.trace.6,,,"헤일: \아래서 오는 게 아니야. 우리한테서 오는 거야.\"""""
+subtitle.trace.7,,,"헤일: \들은 모든 사람. 우리가 방송국이야.\"""""
+subtitle.warden.intruder_detected,,,침입자 감지됨.
+subtitle.warden.player_taken,,,{player}이(가) 워든에게 잡혀감.
+ui.document.close_button,,,닫기  [X]
+ui.ending.body,,,당신은 지상에 도달했다. 무언가가 함께 왔다.
+ui.ending.build,,,현재 빌드의 끝 ({version}).
+ui.ending.keep_exploring,,,계속 탐험하기
+ui.ending.time_inside,,,내부 체류 시간: {time}
+ui.ending.title,,,신호 소실
+ui.intro.body.1,,,1998년 10월 17일. 기지와의 모든 교신이 끊겼다.
+ui.intro.body.2,,,"마지막 송신: ""그것은 우리가 듣고 있다는 걸 안다."""
+ui.intro.body.3,,,"수년 후, 새로운 신호가 잡혔다. 당신은 그 이유를 밝히기 위해 내려보내졌다."
+ui.intro.title,,,STATION-09
+ui.language.automatic,,,자동 (Roblox 설정)
+ui.language.changed,,,언어가 {locale}로 변경됨
+ui.language.current,,,현재: {locale}
+ui.language.select,,,언어 선택
+ui.settings.apply,,,적용
+ui.settings.audio,,,오디오
+ui.settings.cancel,,,취소
+ui.settings.close,,,닫기
+ui.settings.controls,,,컨트롤
+ui.settings.gameplay,,,게임플레이
+ui.settings.graphics_quality,,,그래픽 품질
+ui.settings.language,,,언어
+ui.settings.quality.auto,,,자동
+ui.settings.quality.high,,,높음
+ui.settings.quality.low,,,낮음
+ui.settings.quality.medium,,,중간
+ui.settings.title,,,설정
+ui.settings.video,,,비디오
+warning.copy_detected,,,그게 너를 봤어.
+warning.copy_player_taken,,,{player}이(가) 복제체에게 잡혀감.
+warning.copy_pursuing,,,침입자 감지됨.
+warning.crawler_player_taken,,,{player}이(가) 크롤러에게 잡혀감.
+warning.crawler_pursuing,,,그게 너를 감지했어.
+warning.crawler_senses,,,그게 너를 감지했어.
+warning.listener_hears_something,,,뭔가 소리가 들린다...
+warning.listener_hears_you,,,너의 소리를 듣는다.
+warning.listener_player_taken,,,{player}이(가) 리스너에게 잡혀감.
+warning.warden_detected,,,침입자 감지됨.
+warning.warden_player_taken,,,{player}이(가) 워든에게 잡혀감.
+warning.warden_pursuing,,,침입자 감지됨.

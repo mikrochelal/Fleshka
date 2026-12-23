@@ -63,7 +63,7 @@ local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local GameConfig = require(ReplicatedStorage.Config.GameConfig)
-local ObjectiveConfig = require(ReplicatedStorage.Config.ObjectiveConfig)
+local PlayerConfig = require(ReplicatedStorage.Config.PlayerConfig)
 local GameState = require(ReplicatedStorage.Shared.GameState)
 local Logger = require(ReplicatedStorage.Shared.Logger)
 local Transmissions = require(script.Parent.Parent.Data.Transmissions)
@@ -75,11 +75,12 @@ local ObjectiveService = require(script.Parent.Parent.Services.ObjectiveService)
 local PlayerService = require(script.Parent.Parent.Services.PlayerService)
 local SessionService = require(script.Parent.Parent.Services.SessionService)
 local WorldService = require(script.Parent.Parent.Services.WorldService)
+local SceneService = require(script.Parent.Parent.Services.SceneService)
+local Journal = require(script.Parent.Parent.Services.RunJournal)
 local CopyAI = require(script.Parent.CopyAI)
 local MonsterDirector = require(script.Parent.MonsterDirector)
 local HorrorDirector = require(script.Parent.HorrorDirector)
 local InteractionSystem = require(script.Parent.InteractionSystem)
-local DoorSystem = require(script.Parent.DoorSystem)
 local PowerSystem = require(script.Parent.PowerSystem)
 local RadioSystem = require(script.Parent.RadioSystem)
 local SecurityPuzzle = require(script.Parent.SecurityPuzzle)
@@ -97,6 +98,7 @@ local COLOR_ONLINE = Color3.fromRGB(70, 170, 120)
 -- Completing an objective raises THE COPY to this stage.
 local STAGE_AFTER: { [string]: string } = {
 	RestorePower = "Aware",
+	RestoreSystems = "Hunting",
 	InvestigateRadio = "Hunting",
 	TraceSignal = "Hostile",
 	ReachCommCenter = "FinalPursuit",
@@ -139,24 +141,13 @@ local function startRooms(): { [string]: boolean }
 	return rooms
 end
 
--- Checks the milestones that depend on where players are.
-local function evaluateZones()
-	if not SessionService.isPlaying() then
-		return
-	end
-	local start = startRooms()
-	for _, player in Players:GetPlayers() do
-		local room = WorldService.getPlayerZone(player)
-		if room == POWER_ROOM then
-			reach("FindPowerControls")
-		elseif room and not start[room] then
-			reach("EnterStation")
-		end
-	end
-end
-
 local function onObjectiveCompleted(id: string, nextId: string?)
 	log:info(`Objective state: {id} complete -> {nextId or "mission complete"}`)
+	if nextId == "Escape" then
+		ReplicatedStorage:SetAttribute(GameState.Station.Escape, true)
+		require(script.Parent.Parent.Services.SignalQueue).push("Escape", 3, nil)
+		SceneService.play("Breach", nil, nil)
+	end
 	if id == "RestoreSystems" then
 		RadioSystem.wake()
 	end
@@ -266,6 +257,10 @@ local function onConsole(player: Player, target: Instance, _id: string)
 end
 
 local function finish(origin: Vector3?)
+	if not Journal.arrived("H_FreightElevator") then
+		notifyAll("notify.use_freight_elevator", "info")
+		return
+	end
 	finishing = true
 	log:info("Freight elevator extraction begins")
 	reach("Escape")
@@ -283,9 +278,23 @@ local function finish(origin: Vector3?)
 		end
 	end
 	AudioService.onFinalSignal(finalPosition)
-	RadioSystem.play(Transmissions.FinalWords, finalPosition, nil)
-	SessionService.setPhase(GameState.Phase.Ending)
-	log:info("Mission complete")
+	task.spawn(RadioSystem.play, Transmissions.FinalWords, finalPosition, nil)
+	local function complete(id: string)
+		Journal.finish(id)
+		SessionService.setPhase(GameState.Phase.Ending)
+		log:info("Mission complete " .. id)
+	end
+	local function ending()
+		local id = Journal.ending()
+		if id == "Lost" or not SceneService.play(id, nil, function()
+			complete(id)
+		end) then
+			complete(id)
+		end
+	end
+	if not SceneService.play("Seal", nil, ending) then
+		ending()
+	end
 end
 
 local function onElevator(player: Player, _target: Instance, _id: string)
@@ -311,6 +320,43 @@ end
 
 -- Lobby -> Loading -> Intro -> Playing, once the map and a player are there.
 local function autoStart()
+	local scene = SessionService.getDescentState()
+	if scene then
+		-- The film owns its own ready handshake. Gameplay clients load after Playing.
+		-- Only a living character placed by the server can start the station.
+		while SessionService.getPhase() == GameState.Phase.Lobby do
+			local party = Players:GetPlayers()
+			local allArrived = #party > 0
+			for _, player in party do
+				local character = player.Character
+				local root = PlayerService.getAliveRoot(player)
+				if
+					not character
+					or not character:GetAttribute(GameState.ARRIVED_ATTRIBUTE)
+					or not root
+					or WorldService.zoneAt(root.Position) ~= PlayerConfig.SpawnRoom
+				then
+					allArrived = false
+					break
+				end
+			end
+			if
+				GameState.canStartAfterDescent(
+					scene:GetAttribute("State"),
+					scene:GetAttribute("Playable"),
+					allArrived
+				)
+			then
+				SessionService.setPhase(GameState.Phase.Loading)
+				SessionService.setPhase(GameState.Phase.Intro)
+				SessionService.setPhase(GameState.Phase.Playing)
+				log:info(`Station ready after descent. Objective: {ObjectiveService.currentId()}`)
+				return
+			end
+			task.wait(GameConfig.DescentPollSeconds)
+		end
+		return
+	end
 	while not anyPlayerReady() do
 		task.wait(0.5)
 	end
@@ -332,10 +378,10 @@ local function onAccessTerminal(player: Player, target: Instance, _id: string)
 	if not SessionService.isPlaying() then
 		return
 	end
-	if ObjectiveService.isCompleted("UnlockAccessControl") then
-		notify(player, "notify.interaction_blocked", "info")
-		return
-	elseif not ObjectiveService.isActive("UnlockAccessControl") then
+	if
+		ObjectiveService.isCompleted("UnlockAccessControl")
+		or not ObjectiveService.isActive("UnlockAccessControl")
+	then
 		notify(player, "notify.interaction_blocked", "info")
 		return
 	end
@@ -351,35 +397,35 @@ local function onAccessTerminal(player: Player, target: Instance, _id: string)
 end
 
 -- B. Corridors / Main Facility
-local function onHiddenCache(player: Player, _target: Instance, _id: string)
+local function onHiddenCache(_player: Player, _target: Instance, _id: string)
 	if not SessionService.isPlaying() then
 		return
 	end
 	reach("CheckStorage102")
 end
 
-local function onRecordsTerminal(player: Player, _target: Instance, _id: string)
+local function onRecordsTerminal(_player: Player, _target: Instance, _id: string)
 	if not SessionService.isPlaying() then
 		return
 	end
 	reach("ReadRecords104")
 end
 
-local function onMonitorWall(player: Player, _target: Instance, _id: string)
+local function onMonitorWall(_player: Player, _target: Instance, _id: string)
 	if not SessionService.isPlaying() then
 		return
 	end
 	reach("CheckMonitorRoom")
 end
 
-local function onPersonalRadio(player: Player, _target: Instance, _id: string)
+local function onPersonalRadio(_player: Player, _target: Instance, _id: string)
 	if not SessionService.isPlaying() then
 		return
 	end
 	reach("CheckBreakRoom")
 end
 
-local function onMedkit(player: Player, _target: Instance, _id: string)
+local function onMedkit(_player: Player, _target: Instance, _id: string)
 	if not SessionService.isPlaying() then
 		return
 	end
@@ -387,14 +433,14 @@ local function onMedkit(player: Player, _target: Instance, _id: string)
 end
 
 -- C. Laboratory
-local function onSignalAnalysis(player: Player, _target: Instance, _id: string)
+local function onSignalAnalysis(_player: Player, _target: Instance, _id: string)
 	if not SessionService.isPlaying() then
 		return
 	end
 	reach("ReadSignalAnalysis")
 end
 
-local function onFrozenSample(player: Player, _target: Instance, _id: string)
+local function onFrozenSample(_player: Player, _target: Instance, _id: string)
 	if not SessionService.isPlaying() then
 		return
 	end
@@ -425,7 +471,7 @@ local function onContainmentKeypad(player: Player, target: Instance, _id: string
 end
 
 -- D. Communication Center
-local function onRadioDesk(player: Player, _target: Instance, _id: string)
+local function onRadioDesk(_player: Player, _target: Instance, _id: string)
 	if not SessionService.isPlaying() then
 		return
 	end
@@ -466,28 +512,28 @@ local function onAntennaAlignment(player: Player, target: Instance, _id: string)
 end
 
 -- E. Medical / Quarantine
-local function onCheckInTerminal(player: Player, _target: Instance, _id: string)
+local function onCheckInTerminal(_player: Player, _target: Instance, _id: string)
 	if not SessionService.isPlaying() then
 		return
 	end
 	reach("CheckMedReception")
 end
 
-local function onExamTable(player: Player, _target: Instance, _id: string)
+local function onExamTable(_player: Player, _target: Instance, _id: string)
 	if not SessionService.isPlaying() then
 		return
 	end
 	reach("CheckExamination")
 end
 
-local function onPatientMonitor(player: Player, _target: Instance, _id: string)
+local function onPatientMonitor(_player: Player, _target: Instance, _id: string)
 	if not SessionService.isPlaying() then
 		return
 	end
 	reach("CheckPatientRoom")
 end
 
-local function onIsolationCell(player: Player, _target: Instance, _id: string)
+local function onIsolationCell(_player: Player, _target: Instance, _id: string)
 	if not SessionService.isPlaying() then
 		return
 	end
@@ -495,7 +541,7 @@ local function onIsolationCell(player: Player, _target: Instance, _id: string)
 end
 
 -- NEW: Deep Medical Wing
-local function onAutopsyReport(player: Player, _target: Instance, _id: string)
+local function onAutopsyReport(_player: Player, _target: Instance, _id: string)
 	if not SessionService.isPlaying() then
 		return
 	end
@@ -524,7 +570,7 @@ local function onDispensingTerminal(player: Player, target: Instance, _id: strin
 	reach("AccessPharmacy")
 end
 
-local function onAnesthesiaMachine(player: Player, _target: Instance, _id: string)
+local function onAnesthesiaMachine(_player: Player, _target: Instance, _id: string)
 	if not SessionService.isPlaying() then
 		return
 	end
@@ -555,7 +601,7 @@ local function onTapePlayer(player: Player, target: Instance, _id: string)
 	reach("PlayTapes")
 end
 
-local function onFileCabinets(player: Player, _target: Instance, _id: string)
+local function onFileCabinets(_player: Player, _target: Instance, _id: string)
 	if not SessionService.isPlaying() then
 		return
 	end
@@ -608,7 +654,7 @@ local function onDataRecoveryTerminal(player: Player, target: Instance, _id: str
 end
 
 -- G. Power / Maintenance
-local function onMainGenerator(player: Player, _target: Instance, _id: string)
+local function onMainGenerator(_player: Player, _target: Instance, _id: string)
 	if not SessionService.isPlaying() then
 		return
 	end
@@ -634,7 +680,7 @@ local function onSwitchgearElectrical(player: Player, target: Instance, _id: str
 	end
 end
 
-local function onFanHousing(player: Player, _target: Instance, _id: string)
+local function onFanHousing(_player: Player, _target: Instance, _id: string)
 	if not SessionService.isPlaying() then
 		return
 	end
@@ -642,7 +688,7 @@ local function onFanHousing(player: Player, _target: Instance, _id: string)
 end
 
 -- NEW: Power Expansion
-local function onFuelGauge(player: Player, target: Instance, _id: string)
+local function onFuelGauge(player: Player, _target: Instance, _id: string)
 	if not SessionService.isPlaying() then
 		return
 	end
@@ -653,7 +699,7 @@ local function onFuelGauge(player: Player, target: Instance, _id: string)
 	reach("CheckFuelStorage")
 end
 
-local function onFuelValve(player: Player, _target: Instance, _id: string)
+local function onFuelValve(_player: Player, _target: Instance, _id: string)
 	if not SessionService.isPlaying() then
 		return
 	end
@@ -691,7 +737,7 @@ local function onTransformerBreaker(player: Player, target: Instance, _id: strin
 end
 
 -- H. Freight / Containment
-local function onFreightPlatform(player: Player, target: Instance, _id: string)
+local function onFreightPlatform(_player: Player, target: Instance, _id: string)
 	if finishing or not SessionService.isPlaying() then
 		return
 	end
@@ -703,14 +749,14 @@ local function onFreightPlatform(player: Player, target: Instance, _id: string)
 	end
 end
 
-local function onObservationWindow(player: Player, _target: Instance, _id: string)
+local function onObservationWindow(_player: Player, _target: Instance, _id: string)
 	if not SessionService.isPlaying() then
 		return
 	end
 	reach("CheckObservationChamber")
 end
 
-local function onSignalCore(player: Player, _target: Instance, _id: string)
+local function onSignalCore(_player: Player, _target: Instance, _id: string)
 	if not SessionService.isPlaying() then
 		return
 	end
@@ -779,7 +825,7 @@ local function onSignalAnalyzer(player: Player, target: Instance, _id: string)
 	reach("AccessResearchLab")
 end
 
-local function onResearchTerminal(player: Player, _target: Instance, _id: string)
+local function onResearchTerminal(_player: Player, _target: Instance, _id: string)
 	if not SessionService.isPlaying() then
 		return
 	end
@@ -852,13 +898,10 @@ function SliceDirector.Start(_self: any)
 	-- D. Communication Center
 	InteractionSystem.registerKind("RadioDesk", function(player, target, _id)
 		-- Two behaviors: onRadioDesk for ReadRadioControl objective, and OpenRadio for calibration
-		if
-			ObjectiveService.isActive("ReadRadioControl")
-			or ObjectiveService.isCompleted("ReadRadioControl")
-		then
-			onRadioDesk(player, target, _id)
-		else
+		if ObjectiveService.isActive("AlignAntenna") then
 			NetService.fire("OpenRadio", player, "RadioDesk_RadioControl")
+		else
+			onRadioDesk(player, target, _id)
 		end
 	end)
 	InteractionSystem.registerKind("ServerTerminal", onServerTerminal)
@@ -915,8 +958,22 @@ function SliceDirector.Start(_self: any)
 
 	-- Server handler for radio calibration attempts
 	NetService.on("RadioCalibrate", function(player: Player, radioId: string, frequency: number)
-		if not SessionService.isPlaying() then
-			NetService.fire("RadioCalibrationResult", player, false, frequency)
+		local root = PlayerService.getAliveRoot(player)
+		local desk = WorldProps.get("RadioDesk_RadioControl")
+		local part = desk and WorldProps.partOf(desk)
+		if
+			not SessionService.isPlaying()
+			or radioId ~= "RadioDesk_RadioControl"
+			or not part
+			or not root
+			or (part.Position - root.Position).Magnitude > require(
+				ReplicatedStorage.Config.InteractionConfig
+			).MaxDistance
+			or not ObjectiveService.isActive("AlignAntenna")
+			or frequency ~= frequency
+			or math.abs(frequency) > 200
+		then
+			NetService.fire("RadioCalibrationResult", player, false, 0)
 			return
 		end
 		-- Validate frequency is close to calibration frequency (94.5 MHz)
@@ -939,6 +996,25 @@ function SliceDirector.Start(_self: any)
 	SessionService.phaseChanged:Connect(function(phase: GameState.Phase)
 		if phase == GameState.Phase.Playing then
 			startedAt = os.clock()
+			Journal.begin()
+			if SessionService.getDescentState() then
+				task.spawn(function()
+					while SessionService.getPhase() == "Playing" and not finishing do
+						task.wait(0.5)
+						if
+							not finishing
+							and SessionService.isPlaying()
+							and Journal.count() == 0
+						then
+							finishing = true
+							CopyAI.shutdown()
+							SessionService.setPhase(GameState.Phase.Finale)
+							Journal.finish("Lost")
+							SessionService.setPhase(GameState.Phase.Ending)
+						end
+					end
+				end)
+			end
 			evaluateZonesExtended()
 		end
 	end)
@@ -960,14 +1036,14 @@ function SliceDirector.Start(_self: any)
 	WorldService.onReady(function()
 		WorldProps.ensure()
 		for objective, prop in ObjectivePropIds do
-			if not WorldProps.get(prop) then
+			if type(prop) ~= "string" or not WorldProps.get(prop) then
 				log:warn(
 					`Objective {objective} cannot be completed: this map has no "{prop}". `
 						.. "Add the missing task object before starting the mission."
 				)
 			end
 		end
-		if GameConfig.AutoStartSession then
+		if GameConfig.AutoStartSession or SessionService.getDescentState() then
 			autoStart()
 		end
 	end)

@@ -15,7 +15,6 @@ local NetService = require(script.Parent.Parent.Services.NetService)
 local SessionService = require(script.Parent.Parent.Services.SessionService)
 local WorldService = require(script.Parent.Parent.Services.WorldService)
 local CopyAI = require(script.Parent.CopyAI)
-local MonsterDirector = require(script.Parent.MonsterDirector)
 local ListenerAI = require(script.Parent.ListenerAI)
 local CrawlerAI = require(script.Parent.CrawlerAI)
 local WardenAI = require(script.Parent.WardenAI)
@@ -38,33 +37,23 @@ local log = Logger.new("Horror")
 
 local HorrorDirector = {}
 
--- Corridor sighting (THE COPY) - once per game.
-local copySightingArmed = false
-local copySightingPlayed = false
-local copySightingBusy = false
-local copySightingAttempts = 0
-local copySightingScheduled: thread? = nil
+-- Keep one state per monster across zone triggers and delayed retries.
+type Sighting = {
+	armed: boolean,
+	played: boolean,
+	busy: boolean,
+	attempts: number,
+	scheduled: thread?,
+}
 
--- Listener sighting - once per game.
-local listenerSightingArmed = false
-local listenerSightingPlayed = false
-local listenerSightingBusy = false
-local listenerSightingAttempts = 0
-local listenerSightingScheduled: thread? = nil
+local function newSighting(): Sighting
+	return { armed = false, played = false, busy = false, attempts = 0, scheduled = nil }
+end
 
--- Crawler sighting - once per game.
-local crawlerSightingArmed = false
-local crawlerSightingPlayed = false
-local crawlerSightingBusy = false
-local crawlerSightingAttempts = 0
-local crawlerSightingScheduled: thread? = nil
-
--- Warden sighting - once per game.
-local wardenSightingArmed = false
-local wardenSightingPlayed = false
-local wardenSightingBusy = false
-local wardenSightingAttempts = 0
-local wardenSightingScheduled: thread? = nil
+local copySighting = newSighting()
+local listenerSighting = newSighting()
+local crawlerSighting = newSighting()
+local wardenSighting = newSighting()
 
 local random = Random.new()
 
@@ -103,46 +92,35 @@ end
 -- Generic sighting player for any monster.
 local function playSighting(
 	monsterName: string,
-	armedRef: { boolean },
-	playedRef: { boolean },
-	busyRef: { boolean },
-	attemptsRef: { number },
-	scheduledRef: { thread? },
+	state: Sighting,
 	config: any,
 	aiModule: any,
 	audioCue: string,
 	sightingRoom: string
 )
 	-- Cancel any previously scheduled retry for this sighting
-	if scheduledRef[1] then
-		task.cancel(scheduledRef[1])
-		scheduledRef[1] = nil
+	local scheduled = state.scheduled
+	if scheduled then
+		if coroutine.status(scheduled) == "suspended" then
+			task.cancel(scheduled)
+		end
+		state.scheduled = nil
 	end
 
-	if playedRef[1] or busyRef[1] or not armedRef[1] or not SessionService.isPlaying() then
+	if state.played or state.busy or not state.armed or not SessionService.isPlaying() then
 		return
 	end
 
-	-- Check if monster is already active (not Dormant) - don't retry if it's already out
+	-- Include blocked attempts in the retry budget.
+	state.attempts += 1
 	if aiModule.getState() ~= "Dormant" then
-		if attemptsRef[1] < SIGHTING_MAX_ATTEMPTS then
-			scheduledRef[1] = task.delay(SIGHTING_RETRY_SECONDS, function()
-				scheduledRef[1] = nil
-				playSighting(
-					monsterName,
-					armedRef,
-					playedRef,
-					busyRef,
-					attemptsRef,
-					scheduledRef,
-					config,
-					aiModule,
-					audioCue,
-					sightingRoom
-				)
+		if state.attempts < SIGHTING_MAX_ATTEMPTS then
+			state.scheduled = task.delay(SIGHTING_RETRY_SECONDS, function()
+				state.scheduled = nil
+				playSighting(monsterName, state, config, aiModule, audioCue, sightingRoom)
 			end)
 		else
-			playedRef[1] = true
+			state.played = true
 			log:warn(`{monsterName} sighting abandoned: monster already active`)
 		end
 		return
@@ -150,24 +128,13 @@ local function playSighting(
 
 	if not canSpawnGlobally() then
 		-- Another monster spawned recently; retry shortly.
-		if attemptsRef[1] < SIGHTING_MAX_ATTEMPTS then
-			scheduledRef[1] = task.delay(SIGHTING_RETRY_SECONDS, function()
-				scheduledRef[1] = nil
-				playSighting(
-					monsterName,
-					armedRef,
-					playedRef,
-					busyRef,
-					attemptsRef,
-					scheduledRef,
-					config,
-					aiModule,
-					audioCue,
-					sightingRoom
-				)
+		if state.attempts < SIGHTING_MAX_ATTEMPTS then
+			state.scheduled = task.delay(SIGHTING_RETRY_SECONDS, function()
+				state.scheduled = nil
+				playSighting(monsterName, state, config, aiModule, audioCue, sightingRoom)
 			end)
 		else
-			playedRef[1] = true
+			state.played = true
 			log:warn(`{monsterName} sighting abandoned: global cooldown exceeded max attempts`)
 		end
 		return
@@ -176,14 +143,13 @@ local function playSighting(
 	local room = sightingRoom
 	local zone = WorldService.getZone(room)
 	if not zone then
-		playedRef[1] = true
+		state.played = true
 		log:warn(`Room "{room}" not found; {monsterName} sighting was skipped`)
 		return
 	end
 
-	busyRef[1] = true
-	attemptsRef[1] += 1
-	log:info(`{monsterName} sighting (attempt {attemptsRef[1]})`)
+	state.busy = true
+	log:info(`{monsterName} sighting (attempt {state.attempts})`)
 	FacilityLights.flickerRooms({ room }, FLICKER_SECONDS)
 	NetService.fireAll("Effect", "Interference", FLICKER_SECONDS)
 	task.wait(FLICKER_SECONDS * 0.5)
@@ -194,39 +160,28 @@ local function playSighting(
 			config.SightingDuration,
 			config.SightingFleeDistance
 		)
-	busyRef[1] = false
+	state.busy = false
 	if appeared then
-		playedRef[1] = true
-		armedRef[1] = false
+		state.played = true
+		state.armed = false
 		recordGlobalSpawn()
-	elseif attemptsRef[1] < SIGHTING_MAX_ATTEMPTS then
-		scheduledRef[1] = task.delay(SIGHTING_RETRY_SECONDS, function()
-			scheduledRef[1] = nil
-			playSighting(
-				monsterName,
-				armedRef,
-				playedRef,
-				busyRef,
-				attemptsRef,
-				scheduledRef,
-				config,
-				aiModule,
-				audioCue,
-				sightingRoom
-			)
+	elseif state.attempts < SIGHTING_MAX_ATTEMPTS then
+		state.scheduled = task.delay(SIGHTING_RETRY_SECONDS, function()
+			state.scheduled = nil
+			playSighting(monsterName, state, config, aiModule, audioCue, sightingRoom)
 		end)
 	else
-		playedRef[1] = true
+		state.played = true
 		log:warn(`{monsterName} sighting abandoned: max attempts reached`)
 	end
 end
 
 -- Arms the COPY corridor sighting (triggered by radio objective).
 function HorrorDirector.armCopySighting()
-	if copySightingArmed or copySightingPlayed then
+	if copySighting.armed or copySighting.played then
 		return
 	end
-	copySightingArmed = true
+	copySighting.armed = true
 	log:info("Copy corridor sighting armed")
 
 	for _, entry in Senses.livingPlayers() do
@@ -234,11 +189,7 @@ function HorrorDirector.armCopySighting()
 			task.spawn(
 				playSighting,
 				"THE_COPY",
-				{ copySightingArmed },
-				{ copySightingPlayed },
-				{ copySightingBusy },
-				{ copySightingAttempts },
-				{ copySightingScheduled },
+				copySighting,
 				CopyConfig,
 				CopyAI,
 				"CopyPresence",
@@ -250,11 +201,7 @@ function HorrorDirector.armCopySighting()
 	task.delay(CopyConfig.SightingFallbackSeconds, function()
 		playSighting(
 			"THE_COPY",
-			{ copySightingArmed },
-			{ copySightingPlayed },
-			{ copySightingBusy },
-			{ copySightingAttempts },
-			{ copySightingScheduled },
+			copySighting,
 			CopyConfig,
 			CopyAI,
 			"CopyPresence",
@@ -265,10 +212,10 @@ end
 
 -- Arms the LISTENER sighting (triggered by power restoration).
 function HorrorDirector.armListenerSighting()
-	if listenerSightingArmed or listenerSightingPlayed then
+	if listenerSighting.armed or listenerSighting.played then
 		return
 	end
-	listenerSightingArmed = true
+	listenerSighting.armed = true
 	log:info("Listener sighting armed")
 
 	for _, entry in Senses.livingPlayers() do
@@ -276,11 +223,7 @@ function HorrorDirector.armListenerSighting()
 			task.spawn(
 				playSighting,
 				"THE_LISTENER",
-				{ listenerSightingArmed },
-				{ listenerSightingPlayed },
-				{ listenerSightingBusy },
-				{ listenerSightingAttempts },
-				{ listenerSightingScheduled },
+				listenerSighting,
 				ListenerConfig,
 				ListenerAI,
 				"CopyPresence",
@@ -292,11 +235,7 @@ function HorrorDirector.armListenerSighting()
 	task.delay(ListenerConfig.SightingFallbackSeconds, function()
 		playSighting(
 			"THE_LISTENER",
-			{ listenerSightingArmed },
-			{ listenerSightingPlayed },
-			{ listenerSightingBusy },
-			{ listenerSightingAttempts },
-			{ listenerSightingScheduled },
+			listenerSighting,
 			ListenerConfig,
 			ListenerAI,
 			"CopyPresence",
@@ -307,10 +246,10 @@ end
 
 -- Arms the CRAWLER sighting (triggered by vent access).
 function HorrorDirector.armCrawlerSighting()
-	if crawlerSightingArmed or crawlerSightingPlayed then
+	if crawlerSighting.armed or crawlerSighting.played then
 		return
 	end
-	crawlerSightingArmed = true
+	crawlerSighting.armed = true
 	log:info("Crawler sighting armed")
 
 	for _, entry in Senses.livingPlayers() do
@@ -318,11 +257,7 @@ function HorrorDirector.armCrawlerSighting()
 			task.spawn(
 				playSighting,
 				"THE_CRAWLER",
-				{ crawlerSightingArmed },
-				{ crawlerSightingPlayed },
-				{ crawlerSightingBusy },
-				{ crawlerSightingAttempts },
-				{ crawlerSightingScheduled },
+				crawlerSighting,
 				CrawlerConfig,
 				CrawlerAI,
 				"DistantMetal",
@@ -334,11 +269,7 @@ function HorrorDirector.armCrawlerSighting()
 	task.delay(CrawlerConfig.SightingFallbackSeconds, function()
 		playSighting(
 			"THE_CRAWLER",
-			{ crawlerSightingArmed },
-			{ crawlerSightingPlayed },
-			{ crawlerSightingBusy },
-			{ crawlerSightingAttempts },
-			{ crawlerSightingScheduled },
+			crawlerSighting,
 			CrawlerConfig,
 			CrawlerAI,
 			"DistantMetal",
@@ -349,10 +280,10 @@ end
 
 -- Arms the WARDEN sighting (triggered by restricted archive access).
 function HorrorDirector.armWardenSighting()
-	if wardenSightingArmed or wardenSightingPlayed then
+	if wardenSighting.armed or wardenSighting.played then
 		return
 	end
-	wardenSightingArmed = true
+	wardenSighting.armed = true
 	log:info("Warden sighting armed")
 
 	for _, entry in Senses.livingPlayers() do
@@ -360,11 +291,7 @@ function HorrorDirector.armWardenSighting()
 			task.spawn(
 				playSighting,
 				"THE_WARDEN",
-				{ wardenSightingArmed },
-				{ wardenSightingPlayed },
-				{ wardenSightingBusy },
-				{ wardenSightingAttempts },
-				{ wardenSightingScheduled },
+				wardenSighting,
 				WardenConfig,
 				WardenAI,
 				"DistantMetal",
@@ -376,11 +303,7 @@ function HorrorDirector.armWardenSighting()
 	task.delay(WardenConfig.SightingFallbackSeconds, function()
 		playSighting(
 			"THE_WARDEN",
-			{ wardenSightingArmed },
-			{ wardenSightingPlayed },
-			{ wardenSightingBusy },
-			{ wardenSightingAttempts },
-			{ wardenSightingScheduled },
+			wardenSighting,
 			WardenConfig,
 			WardenAI,
 			"DistantMetal",
@@ -506,8 +429,6 @@ local function onObjectiveCompleted(objectiveId: string)
 	local stages = escalationMap[objectiveId]
 	if stages then
 		for _, stage in stages do
-			CopyAI.setStage(stage)
-			MonsterDirector.setCopyStage(stage)
 			ListenerAI.setStage(stage)
 			CrawlerAI.setStage(stage)
 			WardenAI.setStage(stage)
@@ -527,54 +448,39 @@ local function onObjectiveCompleted(objectiveId: string)
 end
 
 function HorrorDirector.Start(_self: any)
+	CopyAI.trapRequested:Connect(HorrorDirector.triggerTrapNear)
 	WorldService.zoneEntered:Connect(function(_player: Player, room: string)
-		if copySightingArmed and room == CopyConfig.SightingRoom then
+		if copySighting.armed and room == CopyConfig.SightingRoom then
 			playSighting(
 				"THE_COPY",
-				{ copySightingArmed },
-				{ copySightingPlayed },
-				{ copySightingBusy },
-				{ copySightingAttempts },
-				{ copySightingScheduled },
+				copySighting,
 				CopyConfig,
 				CopyAI,
 				"CopyPresence",
 				CopyConfig.SightingRoom
 			)
-		elseif listenerSightingArmed and room == ListenerConfig.SightingRoom then
+		elseif listenerSighting.armed and room == ListenerConfig.SightingRoom then
 			playSighting(
 				"THE_LISTENER",
-				{ listenerSightingArmed },
-				{ listenerSightingPlayed },
-				{ listenerSightingBusy },
-				{ listenerSightingAttempts },
-				{ listenerSightingScheduled },
+				listenerSighting,
 				ListenerConfig,
 				ListenerAI,
 				"CopyPresence",
 				ListenerConfig.SightingRoom
 			)
-		elseif crawlerSightingArmed and room == CrawlerConfig.SightingRoom then
+		elseif crawlerSighting.armed and room == CrawlerConfig.SightingRoom then
 			playSighting(
 				"THE_CRAWLER",
-				{ crawlerSightingArmed },
-				{ crawlerSightingPlayed },
-				{ crawlerSightingBusy },
-				{ crawlerSightingAttempts },
-				{ crawlerSightingScheduled },
+				crawlerSighting,
 				CrawlerConfig,
 				CrawlerAI,
 				"DistantMetal",
 				CrawlerConfig.SightingRoom
 			)
-		elseif wardenSightingArmed and room == WardenConfig.SightingRoom then
+		elseif wardenSighting.armed and room == WardenConfig.SightingRoom then
 			playSighting(
 				"THE_WARDEN",
-				{ wardenSightingArmed },
-				{ wardenSightingPlayed },
-				{ wardenSightingBusy },
-				{ wardenSightingAttempts },
-				{ wardenSightingScheduled },
+				wardenSighting,
 				WardenConfig,
 				WardenAI,
 				"DistantMetal",

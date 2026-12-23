@@ -23,6 +23,7 @@ SessionService.phaseChanged = Signal.new()
 
 local mode: Mode = "Lobby"
 local phase: GameState.Phase = GameState.Phase.Lobby
+local descentState: Instance? = nil
 
 local function detectMode(): Mode
 	if RunService:IsStudio() then
@@ -37,9 +38,20 @@ end
 
 function SessionService.Init(_self: any)
 	mode = detectMode()
+	local cinematic = game:GetService("ServerScriptService"):FindFirstChild("TheDescent")
+	local director = cinematic and cinematic:FindFirstChild("Director")
+	local package = ReplicatedStorage:FindFirstChild("TheDescent")
+	if director and director:IsA("Script") and package and package:FindFirstChild("Timeline") then
+		descentState = package:FindFirstChild("State")
+	end
+	ReplicatedStorage:SetAttribute(GameState.DESCENT_ATTRIBUTE, descentState ~= nil)
 	ReplicatedStorage:SetAttribute(GameState.MODE_ATTRIBUTE, mode)
 	ReplicatedStorage:SetAttribute(GameState.PHASE_ATTRIBUTE, phase)
 	log:info(`Mode: {mode}, phase: {phase}`)
+end
+
+function SessionService.getDescentState(): Instance?
+	return descentState
 end
 
 function SessionService.getMode(): Mode
@@ -53,6 +65,7 @@ end
 -- True while the mission itself is running (not during menus, intro or ending).
 function SessionService.isPlaying(): boolean
 	return phase == GameState.Phase.Playing
+		and not ReplicatedStorage:GetAttribute(GameState.Station.Paused)
 end
 
 -- Returns false (and changes nothing) when the transition is not allowed.

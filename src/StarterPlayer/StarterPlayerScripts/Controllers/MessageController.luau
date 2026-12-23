@@ -118,7 +118,8 @@ local function build()
 	notificationList = Theme.make("Frame", {
 		Name = "Notifications",
 		AnchorPoint = Vector2.new(0.5, 0),
-		Position = UDim2.new(0.5, 0, 0, 64),
+		-- Keep completion messages below the 116 px objective panel on small viewports.
+		Position = UDim2.new(0.5, 0, 0, 142),
 		Size = UDim2.fromOffset(0, 0),
 		AutomaticSize = Enum.AutomaticSize.XY,
 		BackgroundTransparency = 1,
@@ -160,6 +161,9 @@ function MessageController.Start(_self: any)
 	end)
 	Net.waitForServerEvent("Subtitle").OnClientEvent
 		:Connect(function(speaker: any, text: any, seconds: any)
+			if require(script.Parent.StationUI).pref("Subtitles") == "OFF" then
+				return
+			end
 			showSubtitle(
 				clean(speaker),
 				clean(text),

@@ -252,7 +252,7 @@ local function applyOffset(root: BasePart, part: BasePart, offset: CFrame)
 	local target = root.CFrame * offset
 	local motor = part:FindFirstChildWhichIsA("Motor6D")
 	if motor and motor.Part1 == part and motor.Part0 then
-		motor.Transform = motor.C0:Inverse() * motor.Part0.CFrame:ToObjectSpace(target) * motor.C1
+		motor.C0 = motor.Part0.CFrame:ToObjectSpace(target) * motor.C1
 	else
 		part.CFrame = target
 	end

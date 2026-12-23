@@ -19,6 +19,7 @@ local InputController = require(script.Parent:WaitForChild("InputController"))
 local Net = require(Shared:WaitForChild("Net"))
 local Logger = require(Shared:WaitForChild("Logger"))
 local LocalizationManager = require(Shared:WaitForChild("LocalizationManager"))
+local StationUI = require(script.Parent.StationUI)
 local localPlayer = Players.LocalPlayer
 
 local ATTRIBUTE = GameState.PlayerAttribute
@@ -168,11 +169,12 @@ local function renderBars()
 	local statusLabel = lightOn and LocalizationManager.translate("misc.on")
 		or LocalizationManager.translate("misc.off")
 	local percent = math.floor(batteryRatio * 100)
-	batteryLabel.Text = LocalizationManager.translate("hud.flashlight_status", {
+	local batteryParams: LocalizationManager.TranslationParams = {
 		label = flashlightLabel,
 		status = statusLabel,
 		percent = percent,
-	})
+	}
+	batteryLabel.Text = LocalizationManager.translate("hud.flashlight_status", batteryParams)
 	batteryLabel.TextColor3 = if lightOn then Theme.Color.Accent else Theme.Color.Dim
 
 	if sprintButton then
@@ -186,16 +188,16 @@ local function createObjectiveHUD()
 	local gui = Instance.new("ScreenGui")
 	gui.Name = "TLS_ObjectiveHUD"
 	gui.ResetOnSpawn = false
-	gui.IgnoreGuiInset = true
+	gui.ScreenInsets = Enum.ScreenInsets.DeviceSafeInsets
 	gui.DisplayOrder = 10
 	gui.Parent = Players.LocalPlayer:WaitForChild("PlayerGui")
 
 	-- Keep the task card away from the screen center, where world interaction prompts appear.
 	local frame = Instance.new("Frame")
 	frame.Name = "ObjectiveFrame"
-	frame.Size = UDim2.new(0.42, 0, 0, 166)
-	frame.AnchorPoint = Vector2.new(0, 0)
-	frame.Position = UDim2.new(0, 24, 0, 64)
+	frame.Size = UDim2.new(0.37, 0, 0, 116)
+	frame.AnchorPoint = Vector2.new(1, 0)
+	frame.Position = UDim2.new(1, -16, 0, 14)
 	frame.BackgroundColor3 = Color3.fromRGB(10, 10, 12)
 	frame.BackgroundTransparency = 0.15
 	frame.BorderSizePixel = 0
@@ -203,8 +205,8 @@ local function createObjectiveHUD()
 	frame.Parent = gui
 
 	local sizeConstraint = Instance.new("UISizeConstraint")
-	sizeConstraint.MinSize = Vector2.new(280, 166)
-	sizeConstraint.MaxSize = Vector2.new(420, 166)
+	sizeConstraint.MinSize = Vector2.new(228, 116)
+	sizeConstraint.MaxSize = Vector2.new(360, 116)
 	sizeConstraint.Parent = frame
 
 	local corner = Instance.new("UICorner")
@@ -234,7 +236,7 @@ local function createObjectiveHUD()
 	local icon = Instance.new("TextLabel")
 	icon.Name = "StateIcon"
 	icon.Size = UDim2.fromOffset(20, 20)
-	icon.Position = UDim2.fromOffset(20, 8)
+	icon.Position = UDim2.fromOffset(12, 8)
 	icon.BackgroundTransparency = 1
 	icon.Font = Enum.Font.Code
 	icon.Text = "●"
@@ -246,12 +248,12 @@ local function createObjectiveHUD()
 	-- Objective text
 	local label = Instance.new("TextLabel")
 	label.Name = "ObjectiveLabel"
-	label.Size = UDim2.new(1, -60, 0, 32)
-	label.Position = UDim2.fromOffset(50, 10)
+	label.Size = UDim2.new(1, -44, 0, 33)
+	label.Position = UDim2.fromOffset(32, 9)
 	label.BackgroundTransparency = 1
 	label.Text = ""
 	label.TextColor3 = Color3.fromRGB(230, 230, 235)
-	label.TextSize = 17
+	label.TextSize = 15
 	label.Font = Enum.Font.GothamMedium
 	label.TextXAlignment = Enum.TextXAlignment.Left
 	label.TextYAlignment = Enum.TextYAlignment.Top
@@ -261,12 +263,12 @@ local function createObjectiveHUD()
 	-- Hint text
 	local hint = Instance.new("TextLabel")
 	hint.Name = "HintLabel"
-	hint.Size = UDim2.new(1, -60, 0, 40)
-	hint.Position = UDim2.fromOffset(50, 44)
+	hint.Size = UDim2.new(1, -44, 0, 42)
+	hint.Position = UDim2.fromOffset(32, 42)
 	hint.BackgroundTransparency = 1
 	hint.Text = ""
 	hint.TextColor3 = Color3.fromRGB(184, 189, 201)
-	hint.TextSize = 14
+	hint.TextSize = 13
 	hint.Font = Enum.Font.Gotham
 	hint.TextXAlignment = Enum.TextXAlignment.Left
 	hint.TextYAlignment = Enum.TextYAlignment.Top
@@ -275,17 +277,25 @@ local function createObjectiveHUD()
 
 	local chain = Instance.new("TextLabel")
 	chain.Name = "ObjectiveChainLabel"
-	chain.Size = UDim2.new(1, -60, 0, 48)
-	chain.Position = UDim2.fromOffset(50, 88)
+	chain.Size = UDim2.new(1, -44, 0, 16)
+	chain.Position = UDim2.fromOffset(32, 84)
 	chain.BackgroundTransparency = 1
 	chain.Text = ""
 	chain.TextColor3 = Color3.fromRGB(198, 202, 212)
-	chain.TextSize = 13
+	chain.TextSize = 11
 	chain.Font = Enum.Font.Gotham
 	chain.TextXAlignment = Enum.TextXAlignment.Left
 	chain.TextYAlignment = Enum.TextYAlignment.Top
 	chain.TextWrapped = true
 	chain.Parent = frame
+
+	for _, text in { label, hint } do
+		local limits = Instance.new("UITextSizeConstraint")
+		limits.MinTextSize = 10
+		limits.MaxTextSize = text.TextSize
+		limits.Parent = text
+		text.TextScaled = true
+	end
 
 	-- Progress bar (bottom)
 	local pbar = Instance.new("Frame")
@@ -464,16 +474,17 @@ local function updateObjectiveHUD()
 		hintLabelNew.Text = ""
 	end
 
+	local character = localPlayer.Character
+	if
+		objective.id == "EnterStation"
+		and character
+		and character:GetAttribute(GameState.FILM_EXIT_ATTRIBUTE)
+	then
+		objectiveLabelNew.Text = StationUI.word("ArrivalTitle")
+		hintLabelNew.Text = StationUI.word("ArrivalHint")
+	end
 	if objectiveChainLabel then
-		local upcoming = {}
-		for index = currentObjectiveIndex + 1, math.min(currentObjectiveIndex + 2, total) do
-			local nextObjective = objectives[index]
-			if nextObjective then
-				local text = translateObjective(nextObjective, "text")
-				table.insert(upcoming, `› {index}/{total}  {text}`)
-			end
-		end
-		objectiveChainLabel.Text = table.concat(upcoming, "\n")
+		objectiveChainLabel.Text = `{currentObjectiveIndex} / {total}`
 	end
 
 	-- Update progress bar
@@ -499,14 +510,10 @@ local function showObjectiveHUD()
 	objectiveFrameNew.Visible = true
 	objectiveFrameNew.BackgroundTransparency = 1
 	for _, child in objectiveFrameNew:GetDescendants() do
-		if child:IsA("TextLabel") then
-			child.TextTransparency = 1
-		elseif child:IsA("TextButton") then
-			child.TextTransparency = 1
-		elseif child:IsA("Frame") then
-			child.BackgroundTransparency = 1
-		elseif child:IsA("ImageLabel") then
-			child.BackgroundTransparency = 1
+		if child:IsA("TextLabel") or child:IsA("TextButton") then
+			(child :: TextLabel).TextTransparency = 1
+		elseif child:IsA("Frame") or child:IsA("ImageLabel") then
+			(child :: GuiObject).BackgroundTransparency = 1
 		end
 	end
 
@@ -519,13 +526,7 @@ local function showObjectiveHUD()
 	tween:Play()
 
 	for _, child in objectiveFrameNew:GetDescendants() do
-		if child:IsA("TextLabel") then
-			TweenService:Create(
-				child,
-				TweenInfo.new(0.4, Enum.EasingStyle.Quad, Enum.EasingDirection.Out),
-				{ TextTransparency = 0 }
-			):Play()
-		elseif child:IsA("TextButton") then
+		if child:IsA("TextLabel") or child:IsA("TextButton") then
 			TweenService:Create(
 				child,
 				TweenInfo.new(0.4, Enum.EasingStyle.Quad, Enum.EasingDirection.Out),
@@ -567,13 +568,7 @@ local function hideObjectiveHUD()
 	tween:Play()
 
 	for _, child in objectiveFrameNew:GetDescendants() do
-		if child:IsA("TextLabel") then
-			TweenService:Create(
-				child,
-				TweenInfo.new(0.3, Enum.EasingStyle.Quad, Enum.EasingDirection.In),
-				{ TextTransparency = 1 }
-			):Play()
-		elseif child:IsA("TextButton") then
+		if child:IsA("TextLabel") or child:IsA("TextButton") then
 			TweenService:Create(
 				child,
 				TweenInfo.new(0.3, Enum.EasingStyle.Quad, Enum.EasingDirection.In),
@@ -707,6 +702,7 @@ function HudController.Start(_self: any)
 		:Connect(updateObjectiveHUD)
 	localPlayer.CharacterAdded:Connect(function()
 		task.defer(renderBars)
+		task.defer(updateObjectiveHUD)
 	end)
 
 	-- STAGE 8: event connections for new visual HUD

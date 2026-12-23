@@ -41,8 +41,7 @@ local function tween(instance: Instance, props: { [string]: any })
 end
 
 local function ensureEffects()
-	-- Reuse the Atmosphere that AtmosphereSystem may already have created; otherwise create a
-	-- local one. Post effects live under the camera so they never touch the place's Lighting.
+	-- Reuse the film grade on this client so the first playable frame has one exposure.
 	local existing = Lighting:FindFirstChildOfClass("Atmosphere")
 	if existing then
 		atmosphere = existing
@@ -53,14 +52,27 @@ local function ensureEffects()
 		atmosphere = a
 	end
 	local camera = Workspace.CurrentCamera
-	local cc = Instance.new("ColorCorrectionEffect")
-	cc.Name = "TLS_ZoneColor"
-	cc.Parent = camera
-	colorCorrection = cc
-	local b = Instance.new("BloomEffect")
-	b.Name = "TLS_ZoneBloom"
-	b.Parent = camera
-	bloom = b
+	local cc = Lighting:FindFirstChild("TLS_Grade")
+	if not cc or not cc:IsA("ColorCorrectionEffect") then
+		local fresh = Instance.new("ColorCorrectionEffect")
+		fresh.Name = "TLS_ZoneColor"
+		fresh.Parent = camera
+		cc = fresh
+	end
+	colorCorrection = cc :: ColorCorrectionEffect
+	colorCorrection.Enabled = true
+	local fallback = Lighting:FindFirstChild("TLS_ColorCorrection")
+	if fallback and fallback:IsA("ColorCorrectionEffect") then
+		fallback.Enabled = false
+	end
+	local b = Lighting:FindFirstChild("TLS_Bloom")
+	if not b or not b:IsA("BloomEffect") then
+		local fresh = Instance.new("BloomEffect")
+		fresh.Name = "TLS_ZoneBloom"
+		fresh.Parent = camera
+		b = fresh
+	end
+	bloom = b :: BloomEffect
 	local d = Instance.new("DepthOfFieldEffect")
 	d.Name = "TLS_ZoneDepth"
 	d.Parent = camera
@@ -137,7 +149,7 @@ local function sampleZones(position: Vector3): { ZoneLighting.ZoneSample }
 	for _, inst in CollectionService:GetTagged(ZONE_TAG) do
 		-- Ignore tagged copies outside Workspace (map backups in ServerStorage).
 		if inst:IsA("BasePart") and inst:IsDescendantOf(Workspace) then
-			local area = inst:GetAttribute("Area")
+			local area = inst:GetAttribute("LightingArea") or inst:GetAttribute("Area")
 			if type(area) == "string" then
 				local p = inst.CFrame:PointToObjectSpace(position)
 				local s = inst.Size
@@ -182,6 +194,10 @@ function ZoneLightingController.currentArea(): string
 end
 
 function ZoneLightingController.Init()
+	local state = require(ReplicatedStorage.Shared.GameState)
+	if ReplicatedStorage:GetAttribute(state.DESCENT_ATTRIBUTE) == true then
+		currentArea = "A"
+	end
 	ensureEffects()
 	tier = detectTier()
 end

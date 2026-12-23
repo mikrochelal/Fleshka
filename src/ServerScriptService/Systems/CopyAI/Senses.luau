@@ -17,6 +17,7 @@ local VANTAGE_TAG = "TLS_CopyVantage"
 
 -- Copy's sensor/eye height for ground detection
 local SENSOR_HEIGHT = 6.4
+local Hunt = require(game:GetService("ReplicatedStorage").Config.HuntConfig)
 
 local Senses = {}
 
@@ -24,7 +25,9 @@ local Senses = {}
 function Senses.livingPlayers(): { { player: Player, root: BasePart } }
 	local living = {}
 	for _, player in Players:GetPlayers() do
-		local root = PlayerService.getAliveRoot(player)
+		local root = if require(script.Parent.Parent.ThreatRules).protected(player)
+			then nil
+			else PlayerService.getAliveRoot(player)
 		if root then
 			table.insert(living, { player = player, root = root })
 		end
@@ -59,6 +62,7 @@ function Senses.ground(position: Vector3): Vector3
 	local params = RaycastParams.new()
 	params.FilterType = Enum.RaycastFilterType.Exclude
 	params.FilterDescendantsInstances = characters()
+	params.RespectCanCollide = true
 	local hit = Workspace:Raycast(
 		position + Vector3.new(0, SENSOR_HEIGHT, 0),
 		Vector3.new(0, -30, 0),
@@ -76,7 +80,15 @@ function Senses.visiblePlayers(eye: Vector3, body: Instance, scale: number): { S
 		local range = if FlashlightSystem.isOn(entry.player)
 			then CopyConfig.DetectionDistanceLit
 			else CopyConfig.DetectionDistance
-		if distance <= range * scale and Senses.clearLine(eye, entry.root.Position, body) then
+		local delta = entry.root.Position - eye
+		local visible = distance <= Hunt.Peripheral
+			or not body:IsA("Model")
+			or body:GetPivot().LookVector:Dot(delta.Unit) > Hunt.VisionDot
+		if
+			visible
+			and distance <= range * scale
+			and Senses.clearLine(eye, entry.root.Position, body)
+		then
 			table.insert(seen, { player = entry.player, root = entry.root, distance = distance })
 		end
 	end
